@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}{{ titulo | default("GearTrace") }}{% endblock %} · GearTrace</title>
+  {# Estilos finales en la fase 4: static/css/geartrace.css #}
+</head>
+<body>
+  <div class="gt-layout">
+    <nav class="gt-barra-lateral" aria-label="Navegación principal">
+      <p class="gt-marca">GearTrace</p>
+      {# Fase 4: se ocultan las opciones que el rol no puede usar (REQ-IU-03) #}
+      <ul>
+        <li><a href="/">Inicio</a></li>
+        <li>Inventario y Almacén</li>
+        <li>Vehículos y Servicio Técnico</li>
+        <li>Proveedores y Abastecimiento</li>
+        <li>Facturación y Contabilidad</li>
+        <li>Clientes</li>
+        <li>Usuarios y Seguridad</li>
+      </ul>
+    </nav>
+    <div class="gt-contenido">
+      <header class="gt-barra-superior">{% block barra_superior %}{% endblock %}</header>
+      <main id="contenido">
+        {% block contenido %}
+        <h1>GearTrace</h1>
+        <p>Sistema de gestión logística para talleres mecánicos.</p>
+        {% endblock %}
+      </main>
+    </div>
+  </div>
+</body>
+</html>

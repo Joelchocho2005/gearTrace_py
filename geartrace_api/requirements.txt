@@ -1,0 +1,12 @@
+# geartrace_api (Raspberry Pi 4, Python 3.13): versiones del DDS (6-dic-2026)
+fastapi==0.165.*
+uvicorn[standard]==0.55.*
+pydantic==2.14.*
+sqlalchemy==2.1.*
+alembic==1.20.*
+pyjwt==2.15.*
+bcrypt==5.1.*
+weasyprint==70.*
+httpx==0.29.*
+ask-sdk-core==1.19.*
+ask-sdk-webservice-support==1.3.*

@@ -1,0 +1,6 @@
+# geartrace_web (Vercel, Python 3.13): sin base de datos, llama a la API por httpx
+fastapi==0.165.*
+uvicorn[standard]==0.55.*
+pydantic==2.14.*
+jinja2==3.1.*
+httpx==0.29.*

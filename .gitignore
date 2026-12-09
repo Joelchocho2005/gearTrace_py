@@ -1,0 +1,23 @@
+# Entornos y secretos
+.venv/
+venv/
+.env
+ngrok.yml
+
+# Bases de datos locales
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Vercel y editores
+.vercel/
+.idea/
+.vscode/

@@ -1,0 +1,69 @@
+# GearTrace
+
+Sistema web de gestión logística para talleres mecánicos, con una maqueta Pick-to-Light
+(Raspberry Pi 4 + tira WS2812B). Proyecto de Ingeniería de Software, Universidad de Cuenca.
+
+Contexto y reglas del proyecto: [`CLAUDE.md`](CLAUDE.md). Dudas y desviaciones: [`PENDIENTES.md`](PENDIENTES.md).
+
+## Artefactos
+
+| Carpeta | Qué es | Dónde corre | Puerto local |
+|---|---|---|---|
+| `geartrace_api/` | API REST (Controladores, Modelo, InBound/OutBound) | Raspberry Pi | 8000 |
+| `geartrace_web/` | Front (FastAPI + Jinja2 + HTMX, clases VistaX) | Vercel | 3000 |
+| `geartrace_led/` | Controlador de Tira LED | Raspberry Pi (root) | 8100 |
+
+## Entorno de desarrollo
+
+Requiere **Python 3.13** (el mismo de la Raspberry y de Vercel).
+
+```bash
+# Linux / macOS
+python3.13 -m venv .venv          # o: uv venv --python 3.13 .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt   # instala los tres requirements + pruebas
+python -m playwright install chromium # solo para las pruebas de GUI (fase 4)
+cp .env.ejemplo .env                  # completar JWT_SECRETO, etc.
+```
+
+En Windows (PowerShell): `py -3.13 -m venv .venv` y `.venv\Scripts\Activate.ps1`.
+
+`rpi_ws281x` solo se instala en Linux ARM (Raspberry). En el PC el servicio LED corre con `LED_SIMULADO=1`.
+
+## Arrancar los tres servicios en local
+
+En tres terminales, con el entorno activado:
+
+```bash
+# 1. API (http://localhost:8000/salud)
+cd geartrace_api && uvicorn main:app --reload --port 8000
+
+# 2. Front web (http://localhost:3000)
+cd geartrace_web && API_URL=http://localhost:8000 uvicorn app:app --reload --port 3000
+
+# 3. Servicio LED simulado (http://127.0.0.1:8100/salud)
+cd geartrace_led && LED_SIMULADO=1 uvicorn geartrace_led:app --host 127.0.0.1 --port 8100
+```
+
+## Pruebas
+
+```bash
+pytest -q
+```
+
+`tests/test_nombres_diagrama.py` verifica que cada clase de `docs/clases.json` exista con el
+nombre, los atributos y las operaciones exactos del diagrama. Debe pasar al final de cada fase.
+
+## Esqueleto de clases
+
+`herramientas/generar_esqueleto.py` crea un archivo por clase del diagrama a partir de
+`docs/clases.json`. **Nunca sobrescribe** archivos existentes: si el diagrama cambia,
+regenera `docs/clases.json` y ejecuta
+
+```bash
+python herramientas/generar_esqueleto.py --simular   # ver qué crearía
+python herramientas/generar_esqueleto.py
+```
+
+Los cambios en clases ya existentes (atributos u operaciones nuevos) se hacen a mano:
+`test_nombres_diagrama.py` dice qué falta.
