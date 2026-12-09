@@ -1,19 +1,29 @@
-"""Mecanico: clase del diagrama «SER - Vehículos y Servicio Técnico». Generado por herramientas/generar_esqueleto.py."""
+"""Mecanico: clase del diagrama «SER - Vehículos y Servicio Técnico». Entidad ORM (tabla ser_mecanico)."""
 from __future__ import annotations
 
+from sqlalchemy import select
+from sqlalchemy.orm import Mapped, Session, mapped_column
 
-class Mecanico:
+from geartrace.nucleo_comun.base_datos import Base
+
+
+class Mecanico(Base):
     """
     Módulo: Gestión de Vehículos y Servicio Técnico (SER)
     Subpaquete: Modelo
     Estereotipo: sin estereotipo
+    Relaciones: asociación Mecanico — OrdenDeTrabajo (la FK está en la OT).
     """
 
-    def __init__(self) -> None:
-        self.idMecanico: int | None = None
-        self.nombre: str | None = None
-        self.especialidad: str | None = None
-        self.disponible: bool | None = None
+    __tablename__ = "ser_mecanico"
 
-    def consultarDisponibles(self):
-        raise NotImplementedError("Fase 2")
+    idMecanico: Mapped[int] = mapped_column(primary_key=True)
+    nombre: Mapped[str]
+    especialidad: Mapped[str | None]
+    disponible: Mapped[bool] = mapped_column(default=True)
+
+    @classmethod
+    def consultarDisponibles(cls, sesion: Session) -> list[Mecanico]:
+        """Mecánicos con disponible = True, por nombre."""
+        consulta = select(cls).where(cls.disponible.is_(True)).order_by(cls.nombre)
+        return list(sesion.scalars(consulta))

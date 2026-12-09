@@ -1,20 +1,36 @@
-"""Vehiculo: clase del diagrama «SER - Vehículos y Servicio Técnico». Generado por herramientas/generar_esqueleto.py."""
+"""Vehiculo: clase del diagrama «SER - Vehículos y Servicio Técnico». Entidad ORM (tabla ser_vehiculo)."""
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
 
-class Vehiculo:
+from sqlalchemy.orm import Mapped, Session, mapped_column, relationship
+
+from geartrace.nucleo_comun.base_datos import Base
+
+if TYPE_CHECKING:
+    from geartrace.ser.Modelo.OrdenDeTrabajo import OrdenDeTrabajo
+
+
+class Vehiculo(Base):
     """
     Módulo: Gestión de Vehículos y Servicio Técnico (SER)
     Subpaquete: Modelo
     Estereotipo: sin estereotipo
+    Relaciones: asociación navegable Vehiculo → OrdenDeTrabajo (un vehículo, varias OT).
+    cedulaPropietario es texto: no hay relación dibujada con Cliente (PENDIENTES.md).
     """
 
-    def __init__(self) -> None:
-        self.placa: str | None = None
-        self.marca: str | None = None
-        self.modelo: str | None = None
-        self.anio: int | None = None
-        self.cedulaPropietario: str | None = None
+    __tablename__ = "ser_vehiculo"
 
-    def consultarPorPlaca(self, placa):
-        raise NotImplementedError("Fase 2")
+    placa: Mapped[str] = mapped_column(primary_key=True)
+    marca: Mapped[str | None]
+    modelo: Mapped[str | None]
+    anio: Mapped[int | None]
+    cedulaPropietario: Mapped[str | None]
+
+    ordenesDeTrabajo: Mapped[list[OrdenDeTrabajo]] = relationship(back_populates="vehiculo")
+
+    @classmethod
+    def consultarPorPlaca(cls, placa, sesion: Session) -> Vehiculo | None:
+        """Vehículo por placa (sin distinguir mayúsculas ni espacios alrededor)."""
+        return sesion.get(cls, (placa or "").strip().upper())

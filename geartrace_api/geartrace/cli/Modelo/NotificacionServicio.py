@@ -1,18 +1,32 @@
-"""NotificacionServicio: clase del diagrama «CLI - Clientes». Generado por herramientas/generar_esqueleto.py."""
+"""NotificacionServicio: clase del diagrama «CLI - Clientes». Entidad ORM (tabla cli_notificacion_servicio)."""
 from __future__ import annotations
 
-from datetime import date
+from datetime import datetime
+from typing import TYPE_CHECKING
+
+from sqlalchemy import ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from geartrace.nucleo_comun.base_datos import Base
+
+if TYPE_CHECKING:
+    from geartrace.cli.Modelo.Cliente import Cliente
 
 
-class NotificacionServicio:
+class NotificacionServicio(Base):
     """
     Módulo: Gestión de Clientes (CLI)
     Subpaquete: Modelo
     Estereotipo: sin estereotipo
+    Relaciones: parte de Cliente (agregación). Alertas solo dentro de la app.
     """
 
-    def __init__(self) -> None:
-        self.idNotificacion: int | None = None
-        self.mensaje: str | None = None
-        self.fechaEnvio: date | None = None
-        self.leida: bool | None = None
+    __tablename__ = "cli_notificacion_servicio"
+
+    idNotificacion: Mapped[int] = mapped_column(primary_key=True)
+    mensaje: Mapped[str]
+    fechaEnvio: Mapped[datetime | None]
+    leida: Mapped[bool] = mapped_column(default=False)
+
+    cedulaRuc: Mapped[str | None] = mapped_column(ForeignKey("cli_cliente.cedulaRuc"))
+    cliente: Mapped[Cliente | None] = relationship(back_populates="notificacionesServicio")

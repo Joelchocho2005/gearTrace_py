@@ -1,19 +1,38 @@
-"""IndicadorLED: clase del diagrama «INV - Inventario y Almacén». Generado por herramientas/generar_esqueleto.py."""
+"""IndicadorLED: clase del diagrama «INV - Inventario y Almacén». Entidad ORM (tabla inv_indicador_led)."""
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
 
-class IndicadorLED:
+from sqlalchemy import ForeignKey, select
+from sqlalchemy.orm import Mapped, Session, mapped_column, relationship
+
+from geartrace.nucleo_comun.base_datos import Base
+
+if TYPE_CHECKING:
+    from geartrace.inv.Modelo.Caja import Caja
+
+
+class IndicadorLED(Base):
     """
     Módulo: Gestión de Inventario y Almacén (INV)
     Subpaquete: Modelo
     Estereotipo: sin estereotipo
+    Relaciones: parte de Caja (composición). tiempoLimite en segundos (PENDIENTES.md, 16).
     """
 
-    def __init__(self) -> None:
-        self.indiceLed: int | None = None
-        self.colorHex: str | None = None
-        self.encendido: bool | None = None
-        self.tiempoLimite: int | None = None
+    __tablename__ = "inv_indicador_led"
 
-    def consultarPorCaja(self, codigoCaja):
-        raise NotImplementedError("Fase 2")
+    indiceLed: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    colorHex: Mapped[str] = mapped_column(default="#FFFFFF")
+    encendido: Mapped[bool] = mapped_column(default=False)
+    tiempoLimite: Mapped[int] = mapped_column(default=30)
+
+    # FK de la composición Caja → IndicadorLED
+    codigoCaja: Mapped[str] = mapped_column(ForeignKey("inv_caja.codigoCaja"))
+    caja: Mapped[Caja] = relationship(back_populates="indicadoresLED")
+
+    @classmethod
+    def consultarPorCaja(cls, codigoCaja, sesion: Session) -> IndicadorLED | None:
+        """Indicador LED de la caja (el de menor índice si hubiera varios)."""
+        consulta = select(cls).where(cls.codigoCaja == codigoCaja).order_by(cls.indiceLed)
+        return sesion.scalars(consulta).first()

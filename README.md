@@ -30,6 +30,17 @@ En Windows (PowerShell): `py -3.13 -m venv .venv` y `.venv\Scripts\Activate.ps1`
 
 `rpi_ws281x` solo se instala en Linux ARM (Raspberry). En el PC el servicio LED corre con `LED_SIMULADO=1`.
 
+## Base de datos
+
+```bash
+raspberry/iniciar_bd.sh      # alembic upgrade head + datos de demostración (idempotente)
+```
+
+Crea `geartrace_api/geartrace.db` (o la ruta de `DB_RUTA`). En desarrollo muestra los usuarios
+de demostración, uno por rol (`gerente`, `mecanico`, `bodeguero`, `contador`, `cliente`,
+`proveedor`), con contraseña `<Rol>#2026`, p. ej. `Gerente#2026`. Para una migración nueva:
+`cd geartrace_api && alembic revision --autogenerate -m "..."`.
+
 ## Arrancar los tres servicios en local
 
 En tres terminales, con el entorno activado:

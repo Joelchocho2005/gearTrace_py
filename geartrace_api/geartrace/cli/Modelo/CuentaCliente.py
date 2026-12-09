@@ -1,18 +1,32 @@
-"""CuentaCliente: clase del diagrama «CLI - Clientes». Generado por herramientas/generar_esqueleto.py."""
+"""CuentaCliente: clase del diagrama «CLI - Clientes». Entidad ORM (tabla cli_cuenta_cliente)."""
 from __future__ import annotations
 
-from datetime import date
+from datetime import datetime
+from typing import TYPE_CHECKING
+
+from sqlalchemy import ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from geartrace.nucleo_comun.base_datos import Base
+
+if TYPE_CHECKING:
+    from geartrace.cli.Modelo.Cliente import Cliente
 
 
-class CuentaCliente:
+class CuentaCliente(Base):
     """
     Módulo: Gestión de Clientes (CLI)
     Subpaquete: Modelo
     Estereotipo: sin estereotipo
+    Relaciones: parte de Cliente (composición).
     """
 
-    def __init__(self) -> None:
-        self.correo: str | None = None
-        self.contrasenaCifrada: str | None = None
-        self.fechaRegistro: date | None = None
-        self.activa: bool | None = None
+    __tablename__ = "cli_cuenta_cliente"
+
+    correo: Mapped[str] = mapped_column(primary_key=True)
+    contrasenaCifrada: Mapped[str]
+    fechaRegistro: Mapped[datetime | None]
+    activa: Mapped[bool] = mapped_column(default=True)
+
+    cedulaRuc: Mapped[str] = mapped_column(ForeignKey("cli_cliente.cedulaRuc"))
+    cliente: Mapped[Cliente] = relationship(back_populates="cuentasCliente")

@@ -1,17 +1,32 @@
-"""Inventario: clase del diagrama «INV - Inventario y Almacén». Generado por herramientas/generar_esqueleto.py."""
+"""Inventario: clase del diagrama «INV - Inventario y Almacén». Entidad ORM (tabla inv_inventario)."""
 from __future__ import annotations
 
-from datetime import date
+from datetime import datetime
+from typing import TYPE_CHECKING
+
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from geartrace.nucleo_comun.base_datos import Base
+
+if TYPE_CHECKING:
+    from geartrace.inv.Modelo.Articulo import Articulo
 
 
-class Inventario:
+class Inventario(Base):
     """
     Módulo: Gestión de Inventario y Almacén (INV)
     Subpaquete: Modelo
     Estereotipo: sin estereotipo
+    Relaciones: composición Inventario ◆→ Articulo.
     """
 
-    def __init__(self) -> None:
-        self.idInventario: int | None = None
-        self.fechaActualizacion: date | None = None
-        self.totalArticulos: int | None = None
+    __tablename__ = "inv_inventario"
+
+    idInventario: Mapped[int] = mapped_column(primary_key=True)
+    fechaActualizacion: Mapped[datetime | None]
+    totalArticulos: Mapped[int | None]
+
+    # composición: Inventario compone a Articulo
+    articulos: Mapped[list[Articulo]] = relationship(
+        back_populates="inventario", cascade="all, delete-orphan"
+    )

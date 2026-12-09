@@ -1,20 +1,35 @@
-"""SolicitudReposicion: clase del diagrama «ABA - Proveedores y Abastecimiento». Generado por herramientas/generar_esqueleto.py."""
+"""SolicitudReposicion: clase del diagrama «ABA - Proveedores y Abastecimiento». Entidad ORM (tabla aba_solicitud_reposicion)."""
 from __future__ import annotations
 
-from datetime import date
+from datetime import datetime
+from typing import TYPE_CHECKING
+
+from sqlalchemy import ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from geartrace.nucleo_comun.base_datos import Base
+
+if TYPE_CHECKING:
+    from geartrace.aba.Modelo.PedidoReposicion import PedidoReposicion
 
 
-class SolicitudReposicion:
+class SolicitudReposicion(Base):
     """
     Módulo: Gestión de Proveedores y Abastecimiento (ABA)
     Subpaquete: Modelo
     Estereotipo: sin estereotipo
+    Relaciones: asociación SolicitudReposicion — PedidoReposicion.
+    codigoArticulo es texto: no hay relación dibujada con Articulo.
     """
 
-    def __init__(self) -> None:
-        self.idSolicitud: int | None = None
-        self.codigoArticulo: str | None = None
-        self.cantidadSugerida: int | None = None
-        self.fechaSolicitud: date | None = None
-        self.estado: str | None = None
-        self.observacion: str | None = None
+    __tablename__ = "aba_solicitud_reposicion"
+
+    idSolicitud: Mapped[int] = mapped_column(primary_key=True)
+    codigoArticulo: Mapped[str | None]
+    cantidadSugerida: Mapped[int | None]
+    fechaSolicitud: Mapped[datetime | None]
+    estado: Mapped[str | None]
+    observacion: Mapped[str | None]
+
+    codigoPedido: Mapped[str | None] = mapped_column(ForeignKey("aba_pedido_reposicion.codigoPedido"))
+    pedidoReposicion: Mapped[PedidoReposicion | None] = relationship()

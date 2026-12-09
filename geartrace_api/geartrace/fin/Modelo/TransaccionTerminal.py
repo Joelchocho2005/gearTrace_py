@@ -1,19 +1,27 @@
-"""TransaccionTerminal: clase del diagrama «FIN - Facturación y Contabilidad». Generado por herramientas/generar_esqueleto.py."""
+"""TransaccionTerminal: clase del diagrama «FIN - Facturación y Contabilidad». Entidad ORM (tabla fin_transaccion_terminal)."""
 from __future__ import annotations
 
-from datetime import date
+from datetime import datetime
 from decimal import Decimal
 
+from sqlalchemy import Numeric
+from sqlalchemy.orm import Mapped, mapped_column
 
-class TransaccionTerminal:
+from geartrace.nucleo_comun.base_datos import Base
+
+
+class TransaccionTerminal(Base):
     """
     Módulo: Gestión de Facturación y Contabilidad (FIN)
     Subpaquete: Modelo
     Estereotipo: sin estereotipo
+    El diagrama no da identificador: se usa `id` autoincremental (PENDIENTES.md).
     """
 
-    def __init__(self) -> None:
-        self.codigoAutorizacion: str | None = None
-        self.resultado: str | None = None
-        self.monto: Decimal | None = None
-        self.fechaHora: date | None = None
+    __tablename__ = "fin_transaccion_terminal"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    codigoAutorizacion: Mapped[str | None]
+    resultado: Mapped[str | None]
+    monto: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
+    fechaHora: Mapped[datetime | None]
