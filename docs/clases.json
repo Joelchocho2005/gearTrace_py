@@ -1,0 +1,3218 @@
+{
+ "inv": {
+  "sigla": "inv",
+  "paquete": "Gestión de Inventario y Almacén",
+  "pestana": "INV - Inventario y Almacén",
+  "clases": [
+   {
+    "clase": "VistaGestionarCatalogoArticulos",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtCodigoArticulo",
+     "txtNombreArticulo",
+     "cmbCategoria",
+     "txtStockMinimo"
+    ],
+    "operaciones": [
+     "onGuardarArticuloClick()",
+     "onEliminarArticuloClick()",
+     "mostrarCatalogo()"
+    ]
+   },
+   {
+    "clase": "VistaAjustarStockFisico",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtCodigoArticulo",
+     "txtCantidadFisica",
+     "txtMotivoAjuste"
+    ],
+    "operaciones": [
+     "onConfirmarAjusteClick()",
+     "mostrarStockActualizado()"
+    ]
+   },
+   {
+    "clase": "VistaGestionarUbicacionesAlmacen",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtCodigoCaja",
+     "txtEstante",
+     "cmbArticuloAsignado"
+    ],
+    "operaciones": [
+     "onAsignarUbicacionClick()",
+     "mostrarMapaUbicaciones()"
+    ]
+   },
+   {
+    "clase": "VistaConfigurarIndicadorLed",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "cmbCaja",
+     "txtIndiceLed",
+     "txtColorHex"
+    ],
+    "operaciones": [
+     "onGuardarConfiguracionLedClick()",
+     "onProbarLedClick()"
+    ]
+   },
+   {
+    "clase": "VistaConsultarInventario",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtFiltroBusqueda",
+     "cmbCategoriaFiltro",
+     "tablaInventario"
+    ],
+    "operaciones": [
+     "onFiltrarInventarioClick()",
+     "mostrarListadoInventario()"
+    ]
+   },
+   {
+    "clase": "VistaRegistrarUsoRepuesto",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtCodigoArticulo",
+     "txtCantidadUsada"
+    ],
+    "operaciones": [
+     "onRegistrarConsumoClick()",
+     "mostrarConsumoRegistrado()"
+    ]
+   },
+   {
+    "clase": "VistaEmitirAlertaStockBajo",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "tablaArticulosCriticos",
+     "lblMensajeAlertaStock"
+    ],
+    "operaciones": [
+     "onVerificarStockMinimoClick()",
+     "mostrarAlertaStockBajo()"
+    ]
+   },
+   {
+    "clase": "VistaLocalizarArticulo",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtTerminoBusqueda",
+     "lblUbicacionCaja",
+     "lblStockDisponible"
+    ],
+    "operaciones": [
+     "onLocalizarArticuloClick()",
+     "mostrarUbicacionExacta()",
+     "mostrarMensaje(texto)"
+    ]
+   },
+   {
+    "clase": "VistaBuscarArticulo",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtCriterioBusqueda",
+     "tablaResultadosBusqueda"
+    ],
+    "operaciones": [
+     "onBuscarArticuloClick()",
+     "mostrarCoincidencias()",
+     "mostrarErrorBusqueda()"
+    ]
+   },
+   {
+    "clase": "InBoundInterpreteVoz",
+    "subpaquete": "Vista",
+    "estereotipo": "«boundary»",
+    "atributos": [
+     "comandoVozRecibido",
+     "terminoPiezaExtraido"
+    ],
+    "operaciones": [
+     "recibirComandoVoz(comando)"
+    ]
+   },
+   {
+    "clase": "InBoundTemporizadorLed",
+    "subpaquete": "Vista",
+    "estereotipo": "«boundary»",
+    "atributos": [
+     "indiceLedExpirado",
+     "tiempoTranscurrido"
+    ],
+    "operaciones": [
+     "recibirEventoTiempoCumplido(indice)"
+    ]
+   },
+   {
+    "clase": "OutBoundTiraLed",
+    "subpaquete": "Vista",
+    "estereotipo": "«boundary»",
+    "atributos": [
+     "indiceLed",
+     "colorHex",
+     "estadoEncendido"
+    ],
+    "operaciones": [
+     "enviarEncendidoLed(indice, color)",
+     "enviarApagadoLed(indice)"
+    ]
+   },
+   {
+    "clase": "OutBoundAlertaStock",
+    "subpaquete": "Vista",
+    "estereotipo": "«boundary»",
+    "atributos": [
+     "codigoArticuloCritico",
+     "stockActual"
+    ],
+    "operaciones": [
+     "notificarStockCritico(codigo, stock)"
+    ]
+   },
+   {
+    "clase": "InBoundTemporizadorStock",
+    "subpaquete": "Vista",
+    "estereotipo": "«boundary»",
+    "atributos": [
+     "fechaVerificacion",
+     "articulosBajoMinimo"
+    ],
+    "operaciones": [
+     "recibirEventoVerificacionStock(fecha)"
+    ]
+   },
+   {
+    "clase": "OutBoundInterpreteVoz",
+    "subpaquete": "Vista",
+    "estereotipo": "«boundary»",
+    "atributos": [
+     "mensajeConfirmacion",
+     "ubicacionEncontrada",
+     "advertenciaStock"
+    ],
+    "operaciones": [
+     "enviarConfirmacionVoz(mensaje)"
+    ]
+   },
+   {
+    "clase": "VistaApagarIndicadorLed",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "lblUbicacionIluminada",
+     "lblTiempoRestante"
+    ],
+    "operaciones": [
+     "onConfirmarRetiroClick()",
+     "mostrarIndicadorApagado()"
+    ]
+   },
+   {
+    "clase": "ControladorGestionarCatalogoArticulos",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "inventario: Inventario",
+     "articulo: Articulo",
+     "categoria: Categoria",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "guardarArticulo()",
+     "eliminarArticulo()"
+    ]
+   },
+   {
+    "clase": "ControladorAjustarStockFisico",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "inventario: Inventario",
+     "articulo: Articulo",
+     "ajusteStock: AjusteStock",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "confirmarAjuste()",
+     "incrementarStock(codigoArticulo, cantidad)"
+    ]
+   },
+   {
+    "clase": "ControladorGestionarUbicacionesAlmacen",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "caja: Caja",
+     "articulo: Articulo",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "asignarUbicacion()"
+    ]
+   },
+   {
+    "clase": "ControladorConfigurarIndicadorLed",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "caja: Caja",
+     "indicadorLED: IndicadorLED",
+     "tiraLed: OutBoundTiraLed",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "guardarConfiguracionLed()",
+     "probarLed()"
+    ]
+   },
+   {
+    "clase": "ControladorConsultarInventario",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "inventario: Inventario",
+     "articulo: Articulo",
+     "categoria: Categoria",
+     "caja: Caja",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "filtrarInventario()",
+     "consultarDisponibilidad(codigoArticulo)"
+    ]
+   },
+   {
+    "clase": "ControladorRegistrarUsoRepuesto",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "inventario: Inventario",
+     "articulo: Articulo",
+     "emitirAlertaStockBajo: ControladorEmitirAlertaStockBajo",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "registrarConsumo()",
+     "descontarStock(codigoArticulo, cantidad)"
+    ]
+   },
+   {
+    "clase": "ControladorEmitirAlertaStockBajo",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "articulo: Articulo",
+     "alertaStock: OutBoundAlertaStock"
+    ],
+    "operaciones": [
+     "verificarStockMinimo()",
+     "procesarVerificacionStock(fecha)",
+     "emitirAlerta(codigoArticulo)"
+    ]
+   },
+   {
+    "clase": "ControladorLocalizarArticulo",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "articulo: Articulo",
+     "caja: Caja",
+     "interpreteVoz: OutBoundInterpreteVoz",
+     "buscarArticulo: ControladorBuscarArticulo",
+     "activarIndicadorLed: ControladorActivarIndicadorLed",
+     "validarRol: ControladorValidarRol",
+     "auditoria: ControladorAuditoria"
+    ],
+    "operaciones": [
+     "localizarArticulo()",
+     "procesarComandoVoz(termino)"
+    ]
+   },
+   {
+    "clase": "ControladorBuscarArticulo",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "inventario: Inventario",
+     "articulo: Articulo"
+    ],
+    "operaciones": [
+     "buscarArticulo()",
+     "buscarPorCriterio(criterio)"
+    ]
+   },
+   {
+    "clase": "ControladorActivarIndicadorLed",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "caja: Caja",
+     "indicadorLED: IndicadorLED",
+     "tiraLed: OutBoundTiraLed"
+    ],
+    "operaciones": [
+     "activarIndicador(codigoCaja)"
+    ]
+   },
+   {
+    "clase": "ControladorApagarIndicadorLed",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "indicadorLED: IndicadorLED",
+     "tiraLed: OutBoundTiraLed"
+    ],
+    "operaciones": [
+     "confirmarRetiro()",
+     "procesarTiempoCumplido(indiceLed)",
+     "apagarIndicador(indiceLed)"
+    ]
+   },
+   {
+    "clase": "Inventario",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "idInventario: int",
+     "fechaActualizacion: Date",
+     "totalArticulos: int"
+    ],
+    "operaciones": []
+   },
+   {
+    "clase": "Categoria",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "idCategoria: int",
+     "nombre: String",
+     "descripcion: String"
+    ],
+    "operaciones": []
+   },
+   {
+    "clase": "Articulo",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "codigo: String",
+     "nombre: String",
+     "descripcion: String",
+     "stockActual: int",
+     "stockMinimo: int",
+     "precioUnitario: decimal",
+     "activo: boolean"
+    ],
+    "operaciones": [
+     "consultarCoincidencias(criterio)",
+     "esStockBajo()"
+    ]
+   },
+   {
+    "clase": "Caja",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "codigoCaja: String",
+     "estante: String",
+     "descripcion: String"
+    ],
+    "operaciones": [
+     "consultarPorArticulo(codigoArticulo)"
+    ]
+   },
+   {
+    "clase": "IndicadorLED",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "indiceLed: int",
+     "colorHex: String",
+     "encendido: boolean",
+     "tiempoLimite: int"
+    ],
+    "operaciones": [
+     "consultarPorCaja(codigoCaja)"
+    ]
+   },
+   {
+    "clase": "AjusteStock",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "idAjuste: int",
+     "codigoArticulo: String",
+     "cantidadAnterior: int",
+     "cantidadContada: int",
+     "motivo: String",
+     "fechaHora: Date",
+     "usuarioResponsable: String"
+    ],
+    "operaciones": []
+   }
+  ],
+  "externos": [
+   {
+    "clase": "ControladorValidarRol",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [],
+    "operaciones": [
+     "verificarPermiso()",
+     "validarRol(usuario, permiso)"
+    ],
+    "paquete_externo": "Gestión de Usuarios y Seguridad"
+   },
+   {
+    "clase": "ControladorAuditoria",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [],
+    "operaciones": [
+     "filtrarAuditoria()",
+     "registrarAccion(usuario, accion)"
+    ],
+    "paquete_externo": "Gestión de Usuarios y Seguridad"
+   }
+  ],
+  "relaciones": [
+   "agregación: Categoria agrega a Articulo (rombo vacío en Categoria)",
+   "asociación navegable Articulo -> Caja",
+   "composición: Caja compone a IndicadorLED (rombo lleno en Caja)",
+   "composición: Inventario compone a Articulo (rombo lleno en Inventario)",
+   "asociación AjusteStock — Articulo"
+  ],
+  "dependencias": [
+   [
+    "ControladorLocalizarArticulo",
+    "ControladorBuscarArticulo"
+   ],
+   [
+    "ControladorLocalizarArticulo",
+    "ControladorActivarIndicadorLed"
+   ],
+   [
+    "ControladorRegistrarUsoRepuesto",
+    "ControladorEmitirAlertaStockBajo"
+   ],
+   [
+    "VistaGestionarCatalogoArticulos",
+    "ControladorGestionarCatalogoArticulos"
+   ],
+   [
+    "VistaAjustarStockFisico",
+    "ControladorAjustarStockFisico"
+   ],
+   [
+    "VistaGestionarUbicacionesAlmacen",
+    "ControladorGestionarUbicacionesAlmacen"
+   ],
+   [
+    "VistaConfigurarIndicadorLed",
+    "ControladorConfigurarIndicadorLed"
+   ],
+   [
+    "VistaConsultarInventario",
+    "ControladorConsultarInventario"
+   ],
+   [
+    "VistaRegistrarUsoRepuesto",
+    "ControladorRegistrarUsoRepuesto"
+   ],
+   [
+    "VistaEmitirAlertaStockBajo",
+    "ControladorEmitirAlertaStockBajo"
+   ],
+   [
+    "VistaLocalizarArticulo",
+    "ControladorLocalizarArticulo"
+   ],
+   [
+    "VistaBuscarArticulo",
+    "ControladorBuscarArticulo"
+   ],
+   [
+    "InBoundInterpreteVoz",
+    "ControladorLocalizarArticulo"
+   ],
+   [
+    "InBoundTemporizadorLed",
+    "ControladorApagarIndicadorLed"
+   ],
+   [
+    "ControladorConfigurarIndicadorLed",
+    "OutBoundTiraLed"
+   ],
+   [
+    "ControladorActivarIndicadorLed",
+    "OutBoundTiraLed"
+   ],
+   [
+    "ControladorApagarIndicadorLed",
+    "OutBoundTiraLed"
+   ],
+   [
+    "ControladorEmitirAlertaStockBajo",
+    "OutBoundAlertaStock"
+   ],
+   [
+    "ControladorGestionarCatalogoArticulos",
+    "Inventario"
+   ],
+   [
+    "ControladorGestionarCatalogoArticulos",
+    "Articulo"
+   ],
+   [
+    "ControladorGestionarCatalogoArticulos",
+    "Categoria"
+   ],
+   [
+    "ControladorAjustarStockFisico",
+    "Inventario"
+   ],
+   [
+    "ControladorAjustarStockFisico",
+    "Articulo"
+   ],
+   [
+    "ControladorGestionarUbicacionesAlmacen",
+    "Caja"
+   ],
+   [
+    "ControladorGestionarUbicacionesAlmacen",
+    "Articulo"
+   ],
+   [
+    "ControladorConfigurarIndicadorLed",
+    "Caja"
+   ],
+   [
+    "ControladorConfigurarIndicadorLed",
+    "IndicadorLED"
+   ],
+   [
+    "ControladorConsultarInventario",
+    "Inventario"
+   ],
+   [
+    "ControladorConsultarInventario",
+    "Articulo"
+   ],
+   [
+    "ControladorConsultarInventario",
+    "Categoria"
+   ],
+   [
+    "ControladorConsultarInventario",
+    "Caja"
+   ],
+   [
+    "ControladorRegistrarUsoRepuesto",
+    "Inventario"
+   ],
+   [
+    "ControladorRegistrarUsoRepuesto",
+    "Articulo"
+   ],
+   [
+    "ControladorEmitirAlertaStockBajo",
+    "Articulo"
+   ],
+   [
+    "ControladorLocalizarArticulo",
+    "Articulo"
+   ],
+   [
+    "ControladorLocalizarArticulo",
+    "Caja"
+   ],
+   [
+    "ControladorBuscarArticulo",
+    "Inventario"
+   ],
+   [
+    "ControladorBuscarArticulo",
+    "Articulo"
+   ],
+   [
+    "ControladorActivarIndicadorLed",
+    "Caja"
+   ],
+   [
+    "ControladorActivarIndicadorLed",
+    "IndicadorLED"
+   ],
+   [
+    "ControladorApagarIndicadorLed",
+    "IndicadorLED"
+   ],
+   [
+    "ControladorGestionarCatalogoArticulos",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorAjustarStockFisico",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorGestionarUbicacionesAlmacen",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorConfigurarIndicadorLed",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorConsultarInventario",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorRegistrarUsoRepuesto",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorLocalizarArticulo",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorLocalizarArticulo",
+    "ControladorAuditoria"
+   ],
+   [
+    "InBoundTemporizadorStock",
+    "ControladorEmitirAlertaStockBajo"
+   ],
+   [
+    "ControladorLocalizarArticulo",
+    "OutBoundInterpreteVoz"
+   ],
+   [
+    "VistaApagarIndicadorLed",
+    "ControladorApagarIndicadorLed"
+   ],
+   [
+    "ControladorAjustarStockFisico",
+    "AjusteStock"
+   ]
+  ]
+ },
+ "ser": {
+  "sigla": "ser",
+  "paquete": "Gestión de Vehículos y Servicio Técnico",
+  "pestana": "SER - Vehículos y Servicio Técnico",
+  "clases": [
+   {
+    "clase": "VistaSolicitarCita",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "cmbVehiculoCliente",
+     "txtFechaPreferida",
+     "txtMotivoCita"
+    ],
+    "operaciones": [
+     "onSolicitarCitaClick()",
+     "mostrarConfirmacionCita()"
+    ]
+   },
+   {
+    "clase": "VistaGestionarCitasTecnicas",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "tablaCitasPendientes",
+     "txtFechaProgramada"
+    ],
+    "operaciones": [
+     "onProgramarCitaClick()",
+     "onCancelarCitaClick()",
+     "mostrarListadoCitas()"
+    ]
+   },
+   {
+    "clase": "VistaRegistrarVehiculo",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtPlaca",
+     "txtMarca",
+     "txtModelo",
+     "txtAnio",
+     "cmbClientePropietario"
+    ],
+    "operaciones": [
+     "onGuardarVehiculoClick()",
+     "mostrarVehiculoRegistrado()"
+    ]
+   },
+   {
+    "clase": "VistaRegistrarOrdenTrabajo",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtPlacaVehiculo",
+     "txtKilometraje",
+     "txtMotivoIngreso",
+     "cmbMecanicoDisponible"
+    ],
+    "operaciones": [
+     "onBuscarPlacaClick()",
+     "onConfirmarOrdenClick()",
+     "mostrarFichaOrdenCreada()",
+     "mostrarAlertaOrden()",
+     "mostrarDatosVehiculoYMecanicos()"
+    ]
+   },
+   {
+    "clase": "VistaAsignarMecanico",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtCodigoOrden",
+     "cmbMecanicoDisponible"
+    ],
+    "operaciones": [
+     "onAsignarMecanicoClick()",
+     "mostrarMecanicoAsignado()"
+    ]
+   },
+   {
+    "clase": "VistaConsultarAvanceServicio",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtPlacaOCodigoOrden",
+     "lblEstadoActualOrden",
+     "lblPorcentajeAvance"
+    ],
+    "operaciones": [
+     "onConsultarAvanceClick()",
+     "mostrarAvanceServicio()"
+    ]
+   },
+   {
+    "clase": "VistaConsultarHistorialVehiculo",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtPlacaVehiculo",
+     "tablaHistorialOrdenes"
+    ],
+    "operaciones": [
+     "onConsultarHistorialClick()",
+     "mostrarHistorialVehiculo()"
+    ]
+   },
+   {
+    "clase": "VistaConsultarOrdenesAsignadas",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "tablaOrdenesMecanico",
+     "cmbFiltroEstado"
+    ],
+    "operaciones": [
+     "onSeleccionarOrdenClick()",
+     "mostrarOrdenesAsignadas()"
+    ]
+   },
+   {
+    "clase": "VistaRegistrarDiagnostico",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtCodigoOrden",
+     "txtHallazgosTecnicos",
+     "txtObservaciones"
+    ],
+    "operaciones": [
+     "onGuardarDiagnosticoClick()",
+     "mostrarDiagnosticoRegistrado()"
+    ]
+   },
+   {
+    "clase": "VistaRegistrarActividadServicio",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtCodigoOrden",
+     "txtDescripcionActividad",
+     "txtCodigoRepuesto",
+     "txtCantidadRepuesto"
+    ],
+    "operaciones": [
+     "onRegistrarActividadClick()",
+     "mostrarActividadRegistrada()"
+    ]
+   },
+   {
+    "clase": "VistaActualizarAvanceServicio",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtCodigoOrden",
+     "cmbNuevoEstadoOrden",
+     "txtNotaAvance"
+    ],
+    "operaciones": [
+     "onActualizarAvanceClick()",
+     "mostrarEstadoActualizado()"
+    ]
+   },
+   {
+    "clase": "VistaCerrarOrdenTrabajo",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtCodigoOrden",
+     "txtResumenFinalTrabajo"
+    ],
+    "operaciones": [
+     "onCerrarOrdenClick()",
+     "mostrarConfirmacionCierre()"
+    ]
+   },
+   {
+    "clase": "ControladorSolicitarCita",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "vehiculo: Vehiculo",
+     "cita: Cita",
+     "gestionarClientes: ControladorGestionarClientes",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "solicitarCita()"
+    ]
+   },
+   {
+    "clase": "ControladorGestionarCitasTecnicas",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "cita: Cita",
+     "validarRol: ControladorValidarRol",
+     "notificacionesServicio: ControladorNotificacionesServicio"
+    ],
+    "operaciones": [
+     "programarCita()",
+     "cancelarCita()"
+    ]
+   },
+   {
+    "clase": "ControladorRegistrarVehiculo",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "vehiculo: Vehiculo",
+     "gestionarClientes: ControladorGestionarClientes",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "guardarVehiculo()",
+     "registrarVehiculo(placa)"
+    ]
+   },
+   {
+    "clase": "ControladorRegistrarOrdenTrabajo",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "vehiculo: Vehiculo",
+     "ordenDeTrabajo: OrdenDeTrabajo",
+     "asignarMecanico: ControladorAsignarMecanico",
+     "registrarVehiculo: ControladorRegistrarVehiculo",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "buscarPlaca()",
+     "confirmarOrden()",
+     "validarDatosOrden()",
+     "generarCodigoOrden()"
+    ]
+   },
+   {
+    "clase": "ControladorAsignarMecanico",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "mecanico: Mecanico",
+     "ordenDeTrabajo: OrdenDeTrabajo",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "asignarMecanico()",
+     "asignarMecanicoDisponible(codigoOrden)",
+     "consultarMecanicosDisponibles()"
+    ]
+   },
+   {
+    "clase": "ControladorConsultarAvanceServicio",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "vehiculo: Vehiculo",
+     "ordenDeTrabajo: OrdenDeTrabajo",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "consultarAvance()",
+     "obtenerAvance(codigoOrden)",
+     "listarOrdenes()"
+    ]
+   },
+   {
+    "clase": "ControladorConsultarHistorialVehiculo",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "vehiculo: Vehiculo",
+     "ordenDeTrabajo: OrdenDeTrabajo",
+     "diagnostico: Diagnostico",
+     "actividadServicio: ActividadServicio",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "consultarHistorial()",
+     "obtenerHistorial(placa)",
+     "obtenerActividadesYRepuestos(codigoOrden)"
+    ]
+   },
+   {
+    "clase": "ControladorConsultarOrdenesAsignadas",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "mecanico: Mecanico",
+     "ordenDeTrabajo: OrdenDeTrabajo",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "seleccionarOrden()"
+    ]
+   },
+   {
+    "clase": "ControladorRegistrarDiagnostico",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "ordenDeTrabajo: OrdenDeTrabajo",
+     "diagnostico: Diagnostico",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "guardarDiagnostico()"
+    ]
+   },
+   {
+    "clase": "ControladorRegistrarActividadServicio",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "ordenDeTrabajo: OrdenDeTrabajo",
+     "actividadServicio: ActividadServicio",
+     "registrarUsoRepuesto: ControladorRegistrarUsoRepuesto",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "registrarActividad()"
+    ]
+   },
+   {
+    "clase": "ControladorActualizarAvanceServicio",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "ordenDeTrabajo: OrdenDeTrabajo",
+     "validarRol: ControladorValidarRol",
+     "notificacionesServicio: ControladorNotificacionesServicio"
+    ],
+    "operaciones": [
+     "actualizarAvance()"
+    ]
+   },
+   {
+    "clase": "ControladorCerrarOrdenTrabajo",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "ordenDeTrabajo: OrdenDeTrabajo",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "cerrarOrden()"
+    ]
+   },
+   {
+    "clase": "Vehiculo",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "placa: String",
+     "marca: String",
+     "modelo: String",
+     "anio: int",
+     "cedulaPropietario: String"
+    ],
+    "operaciones": [
+     "consultarPorPlaca(placa)"
+    ]
+   },
+   {
+    "clase": "Cita",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "idCita: int",
+     "fechaPreferida: Date",
+     "fechaProgramada: Date",
+     "motivo: String",
+     "estado: String"
+    ],
+    "operaciones": []
+   },
+   {
+    "clase": "Mecanico",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "idMecanico: int",
+     "nombre: String",
+     "especialidad: String",
+     "disponible: boolean"
+    ],
+    "operaciones": [
+     "consultarDisponibles()"
+    ]
+   },
+   {
+    "clase": "OrdenDeTrabajo",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "codigoOrden: String",
+     "fechaIngreso: Date",
+     "kilometraje: int",
+     "motivoIngreso: String",
+     "estado: String",
+     "porcentajeAvance: int",
+     "resumenFinal: String"
+    ],
+    "operaciones": [
+     "consultarOrdenActiva(placa)",
+     "consultarUltimoKilometraje(placa)"
+    ]
+   },
+   {
+    "clase": "Diagnostico",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "idDiagnostico: int",
+     "hallazgosTecnicos: String",
+     "observaciones: String",
+     "fecha: Date"
+    ],
+    "operaciones": []
+   },
+   {
+    "clase": "ActividadServicio",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "idActividad: int",
+     "descripcion: String",
+     "tiempoInvertido: decimal",
+     "codigoRepuesto: String",
+     "cantidadRepuesto: int"
+    ],
+    "operaciones": []
+   }
+  ],
+  "externos": [
+   {
+    "clase": "ControladorGestionarClientes",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [],
+    "operaciones": [
+     "guardarDatosCliente()",
+     "obtenerCliente(cedulaRuc)"
+    ],
+    "paquete_externo": "Gestión de Clientes"
+   },
+   {
+    "clase": "ControladorNotificacionesServicio",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [],
+    "operaciones": [
+     "consultarNotificaciones()",
+     "registrarNotificacion(cedulaCliente, mensaje)"
+    ],
+    "paquete_externo": "Gestión de Clientes"
+   },
+   {
+    "clase": "ControladorRegistrarUsoRepuesto",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [],
+    "operaciones": [
+     "registrarConsumo()",
+     "descontarStock(codigoArticulo, cantidad)"
+    ],
+    "paquete_externo": "Gestión de Inventario y Almacén"
+   },
+   {
+    "clase": "Articulo",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [],
+    "operaciones": [],
+    "paquete_externo": "Gestión de Inventario y Almacén"
+   },
+   {
+    "clase": "ControladorValidarRol",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [],
+    "operaciones": [
+     "verificarPermiso()",
+     "validarRol(usuario, permiso)"
+    ],
+    "paquete_externo": "Gestión de Usuarios y Seguridad"
+   },
+   {
+    "clase": "Gerente",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [],
+    "operaciones": [],
+    "paquete_externo": "Gestión de Usuarios y Seguridad"
+   }
+  ],
+  "relaciones": [
+   "asociación Cita — Gerente",
+   "asociación OrdenDeTrabajo — Gerente",
+   "asociación navegable ActividadServicio -> Articulo",
+   "composición: OrdenDeTrabajo compone a ActividadServicio (rombo lleno en OrdenDeTrabajo)",
+   "composición: OrdenDeTrabajo compone a Diagnostico (rombo lleno en OrdenDeTrabajo)",
+   "asociación navegable Vehiculo -> OrdenDeTrabajo",
+   "asociación Cita — Vehiculo",
+   "asociación Mecanico — OrdenDeTrabajo"
+  ],
+  "dependencias": [
+   [
+    "ControladorRegistrarOrdenTrabajo",
+    "ControladorAsignarMecanico"
+   ],
+   [
+    "ControladorRegistrarOrdenTrabajo",
+    "ControladorRegistrarVehiculo"
+   ],
+   [
+    "VistaSolicitarCita",
+    "ControladorSolicitarCita"
+   ],
+   [
+    "VistaGestionarCitasTecnicas",
+    "ControladorGestionarCitasTecnicas"
+   ],
+   [
+    "VistaRegistrarVehiculo",
+    "ControladorRegistrarVehiculo"
+   ],
+   [
+    "VistaRegistrarOrdenTrabajo",
+    "ControladorRegistrarOrdenTrabajo"
+   ],
+   [
+    "VistaAsignarMecanico",
+    "ControladorAsignarMecanico"
+   ],
+   [
+    "VistaConsultarAvanceServicio",
+    "ControladorConsultarAvanceServicio"
+   ],
+   [
+    "VistaConsultarHistorialVehiculo",
+    "ControladorConsultarHistorialVehiculo"
+   ],
+   [
+    "VistaConsultarOrdenesAsignadas",
+    "ControladorConsultarOrdenesAsignadas"
+   ],
+   [
+    "VistaRegistrarDiagnostico",
+    "ControladorRegistrarDiagnostico"
+   ],
+   [
+    "VistaRegistrarActividadServicio",
+    "ControladorRegistrarActividadServicio"
+   ],
+   [
+    "VistaActualizarAvanceServicio",
+    "ControladorActualizarAvanceServicio"
+   ],
+   [
+    "VistaCerrarOrdenTrabajo",
+    "ControladorCerrarOrdenTrabajo"
+   ],
+   [
+    "ControladorSolicitarCita",
+    "Vehiculo"
+   ],
+   [
+    "ControladorSolicitarCita",
+    "Cita"
+   ],
+   [
+    "ControladorGestionarCitasTecnicas",
+    "Cita"
+   ],
+   [
+    "ControladorRegistrarVehiculo",
+    "Vehiculo"
+   ],
+   [
+    "ControladorRegistrarOrdenTrabajo",
+    "Vehiculo"
+   ],
+   [
+    "ControladorRegistrarOrdenTrabajo",
+    "OrdenDeTrabajo"
+   ],
+   [
+    "ControladorAsignarMecanico",
+    "Mecanico"
+   ],
+   [
+    "ControladorAsignarMecanico",
+    "OrdenDeTrabajo"
+   ],
+   [
+    "ControladorConsultarAvanceServicio",
+    "Vehiculo"
+   ],
+   [
+    "ControladorConsultarAvanceServicio",
+    "OrdenDeTrabajo"
+   ],
+   [
+    "ControladorConsultarHistorialVehiculo",
+    "Vehiculo"
+   ],
+   [
+    "ControladorConsultarHistorialVehiculo",
+    "OrdenDeTrabajo"
+   ],
+   [
+    "ControladorConsultarHistorialVehiculo",
+    "Diagnostico"
+   ],
+   [
+    "ControladorConsultarHistorialVehiculo",
+    "ActividadServicio"
+   ],
+   [
+    "ControladorConsultarOrdenesAsignadas",
+    "Mecanico"
+   ],
+   [
+    "ControladorConsultarOrdenesAsignadas",
+    "OrdenDeTrabajo"
+   ],
+   [
+    "ControladorRegistrarDiagnostico",
+    "OrdenDeTrabajo"
+   ],
+   [
+    "ControladorRegistrarDiagnostico",
+    "Diagnostico"
+   ],
+   [
+    "ControladorRegistrarActividadServicio",
+    "OrdenDeTrabajo"
+   ],
+   [
+    "ControladorRegistrarActividadServicio",
+    "ActividadServicio"
+   ],
+   [
+    "ControladorActualizarAvanceServicio",
+    "OrdenDeTrabajo"
+   ],
+   [
+    "ControladorCerrarOrdenTrabajo",
+    "OrdenDeTrabajo"
+   ],
+   [
+    "ControladorRegistrarVehiculo",
+    "ControladorGestionarClientes"
+   ],
+   [
+    "ControladorSolicitarCita",
+    "ControladorGestionarClientes"
+   ],
+   [
+    "ControladorRegistrarActividadServicio",
+    "ControladorRegistrarUsoRepuesto"
+   ],
+   [
+    "ControladorSolicitarCita",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorGestionarCitasTecnicas",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorRegistrarVehiculo",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorRegistrarOrdenTrabajo",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorAsignarMecanico",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorConsultarAvanceServicio",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorConsultarHistorialVehiculo",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorConsultarOrdenesAsignadas",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorRegistrarDiagnostico",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorRegistrarActividadServicio",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorActualizarAvanceServicio",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorCerrarOrdenTrabajo",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorGestionarCitasTecnicas",
+    "ControladorNotificacionesServicio"
+   ],
+   [
+    "ControladorActualizarAvanceServicio",
+    "ControladorNotificacionesServicio"
+   ]
+  ]
+ },
+ "aba": {
+  "sigla": "aba",
+  "paquete": "Gestión de Proveedores y Abastecimiento",
+  "pestana": "ABA - Proveedores y Abastecimiento",
+  "clases": [
+   {
+    "clase": "VistaGestionarProveedores",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtRucProveedor",
+     "txtRazonSocial",
+     "txtContactoCorreo"
+    ],
+    "operaciones": [
+     "onGuardarProveedorClick()",
+     "onEliminarProveedorClick()",
+     "mostrarListadoProveedores()"
+    ]
+   },
+   {
+    "clase": "VistaConsultarCatalogoProveedor",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "cmbProveedor",
+     "tablaCatalogoArticulos"
+    ],
+    "operaciones": [
+     "onSeleccionarProveedorClick()",
+     "mostrarCatalogoProveedor()"
+    ]
+   },
+   {
+    "clase": "VistaSolicitarReposicion",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "cmbArticuloRequerido",
+     "txtCantidadSugerida",
+     "txtObservacionSolicitud"
+    ],
+    "operaciones": [
+     "onEnviarSolicitudClick()",
+     "mostrarConfirmacionSolicitud()"
+    ]
+   },
+   {
+    "clase": "VistaEvaluarSolicitudReposicion",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "tablaSolicitudesPendientes",
+     "txtMotivoEvaluacion"
+    ],
+    "operaciones": [
+     "onAprobarSolicitudClick()",
+     "onRechazarSolicitudClick()",
+     "mostrarEstadoSolicitud()"
+    ]
+   },
+   {
+    "clase": "VistaCrearPedidoReposicion",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "cmbProveedorDestinatario",
+     "cmbArticuloCatalogo",
+     "txtCantidadSolicitada",
+     "tablaLineasPedido",
+     "lblTotalPedido"
+    ],
+    "operaciones": [
+     "onAgregarArticuloClick()",
+     "onConfirmarEmitirPedidoClick()",
+     "mostrarResumenPedido()",
+     "mostrarAlertaPedido()",
+     "onSeleccionarProveedorClick()",
+     "mostrarCatalogo()"
+    ]
+   },
+   {
+    "clase": "VistaRegistrarRecepcionPedido",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtCodigoPedido",
+     "tablaDetalleRecepcion"
+    ],
+    "operaciones": [
+     "onConfirmarRecepcionClick()",
+     "mostrarRecepcionRegistrada()"
+    ]
+   },
+   {
+    "clase": "VistaResponderOrdenCompra",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtCodigoOrdenCompra",
+     "cmbEstadoRespuesta",
+     "txtObservacionProveedor"
+    ],
+    "operaciones": [
+     "onResponderOrdenClick()",
+     "mostrarConfirmacionRespuesta()"
+    ]
+   },
+   {
+    "clase": "VistaInformarFechaEntrega",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtCodigoOrdenCompra",
+     "txtFechaEntregaEstimada"
+    ],
+    "operaciones": [
+     "onInformarFechaEntregaClick()",
+     "mostrarFechaRegistrada()"
+    ]
+   },
+   {
+    "clase": "InBoundTemporizadorEntrega",
+    "subpaquete": "Vista",
+    "estereotipo": "«boundary»",
+    "atributos": [
+     "fechaVerificacion",
+     "pedidosVencidosDetectados"
+    ],
+    "operaciones": [
+     "recibirEventoVerificacionPlazo(fecha)"
+    ]
+   },
+   {
+    "clase": "OutBoundNotificacionRetraso",
+    "subpaquete": "Vista",
+    "estereotipo": "«boundary»",
+    "atributos": [
+     "codigoPedidoRetrasado",
+     "diasRetraso",
+     "destinatarioAlerta"
+    ],
+    "operaciones": [
+     "notificarRetrasoEntrega(codigoPedido, dias)"
+    ]
+   },
+   {
+    "clase": "ControladorGestionarProveedores",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "proveedor: Proveedor",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "guardarProveedor()",
+     "eliminarProveedor()"
+    ]
+   },
+   {
+    "clase": "ControladorConsultarCatalogoProveedor",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "proveedor: Proveedor",
+     "consultarInventario: ControladorConsultarInventario",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "seleccionarProveedor()",
+     "obtenerCatalogo(proveedor)"
+    ]
+   },
+   {
+    "clase": "ControladorSolicitarReposicion",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "solicitudReposicion: SolicitudReposicion",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "enviarSolicitud()"
+    ]
+   },
+   {
+    "clase": "ControladorEvaluarSolicitudReposicion",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "solicitudReposicion: SolicitudReposicion",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "aprobarSolicitud()",
+     "rechazarSolicitud()"
+    ]
+   },
+   {
+    "clase": "ControladorCrearPedidoReposicion",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "proveedor: Proveedor",
+     "pedidoReposicion: PedidoReposicion",
+     "lineaPedido: LineaPedido",
+     "consultarCatalogoProveedor: ControladorConsultarCatalogoProveedor",
+     "consultarInventario: ControladorConsultarInventario",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "agregarArticulo()",
+     "confirmarEmitirPedido()",
+     "seleccionarProveedor()",
+     "validarCantidad(cantidad)"
+    ]
+   },
+   {
+    "clase": "ControladorRegistrarRecepcionPedido",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "pedidoReposicion: PedidoReposicion",
+     "lineaPedido: LineaPedido",
+     "ajustarStockFisico: ControladorAjustarStockFisico",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "confirmarRecepcion()"
+    ]
+   },
+   {
+    "clase": "ControladorResponderOrdenCompra",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "pedidoReposicion: PedidoReposicion",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "responderOrden()"
+    ]
+   },
+   {
+    "clase": "ControladorInformarFechaEntrega",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "pedidoReposicion: PedidoReposicion",
+     "responderOrdenCompra: ControladorResponderOrdenCompra",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "informarFechaEntrega()"
+    ]
+   },
+   {
+    "clase": "ControladorNotificarRetrasoEntrega",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "pedidoReposicion: PedidoReposicion",
+     "notificacionRetraso: OutBoundNotificacionRetraso"
+    ],
+    "operaciones": [
+     "verificarPlazos(fecha)",
+     "notificarRetraso(codigoPedido)"
+    ]
+   },
+   {
+    "clase": "Proveedor",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "ruc: String",
+     "razonSocial: String",
+     "correoContacto: String",
+     "telefono: String",
+     "activo: boolean"
+    ],
+    "operaciones": []
+   },
+   {
+    "clase": "PedidoReposicion",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "codigoPedido: String",
+     "fechaEmision: Date",
+     "fechaEntregaEstimada: Date",
+     "estado: String",
+     "total: decimal"
+    ],
+    "operaciones": [
+     "calcularTotal()",
+     "tieneLineas()",
+     "emitir()",
+     "guardar()"
+    ]
+   },
+   {
+    "clase": "LineaPedido",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "codigoArticulo: String",
+     "cantidad: int",
+     "precioUnitario: decimal",
+     "subtotal: decimal"
+    ],
+    "operaciones": [
+     "sumarCantidad(cantidad)"
+    ]
+   },
+   {
+    "clase": "SolicitudReposicion",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "idSolicitud: int",
+     "codigoArticulo: String",
+     "cantidadSugerida: int",
+     "fechaSolicitud: Date",
+     "estado: String",
+     "observacion: String"
+    ],
+    "operaciones": []
+   }
+  ],
+  "externos": [
+   {
+    "clase": "ControladorConsultarInventario",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [],
+    "operaciones": [
+     "filtrarInventario()",
+     "consultarDisponibilidad(codigoArticulo)"
+    ],
+    "paquete_externo": "Gestión de Inventario y Almacén"
+   },
+   {
+    "clase": "ControladorAjustarStockFisico",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [],
+    "operaciones": [
+     "confirmarAjuste()",
+     "incrementarStock(codigoArticulo, cantidad)"
+    ],
+    "paquete_externo": "Gestión de Inventario y Almacén"
+   },
+   {
+    "clase": "Articulo",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [],
+    "operaciones": [],
+    "paquete_externo": "Gestión de Inventario y Almacén"
+   },
+   {
+    "clase": "ControladorValidarRol",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [],
+    "operaciones": [
+     "verificarPermiso()",
+     "validarRol(usuario, permiso)"
+    ],
+    "paquete_externo": "Gestión de Usuarios y Seguridad"
+   }
+  ],
+  "relaciones": [
+   "asociación navegable Proveedor -> Articulo",
+   "asociación navegable LineaPedido -> Articulo",
+   "composición: PedidoReposicion compone a LineaPedido (rombo lleno en PedidoReposicion)",
+   "asociación SolicitudReposicion — PedidoReposicion",
+   "asociación Proveedor — PedidoReposicion"
+  ],
+  "dependencias": [
+   [
+    "ControladorCrearPedidoReposicion",
+    "ControladorConsultarCatalogoProveedor"
+   ],
+   [
+    "ControladorInformarFechaEntrega",
+    "ControladorResponderOrdenCompra"
+   ],
+   [
+    "VistaGestionarProveedores",
+    "ControladorGestionarProveedores"
+   ],
+   [
+    "VistaConsultarCatalogoProveedor",
+    "ControladorConsultarCatalogoProveedor"
+   ],
+   [
+    "VistaSolicitarReposicion",
+    "ControladorSolicitarReposicion"
+   ],
+   [
+    "VistaEvaluarSolicitudReposicion",
+    "ControladorEvaluarSolicitudReposicion"
+   ],
+   [
+    "VistaCrearPedidoReposicion",
+    "ControladorCrearPedidoReposicion"
+   ],
+   [
+    "VistaRegistrarRecepcionPedido",
+    "ControladorRegistrarRecepcionPedido"
+   ],
+   [
+    "VistaResponderOrdenCompra",
+    "ControladorResponderOrdenCompra"
+   ],
+   [
+    "VistaInformarFechaEntrega",
+    "ControladorInformarFechaEntrega"
+   ],
+   [
+    "InBoundTemporizadorEntrega",
+    "ControladorNotificarRetrasoEntrega"
+   ],
+   [
+    "ControladorNotificarRetrasoEntrega",
+    "OutBoundNotificacionRetraso"
+   ],
+   [
+    "ControladorGestionarProveedores",
+    "Proveedor"
+   ],
+   [
+    "ControladorConsultarCatalogoProveedor",
+    "Proveedor"
+   ],
+   [
+    "ControladorSolicitarReposicion",
+    "SolicitudReposicion"
+   ],
+   [
+    "ControladorEvaluarSolicitudReposicion",
+    "SolicitudReposicion"
+   ],
+   [
+    "ControladorCrearPedidoReposicion",
+    "Proveedor"
+   ],
+   [
+    "ControladorCrearPedidoReposicion",
+    "PedidoReposicion"
+   ],
+   [
+    "ControladorCrearPedidoReposicion",
+    "LineaPedido"
+   ],
+   [
+    "ControladorRegistrarRecepcionPedido",
+    "PedidoReposicion"
+   ],
+   [
+    "ControladorRegistrarRecepcionPedido",
+    "LineaPedido"
+   ],
+   [
+    "ControladorResponderOrdenCompra",
+    "PedidoReposicion"
+   ],
+   [
+    "ControladorInformarFechaEntrega",
+    "PedidoReposicion"
+   ],
+   [
+    "ControladorNotificarRetrasoEntrega",
+    "PedidoReposicion"
+   ],
+   [
+    "ControladorConsultarCatalogoProveedor",
+    "ControladorConsultarInventario"
+   ],
+   [
+    "ControladorCrearPedidoReposicion",
+    "ControladorConsultarInventario"
+   ],
+   [
+    "ControladorRegistrarRecepcionPedido",
+    "ControladorAjustarStockFisico"
+   ],
+   [
+    "ControladorGestionarProveedores",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorConsultarCatalogoProveedor",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorSolicitarReposicion",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorEvaluarSolicitudReposicion",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorCrearPedidoReposicion",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorRegistrarRecepcionPedido",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorResponderOrdenCompra",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorInformarFechaEntrega",
+    "ControladorValidarRol"
+   ]
+  ]
+ },
+ "fin": {
+  "sigla": "fin",
+  "paquete": "Gestión de Facturación y Contabilidad",
+  "pestana": "FIN - Facturación y Contabilidad",
+  "clases": [
+   {
+    "clase": "VistaEmitirFacturaInterna",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "tablaOrdenesPendientes",
+     "txtCodigoOrdenSeleccionada",
+     "lblTotalComprobante"
+    ],
+    "operaciones": [
+     "onSolicitarOrdenesPendientesClick()",
+     "onSeleccionarOrdenClick()",
+     "onEmitirComprobanteClick()",
+     "mostrarComprobanteEmitido()",
+     "mostrarAlertaFacturacion()",
+     "mostrarOrdenesPendientes()"
+    ]
+   },
+   {
+    "clase": "VistaGenerarCargoServicio",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtCodigoOrden",
+     "txtConceptoServicio",
+     "lblMontoServicio"
+    ],
+    "operaciones": [
+     "onCalcularCargoServicioClick()",
+     "mostrarCargoServicio()"
+    ]
+   },
+   {
+    "clase": "VistaGenerarCargoRepuesto",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtCodigoOrden",
+     "tablaRepuestosConsumidos",
+     "lblMontoRepuestos"
+    ],
+    "operaciones": [
+     "onCalcularCargoRepuestoClick()",
+     "mostrarCargoRepuestos()"
+    ]
+   },
+   {
+    "clase": "VistaConsultarCargos",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtCodigoOrden",
+     "tablaCargosOrden"
+    ],
+    "operaciones": [
+     "onConsultarCargosClick()",
+     "mostrarListadoCargos()"
+    ]
+   },
+   {
+    "clase": "VistaRegistrarPago",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtNumeroComprobante",
+     "txtMontoPagado",
+     "cmbMetodoPago"
+    ],
+    "operaciones": [
+     "onRegistrarPagoClick()",
+     "mostrarConfirmacionPago()"
+    ]
+   },
+   {
+    "clase": "VistaConsultarTransacciones",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtFechaInicio",
+     "txtFechaFin",
+     "tablaTransacciones"
+    ],
+    "operaciones": [
+     "onFiltrarTransaccionesClick()",
+     "mostrarTransacciones()"
+    ]
+   },
+   {
+    "clase": "VistaAnularComprobante",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtNumeroComprobante",
+     "txtMotivoAnulacion"
+    ],
+    "operaciones": [
+     "onAnularComprobanteClick()",
+     "mostrarComprobanteAnulado()"
+    ]
+   },
+   {
+    "clase": "VistaConsultarComprobantes",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtFiltroClienteOEstado",
+     "tablaComprobantes"
+    ],
+    "operaciones": [
+     "onConsultarComprobantesClick()",
+     "mostrarListadoComprobantes()"
+    ]
+   },
+   {
+    "clase": "OutBoundFacturacionElectronica",
+    "subpaquete": "Vista",
+    "estereotipo": "«boundary»",
+    "atributos": [
+     "datosComprobante",
+     "firmaElectronica",
+     "motivoAnulacion"
+    ],
+    "operaciones": [
+     "enviarComprobanteElectronico(comprobante)",
+     "enviarAnulacionElectronica(numeroComprobante, motivo)"
+    ]
+   },
+   {
+    "clase": "InBoundFacturacionElectronica",
+    "subpaquete": "Vista",
+    "estereotipo": "«boundary»",
+    "atributos": [
+     "numeroAutorizacion",
+     "estadoAutorizacion",
+     "fechaAutorizacion"
+    ],
+    "operaciones": [
+     "recibirNotificacionAutorizacion(numeroComprobante, estado)",
+     "recibirResultadoAutorizacion(numeroAutorizacion)"
+    ]
+   },
+   {
+    "clase": "ControladorEmitirFacturaInterna",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "comprobante: Comprobante",
+     "cargo: Cargo",
+     "facturacionElectronica: OutBoundFacturacionElectronica",
+     "generarCargoServicio: ControladorGenerarCargoServicio",
+     "generarCargoRepuesto: ControladorGenerarCargoRepuesto",
+     "consultarAvanceServicio: ControladorConsultarAvanceServicio",
+     "consultarHistorialVehiculo: ControladorConsultarHistorialVehiculo",
+     "gestionarClientes: ControladorGestionarClientes",
+     "validarRol: ControladorValidarRol",
+     "auditoria: ControladorAuditoria",
+     "notificacionesServicio: ControladorNotificacionesServicio"
+    ],
+    "operaciones": [
+     "solicitarOrdenesPendientes()",
+     "seleccionarOrden()",
+     "emitirComprobante()",
+     "procesarAutorizacion(numeroAutorizacion)",
+     "generarPdf(comprobante)"
+    ]
+   },
+   {
+    "clase": "ControladorGenerarCargoServicio",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "cargo: Cargo",
+     "validarRol: ControladorValidarRol",
+     "consultarHistorialVehiculo: ControladorConsultarHistorialVehiculo"
+    ],
+    "operaciones": [
+     "calcularCargoServicio()",
+     "generarCargoServicio(codigoOrden)"
+    ]
+   },
+   {
+    "clase": "ControladorGenerarCargoRepuesto",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "cargo: Cargo",
+     "validarRol: ControladorValidarRol",
+     "consultarHistorialVehiculo: ControladorConsultarHistorialVehiculo"
+    ],
+    "operaciones": [
+     "calcularCargoRepuesto()",
+     "generarCargoRepuesto(codigoOrden)"
+    ]
+   },
+   {
+    "clase": "ControladorConsultarCargos",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "cargo: Cargo",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "consultarCargos()"
+    ]
+   },
+   {
+    "clase": "ControladorRegistrarPago",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "comprobante: Comprobante",
+     "pago: Pago",
+     "transaccionTerminal: TransaccionTerminal",
+     "validarRol: ControladorValidarRol",
+     "auditoria: ControladorAuditoria"
+    ],
+    "operaciones": [
+     "registrarPago()"
+    ]
+   },
+   {
+    "clase": "ControladorConsultarTransacciones",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "pago: Pago",
+     "comprobante: Comprobante",
+     "transaccionTerminal: TransaccionTerminal",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "filtrarTransacciones()"
+    ]
+   },
+   {
+    "clase": "ControladorAnularComprobante",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "comprobante: Comprobante",
+     "facturacionElectronica: OutBoundFacturacionElectronica",
+     "consultarComprobantes: ControladorConsultarComprobantes",
+     "validarRol: ControladorValidarRol",
+     "auditoria: ControladorAuditoria"
+    ],
+    "operaciones": [
+     "anularComprobante()",
+     "procesarResultadoAnulacion(numero)"
+    ]
+   },
+   {
+    "clase": "ControladorConsultarComprobantes",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "comprobante: Comprobante",
+     "gestionarClientes: ControladorGestionarClientes",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "consultarComprobantes()",
+     "obtenerComprobante(numero)"
+    ]
+   },
+   {
+    "clase": "Comprobante",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "numeroComprobante: String",
+     "fechaEmision: Date",
+     "total: decimal",
+     "estado: String",
+     "numeroAutorizacion: String",
+     "motivoAnulacion: String",
+     "codigoOrden: String",
+     "cedulaCliente: String"
+    ],
+    "operaciones": [
+     "obtenerOrdenesFacturadas()",
+     "consolidarCargos(cargos)",
+     "guardar()"
+    ]
+   },
+   {
+    "clase": "Cargo",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "idCargo: int",
+     "tipo: String",
+     "concepto: String",
+     "monto: decimal",
+     "codigoOrden: String"
+    ],
+    "operaciones": []
+   },
+   {
+    "clase": "Pago",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "idPago: int",
+     "monto: decimal",
+     "metodoPago: String",
+     "fechaPago: Date"
+    ],
+    "operaciones": []
+   },
+   {
+    "clase": "TransaccionTerminal",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "codigoAutorizacion: String",
+     "resultado: String",
+     "monto: decimal",
+     "fechaHora: Date"
+    ],
+    "operaciones": []
+   }
+  ],
+  "externos": [
+   {
+    "clase": "ControladorConsultarAvanceServicio",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [],
+    "operaciones": [
+     "consultarAvance()",
+     "obtenerAvance(codigoOrden)",
+     "listarOrdenes()"
+    ],
+    "paquete_externo": "Gestión de Vehículos y Servicio Técnico"
+   },
+   {
+    "clase": "ControladorConsultarHistorialVehiculo",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [],
+    "operaciones": [
+     "consultarHistorial()",
+     "obtenerHistorial(placa)",
+     "obtenerActividadesYRepuestos(codigoOrden)"
+    ],
+    "paquete_externo": "Gestión de Vehículos y Servicio Técnico"
+   },
+   {
+    "clase": "OrdenDeTrabajo",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [],
+    "operaciones": [],
+    "paquete_externo": "Gestión de Vehículos y Servicio Técnico"
+   },
+   {
+    "clase": "ControladorGestionarClientes",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [],
+    "operaciones": [
+     "guardarDatosCliente()",
+     "obtenerCliente(cedulaRuc)"
+    ],
+    "paquete_externo": "Gestión de Clientes"
+   },
+   {
+    "clase": "ControladorNotificacionesServicio",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [],
+    "operaciones": [
+     "consultarNotificaciones()",
+     "registrarNotificacion(cedulaCliente, mensaje)"
+    ],
+    "paquete_externo": "Gestión de Clientes"
+   },
+   {
+    "clase": "ControladorValidarRol",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [],
+    "operaciones": [
+     "verificarPermiso()",
+     "validarRol(usuario, permiso)"
+    ],
+    "paquete_externo": "Gestión de Usuarios y Seguridad"
+   },
+   {
+    "clase": "ControladorAuditoria",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [],
+    "operaciones": [
+     "filtrarAuditoria()",
+     "registrarAccion(usuario, accion)"
+    ],
+    "paquete_externo": "Gestión de Usuarios y Seguridad"
+   }
+  ],
+  "relaciones": [
+   "asociación navegable OrdenDeTrabajo -> Cargo",
+   "agregación: Comprobante agrega a Cargo (rombo vacío en Comprobante)",
+   "composición: Comprobante compone a Pago (rombo lleno en Comprobante)",
+   "asociación navegable Pago -> TransaccionTerminal"
+  ],
+  "dependencias": [
+   [
+    "ControladorEmitirFacturaInterna",
+    "ControladorGenerarCargoServicio"
+   ],
+   [
+    "ControladorEmitirFacturaInterna",
+    "ControladorGenerarCargoRepuesto"
+   ],
+   [
+    "ControladorAnularComprobante",
+    "ControladorConsultarComprobantes"
+   ],
+   [
+    "VistaEmitirFacturaInterna",
+    "ControladorEmitirFacturaInterna"
+   ],
+   [
+    "VistaGenerarCargoServicio",
+    "ControladorGenerarCargoServicio"
+   ],
+   [
+    "VistaGenerarCargoRepuesto",
+    "ControladorGenerarCargoRepuesto"
+   ],
+   [
+    "VistaConsultarCargos",
+    "ControladorConsultarCargos"
+   ],
+   [
+    "VistaRegistrarPago",
+    "ControladorRegistrarPago"
+   ],
+   [
+    "VistaConsultarTransacciones",
+    "ControladorConsultarTransacciones"
+   ],
+   [
+    "VistaAnularComprobante",
+    "ControladorAnularComprobante"
+   ],
+   [
+    "VistaConsultarComprobantes",
+    "ControladorConsultarComprobantes"
+   ],
+   [
+    "ControladorEmitirFacturaInterna",
+    "Comprobante"
+   ],
+   [
+    "ControladorEmitirFacturaInterna",
+    "Cargo"
+   ],
+   [
+    "ControladorGenerarCargoServicio",
+    "Cargo"
+   ],
+   [
+    "ControladorGenerarCargoRepuesto",
+    "Cargo"
+   ],
+   [
+    "ControladorConsultarCargos",
+    "Cargo"
+   ],
+   [
+    "ControladorRegistrarPago",
+    "Comprobante"
+   ],
+   [
+    "ControladorRegistrarPago",
+    "Pago"
+   ],
+   [
+    "ControladorConsultarTransacciones",
+    "Pago"
+   ],
+   [
+    "ControladorConsultarTransacciones",
+    "Comprobante"
+   ],
+   [
+    "ControladorAnularComprobante",
+    "Comprobante"
+   ],
+   [
+    "ControladorConsultarComprobantes",
+    "Comprobante"
+   ],
+   [
+    "ControladorEmitirFacturaInterna",
+    "ControladorConsultarAvanceServicio"
+   ],
+   [
+    "ControladorEmitirFacturaInterna",
+    "ControladorConsultarHistorialVehiculo"
+   ],
+   [
+    "ControladorEmitirFacturaInterna",
+    "ControladorGestionarClientes"
+   ],
+   [
+    "ControladorConsultarComprobantes",
+    "ControladorGestionarClientes"
+   ],
+   [
+    "ControladorEmitirFacturaInterna",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorGenerarCargoServicio",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorGenerarCargoRepuesto",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorConsultarCargos",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorRegistrarPago",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorConsultarTransacciones",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorAnularComprobante",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorConsultarComprobantes",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorEmitirFacturaInterna",
+    "OutBoundFacturacionElectronica"
+   ],
+   [
+    "ControladorAnularComprobante",
+    "OutBoundFacturacionElectronica"
+   ],
+   [
+    "InBoundFacturacionElectronica",
+    "ControladorEmitirFacturaInterna"
+   ],
+   [
+    "InBoundFacturacionElectronica",
+    "ControladorAnularComprobante"
+   ],
+   [
+    "ControladorRegistrarPago",
+    "TransaccionTerminal"
+   ],
+   [
+    "ControladorConsultarTransacciones",
+    "TransaccionTerminal"
+   ],
+   [
+    "ControladorEmitirFacturaInterna",
+    "ControladorAuditoria"
+   ],
+   [
+    "ControladorRegistrarPago",
+    "ControladorAuditoria"
+   ],
+   [
+    "ControladorAnularComprobante",
+    "ControladorAuditoria"
+   ],
+   [
+    "ControladorEmitirFacturaInterna",
+    "ControladorNotificacionesServicio"
+   ],
+   [
+    "ControladorGenerarCargoServicio",
+    "ControladorConsultarHistorialVehiculo"
+   ],
+   [
+    "ControladorGenerarCargoRepuesto",
+    "ControladorConsultarHistorialVehiculo"
+   ]
+  ]
+ },
+ "cli": {
+  "sigla": "cli",
+  "paquete": "Gestión de Clientes",
+  "pestana": "CLI - Clientes",
+  "clases": [
+   {
+    "clase": "VistaRegistrarCuentaCliente",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtCedulaRuc",
+     "txtNombresCompletos",
+     "txtCorreoElectronico",
+     "txtContrasenaCuenta"
+    ],
+    "operaciones": [
+     "onRegistrarCuentaClick()",
+     "mostrarConfirmacionCuenta()"
+    ]
+   },
+   {
+    "clase": "VistaGestionarDatosClientes",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtBusquedaCliente",
+     "txtTelefono",
+     "txtDireccion",
+     "txtCorreoElectronico"
+    ],
+    "operaciones": [
+     "onGuardarDatosClienteClick()",
+     "mostrarFichaCliente()"
+    ]
+   },
+   {
+    "clase": "VistaRegistrarSolicitudReclamo",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "cmbTipoRegistro",
+     "txtAsunto",
+     "txtDescripcionDetalle"
+    ],
+    "operaciones": [
+     "onEnviarSolicitudReclamoClick()",
+     "mostrarConfirmacionRegistro()"
+    ]
+   },
+   {
+    "clase": "VistaNotificacionesServicio",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "tablaNotificacionesCliente",
+     "lblEstadoNotificacion"
+    ],
+    "operaciones": [
+     "onConsultarNotificacionesClick()",
+     "mostrarNotificacionesServicio()"
+    ]
+   },
+   {
+    "clase": "VistaGestionarSolicitudesReclamos",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "tablaSolicitudesPendientes",
+     "cmbEstadoResolucion",
+     "txtRespuestaGerencia"
+    ],
+    "operaciones": [
+     "onAtenderSolicitudClick()",
+     "mostrarListadoSolicitudes()"
+    ]
+   },
+   {
+    "clase": "ControladorRegistrarCuentaCliente",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "cliente: Cliente",
+     "cuentaCliente: CuentaCliente",
+     "gestionarClientes: ControladorGestionarClientes",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "registrarCuenta()"
+    ]
+   },
+   {
+    "clase": "ControladorGestionarClientes",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "cliente: Cliente",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "guardarDatosCliente()",
+     "obtenerCliente(cedulaRuc)"
+    ]
+   },
+   {
+    "clase": "ControladorRegistrarSolicitudReclamo",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "cliente: Cliente",
+     "solicitudReclamo: SolicitudReclamo",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "enviarSolicitudReclamo()"
+    ]
+   },
+   {
+    "clase": "ControladorNotificacionesServicio",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "cliente: Cliente",
+     "notificacionServicio: NotificacionServicio",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "consultarNotificaciones()",
+     "registrarNotificacion(cedulaCliente, mensaje)"
+    ]
+   },
+   {
+    "clase": "ControladorGestionarSolicitudesReclamos",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "solicitudReclamo: SolicitudReclamo",
+     "notificacionServicio: NotificacionServicio",
+     "validarRol: ControladorValidarRol"
+    ],
+    "operaciones": [
+     "atenderSolicitud()"
+    ]
+   },
+   {
+    "clase": "Cliente",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "cedulaRuc: String",
+     "nombresCompletos: String",
+     "telefono: String",
+     "direccion: String",
+     "correo: String"
+    ],
+    "operaciones": []
+   },
+   {
+    "clase": "CuentaCliente",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "correo: String",
+     "contrasenaCifrada: String",
+     "fechaRegistro: Date",
+     "activa: boolean"
+    ],
+    "operaciones": []
+   },
+   {
+    "clase": "SolicitudReclamo",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "idSolicitud: int",
+     "tipo: String",
+     "asunto: String",
+     "descripcion: String",
+     "estado: String",
+     "respuesta: String"
+    ],
+    "operaciones": []
+   },
+   {
+    "clase": "NotificacionServicio",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "idNotificacion: int",
+     "mensaje: String",
+     "fechaEnvio: Date",
+     "leida: boolean"
+    ],
+    "operaciones": []
+   }
+  ],
+  "externos": [
+   {
+    "clase": "ControladorValidarRol",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [],
+    "operaciones": [
+     "verificarPermiso()",
+     "validarRol(usuario, permiso)"
+    ],
+    "paquete_externo": "Gestión de Usuarios y Seguridad"
+   }
+  ],
+  "relaciones": [
+   "composición: Cliente compone a CuentaCliente (rombo lleno en Cliente)",
+   "agregación: Cliente agrega a SolicitudReclamo (rombo vacío en Cliente)",
+   "agregación: Cliente agrega a NotificacionServicio (rombo vacío en Cliente)"
+  ],
+  "dependencias": [
+   [
+    "ControladorRegistrarCuentaCliente",
+    "ControladorGestionarClientes"
+   ],
+   [
+    "VistaRegistrarCuentaCliente",
+    "ControladorRegistrarCuentaCliente"
+   ],
+   [
+    "VistaGestionarDatosClientes",
+    "ControladorGestionarClientes"
+   ],
+   [
+    "VistaRegistrarSolicitudReclamo",
+    "ControladorRegistrarSolicitudReclamo"
+   ],
+   [
+    "VistaNotificacionesServicio",
+    "ControladorNotificacionesServicio"
+   ],
+   [
+    "VistaGestionarSolicitudesReclamos",
+    "ControladorGestionarSolicitudesReclamos"
+   ],
+   [
+    "ControladorRegistrarCuentaCliente",
+    "Cliente"
+   ],
+   [
+    "ControladorRegistrarCuentaCliente",
+    "CuentaCliente"
+   ],
+   [
+    "ControladorGestionarClientes",
+    "Cliente"
+   ],
+   [
+    "ControladorRegistrarSolicitudReclamo",
+    "Cliente"
+   ],
+   [
+    "ControladorRegistrarSolicitudReclamo",
+    "SolicitudReclamo"
+   ],
+   [
+    "ControladorNotificacionesServicio",
+    "Cliente"
+   ],
+   [
+    "ControladorNotificacionesServicio",
+    "NotificacionServicio"
+   ],
+   [
+    "ControladorGestionarSolicitudesReclamos",
+    "SolicitudReclamo"
+   ],
+   [
+    "ControladorGestionarSolicitudesReclamos",
+    "NotificacionServicio"
+   ],
+   [
+    "ControladorRegistrarCuentaCliente",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorGestionarClientes",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorRegistrarSolicitudReclamo",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorNotificacionesServicio",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorGestionarSolicitudesReclamos",
+    "ControladorValidarRol"
+   ]
+  ]
+ },
+ "seg": {
+  "sigla": "seg",
+  "paquete": "Gestión de Usuarios y Seguridad",
+  "pestana": "SEG - Usuarios y Seguridad",
+  "clases": [
+   {
+    "clase": "VistaIniciarSesion",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtNombreUsuario",
+     "txtContrasena",
+     "lblMensajeAcceso"
+    ],
+    "operaciones": [
+     "onIniciarSesionClick()",
+     "mostrarErrorAutenticacion()"
+    ]
+   },
+   {
+    "clase": "VistaValidarCredencialesRol",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "lblUsuarioAutenticado",
+     "lblRolVerificado"
+    ],
+    "operaciones": [
+     "onVerificarPermisoClick()",
+     "mostrarResultadoValidacion()"
+    ]
+   },
+   {
+    "clase": "VistaCerrarSesion",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "lblUsuarioActual"
+    ],
+    "operaciones": [
+     "onCerrarSesionClick()",
+     "mostrarSesionCerrada()"
+    ]
+   },
+   {
+    "clase": "VistaPerfilContrasena",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtNombreMostrar",
+     "txtContrasenaActual",
+     "txtContrasenaNueva"
+    ],
+    "operaciones": [
+     "onActualizarPerfilClick()",
+     "onCambiarContrasenaClick()",
+     "mostrarConfirmacionPerfil()"
+    ]
+   },
+   {
+    "clase": "VistaGestionarCuentasUsuario",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtNombreUsuario",
+     "txtCorreoUsuario",
+     "chkCuentaActiva"
+    ],
+    "operaciones": [
+     "onGuardarUsuarioClick()",
+     "mostrarListadoUsuarios()"
+    ]
+   },
+   {
+    "clase": "VistaAsignarRolesPermisos",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "cmbUsuarioSeleccionado",
+     "cmbRolAsignado",
+     "tablaPermisosRol"
+    ],
+    "operaciones": [
+     "onAsignarRolPermisosClick()",
+     "mostrarPermisosAsignados()"
+    ]
+   },
+   {
+    "clase": "VistaConsultarAuditoria",
+    "subpaquete": "Vista",
+    "estereotipo": null,
+    "atributos": [
+     "txtFiltroUsuario",
+     "txtFechaConsulta",
+     "tablaRegistroAuditoria"
+    ],
+    "operaciones": [
+     "onFiltrarAuditoriaClick()",
+     "mostrarRegistrosAuditoria()"
+    ]
+   },
+   {
+    "clase": "ControladorIniciarSesion",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "usuario: Usuario",
+     "sesion: Sesion",
+     "validarRol: ControladorValidarRol",
+     "auditoria: ControladorAuditoria"
+    ],
+    "operaciones": [
+     "iniciarSesion()"
+    ]
+   },
+   {
+    "clase": "ControladorValidarRol",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "usuario: Usuario",
+     "rol: Rol",
+     "permiso: Permiso"
+    ],
+    "operaciones": [
+     "verificarPermiso()",
+     "validarRol(usuario, permiso)"
+    ]
+   },
+   {
+    "clase": "ControladorCerrarSesion",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "sesion: Sesion",
+     "auditoria: ControladorAuditoria"
+    ],
+    "operaciones": [
+     "cerrarSesion()"
+    ]
+   },
+   {
+    "clase": "ControladorPerfilContrasena",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "usuario: Usuario"
+    ],
+    "operaciones": [
+     "actualizarPerfil()",
+     "cambiarContrasena()"
+    ]
+   },
+   {
+    "clase": "ControladorGestionarCuentasUsuario",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "usuario: Usuario",
+     "asignarRolesPermisos: ControladorAsignarRolesPermisos",
+     "auditoria: ControladorAuditoria"
+    ],
+    "operaciones": [
+     "guardarUsuario()"
+    ]
+   },
+   {
+    "clase": "ControladorAsignarRolesPermisos",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "usuario: Usuario",
+     "rol: Rol",
+     "permiso: Permiso"
+    ],
+    "operaciones": [
+     "asignarRolPermisos()",
+     "asignarRolInicial(usuario)"
+    ]
+   },
+   {
+    "clase": "ControladorAuditoria",
+    "subpaquete": "Controlador",
+    "estereotipo": null,
+    "atributos": [
+     "registroAuditoria: RegistroAuditoria"
+    ],
+    "operaciones": [
+     "filtrarAuditoria()",
+     "registrarAccion(usuario, accion)"
+    ]
+   },
+   {
+    "clase": "Usuario",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "idUsuario: int",
+     "nombreUsuario: String",
+     "correo: String",
+     "contrasenaCifrada: String",
+     "activo: boolean"
+    ],
+    "operaciones": []
+   },
+   {
+    "clase": "Rol",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "idRol: int",
+     "nombre: String",
+     "descripcion: String"
+    ],
+    "operaciones": []
+   },
+   {
+    "clase": "Permiso",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "idPermiso: int",
+     "nombre: String",
+     "descripcion: String"
+    ],
+    "operaciones": []
+   },
+   {
+    "clase": "Sesion",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "idSesion: int",
+     "token: String",
+     "fechaInicio: Date",
+     "fechaExpiracion: Date"
+    ],
+    "operaciones": []
+   },
+   {
+    "clase": "RegistroAuditoria",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "idRegistro: int",
+     "accion: String",
+     "fechaHora: Date",
+     "detalle: String"
+    ],
+    "operaciones": []
+   },
+   {
+    "clase": "Gerente",
+    "subpaquete": "Modelo",
+    "estereotipo": null,
+    "atributos": [
+     "areaResponsable: String"
+    ],
+    "operaciones": []
+   }
+  ],
+  "externos": [],
+  "relaciones": [
+   "agregación: Rol agrega a Permiso (rombo vacío en Rol)",
+   "asociación Rol — Usuario",
+   "composición: Usuario compone a Sesion (rombo lleno en Usuario)",
+   "asociación RegistroAuditoria — Usuario",
+   "herencia (generalización): Gerente es subclase de Usuario"
+  ],
+  "dependencias": [
+   [
+    "ControladorIniciarSesion",
+    "ControladorValidarRol"
+   ],
+   [
+    "ControladorIniciarSesion",
+    "ControladorAuditoria"
+   ],
+   [
+    "ControladorCerrarSesion",
+    "ControladorAuditoria"
+   ],
+   [
+    "ControladorGestionarCuentasUsuario",
+    "ControladorAsignarRolesPermisos"
+   ],
+   [
+    "ControladorGestionarCuentasUsuario",
+    "ControladorAuditoria"
+   ],
+   [
+    "VistaIniciarSesion",
+    "ControladorIniciarSesion"
+   ],
+   [
+    "VistaValidarCredencialesRol",
+    "ControladorValidarRol"
+   ],
+   [
+    "VistaCerrarSesion",
+    "ControladorCerrarSesion"
+   ],
+   [
+    "VistaPerfilContrasena",
+    "ControladorPerfilContrasena"
+   ],
+   [
+    "VistaGestionarCuentasUsuario",
+    "ControladorGestionarCuentasUsuario"
+   ],
+   [
+    "VistaAsignarRolesPermisos",
+    "ControladorAsignarRolesPermisos"
+   ],
+   [
+    "VistaConsultarAuditoria",
+    "ControladorAuditoria"
+   ],
+   [
+    "ControladorIniciarSesion",
+    "Usuario"
+   ],
+   [
+    "ControladorIniciarSesion",
+    "Sesion"
+   ],
+   [
+    "ControladorValidarRol",
+    "Usuario"
+   ],
+   [
+    "ControladorValidarRol",
+    "Rol"
+   ],
+   [
+    "ControladorValidarRol",
+    "Permiso"
+   ],
+   [
+    "ControladorCerrarSesion",
+    "Sesion"
+   ],
+   [
+    "ControladorPerfilContrasena",
+    "Usuario"
+   ],
+   [
+    "ControladorGestionarCuentasUsuario",
+    "Usuario"
+   ],
+   [
+    "ControladorAsignarRolesPermisos",
+    "Usuario"
+   ],
+   [
+    "ControladorAsignarRolesPermisos",
+    "Rol"
+   ],
+   [
+    "ControladorAsignarRolesPermisos",
+    "Permiso"
+   ],
+   [
+    "ControladorAuditoria",
+    "RegistroAuditoria"
+   ]
+  ]
+ }
+}
