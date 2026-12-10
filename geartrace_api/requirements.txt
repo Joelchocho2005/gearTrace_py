@@ -1,4 +1,4 @@
-# geartrace_api (Raspberry Pi 4, Python 3.13): versiones del DDS (6-dic-2026)
+# geartrace_api (Railway, Python 3.13): versiones del DDS (6-dic-2026)
 fastapi==0.165.*
 uvicorn[standard]==0.55.*
 pydantic==2.14.*
