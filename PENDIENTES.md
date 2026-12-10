@@ -77,3 +77,65 @@ Claude Code: copia esta lista al inicio de `PENDIENTES.md`. Usa la **decisión p
 - **Pruebas:** `tests/conftest.py` (reemplaza a `tests/modelo/conftest.py`). El Modelo se prueba en SQLite en memoria con `schema_translate_map` (esquemas → ninguno). Marca `postgres` (en `pytest.ini`) para migraciones desde cero, el trigger, la carga doble de la demo y las secuencias: corren contra `DATABASE_URL_PRUEBAS`, que **se borra en cada prueba** (`DROP SCHEMA ... CASCADE`), y se saltan con mensaje si la variable no existe. La prueba de los PRAGMA de WAL se quitó. `test_nombres_diagrama.py` no comprobaba nombres de tabla: sin cambios.
 - **`.env.ejemplo`:** sin `DB_RUTA`; con `DATABASE_URL`, `DATABASE_URL_PRUEBAS` y `LED_CLAVE`. `LED_URL` queda (en producción será el dominio de ngrok).
 - **No se tocó `docs/`:** `docs/interfaces-y-despliegue.md` y otros pueden seguir nombrando `geartrace.db`; son documentos de contexto.
+
+## Fase 3 (2026-12-10): controladores y API de los 4 casos de uso
+Resueltas con la decisión por defecto (indicación del grupo: «resolver todo por default»).
+
+**Convenciones**
+- **Firma de los controladores:** las operaciones sin parámetros del diagrama reciben `datos` (Pydantic, regla 4 y decisión 18) y todas las que usan la base reciben `sesion` al final, igual que el Modelo: `localizarArticulo(datos, sesion)`, `procesarComandoVoz(termino, sesion)`, `buscarPlaca(datos, sesion)`, `confirmarOrden(datos, sesion)`, `validarDatosOrden(datos, sesion)`, `generarCodigoOrden(sesion)`, `asignarMecanicoDisponible(codigoOrden, sesion)`, `consultarMecanicosDisponibles(sesion)`, `listarOrdenes(sesion)`, `obtenerAvance(codigoOrden, sesion)`, `seleccionarProveedor(datos, sesion)`, `agregarArticulo(datos, sesion)`, `confirmarEmitirPedido(datos, sesion)`, `solicitarOrdenesPendientes(datos, sesion)`, `seleccionarOrden(datos, sesion)`, `emitirComprobante(datos, sesion)`, `generarPdf(comprobante, datos, sesion)`, `generarCargoServicio(codigoOrden, sesion)`, `calcularCargoServicio(sesion)` (igual para repuesto), `iniciarSesion(datos, sesion)`, `cerrarSesion(datos, sesion)`, `registrarAccion(usuario, accion, sesion)`, `filtrarAuditoria(datos, sesion)`. En el Modelo, `PedidoReposicion.emitir()` pasó a `emitir(sesion)`.
+- **DataTypes de entrada** en `<mod>/entradas.py` (`EntradaX`, para no confundirlos con los «schema» `DatosX`). Los campos llevan el nombre del atributo de la Vista (`txtTerminoBusqueda`, `cmbMecanicoDisponible`...). El campo `usuario` lo pone siempre la ruta con el usuario del token.
+- **Autorización en el Controlador:** cada operación empieza con `validarRol.validarRol(usuario, permiso)`, que guarda usuario, rol y la fila `Permiso` y llama a `verificarPermiso()`. Si falla, lanza `AccesoDenegado` y la API responde 403 con `"vista": "mostrarMensaje"`. La dependencia `nucleo_comun.autenticacion.usuario_actual` solo autentica (JWT válido, `Sesion` vigente y usuario activo; si no, 401).
+- **Permisos por rol** (`geartrace/seg/permisos.py`, cargados por `datos_demo.py`). Como `Permiso` pertenece a un solo `Rol` (fase 2), el nombre del permiso se repite por rol.
+
+| Permiso | Roles |
+|---|---|
+| `localizar_articulo` | Mecánico, Bodeguero, Gerente |
+| `registrar_orden_trabajo` | Gerente |
+| `crear_pedido_reposicion` | Bodeguero, Gerente |
+| `emitir_factura` | Contador, Gerente (RNF-SEC-02) |
+
+  Cliente y Proveedor no tienen ninguno todavía. ❗ (fase 8) Confirmar con la ERS 2.4 si el Gerente debe tener todos los permisos de los demás roles; aquí se le dieron los de los 4 CU.
+- **Respuestas:** las alertas de negocio (ALT/EX) van con HTTP 200 y su `vista`. `"avisos"` es una lista de textos para `mostrarMensaje(texto)` (paso 11 de CU-INV-07). El dinero va como texto con 2 decimales (`"34.00"`) y las fechas en ISO.
+- **Sesión:** JWT HS256 con `sub`, `rol`, `jti` (dos inicios nunca comparten token) y `exp`. Dura `JWT_HORAS_SESION` horas (8 por defecto, variable nueva). Se guarda en `Sesion.token`. `cerrarSesion` pone `fechaExpiracion = ahora`, así el token deja de valer aunque el JWT siga vigente. Un inicio correcto responde `"vista": null` porque `VistaIniciarSesion` no tiene operación para el éxito; el cliente guarda el token y entra.
+- **Auditoría:** `registrarAccion` inserta y confirma al instante. El texto de la acción lleva el detalle ("Búsqueda fallida: «turbo»", "Emisión de comprobante FAC-2026-001 (OT ..., total $ ...)"). `usuario` es None en la voz y en los inicios de sesión con usuario inexistente. `filtrarAuditoria` está implementada pero **sin ruta**: `ControladorAuditoria` no tiene `validarRol` en el diagrama y la pantalla de auditoría es de otro CU (fase 8).
+- **Hora del taller** (resuelve la ❗ de zona horaria de la fase 2): todas las fechas son hora local de Ecuador (UTC-5, sin horario de verano) sin zona, por `configuracion.ahora()`. En PostgreSQL cada conexión hace `SET TIME ZONE 'America/Guayaquil'`, así `timestamptz` las interpreta bien también en Railway y Supabase (que corren en UTC). Las comparaciones de fechas se hacen en SQL.
+- **Correlativos** OT-YYYY-NNN, PED-YYYY-NNN y FAC-YYYY-NNN (decisión 12) con `nucleo_comun/correlativos.siguiente_codigo` (infraestructura). Con dos emisiones exactamente simultáneas, la segunda fallaría por clave duplicada; no se maneja (un solo taller).
+
+**CU-INV-07** (decisión 3: gana la secuencia)
+- ❗→ **LED:** `ControladorLocalizarArticulo` no tiene el atributo `tiraLed` (es de `ControladorActivarIndicadorLed`). Se llama `self.activarIndicadorLed.tiraLed.enviarEncendidoLed(indice, color)`, que es la flecha de la secuencia, sin inventar atributos. `activarIndicador(codigoCaja)` sigue sin usarse (fase 8).
+- **EX 4.1 / RNF-DIS-01:** la llamada a la tira corre en un hilo y se espera como máximo `LED_TIEMPO_ESPERA_SEG` (2 s). Un error, `exito=False` o una espera mayor equivalen a «LED no disponible»: la ubicación se devuelve igual, con aviso. Antes de la fase 5, `OutBoundTiraLed` lanza `NotImplementedError` y la API real responde siempre con ese aviso.
+- **Orden de pasos:** el término vacío (EX 2.1) se rechaza antes de `consultarCoincidencias`. Si hay varias coincidencias se usa la primera (primero la del código exacto). La auditoría se registra después del LED (ERS paso 4). Se agregan dos casos que la ERS no dibuja: artículo sin caja y caja sin indicador, ambos con aviso y sin LED.
+- **Voz:** `procesarComandoVoz` no valida rol (Alexa se verifica por firma en la fase 5). `OutBoundInterpreteVoz.enviarConfirmacionVoz` solo guarda y devuelve el mensaje; la fase 5 lo envuelve en la respuesta de la skill.
+- `buscarArticulo: ControladorBuscarArticulo` se inyecta, pero no se usa (decisión 3).
+
+**CU-SER-04**
+- `buscarPlaca` usa `Mecanico.consultarDisponibles()` directamente, como la secuencia. `consultarMecanicosDisponibles` existe para otras pantallas.
+- **Mecánico elegido:** como `asignarMecanicoDisponible(codigoOrden)` no recibe el mecánico, `validarDatosOrden` deja en `asignarMecanico.mecanico` el que eligió el gerente, y `asignarMecanicoDisponible` lo asigna (si no hay, toma el primero disponible). No cambia `disponible` (decisión 15).
+- `validarDatosOrden` vuelve a comprobar vehículo y OT activa, porque pudieron cambiar desde `buscarPlaca`. ALT 7.1 incluye «mecánico ya no disponible». En ALT 7.2, la segunda confirmación se envía con `confirmarKilometraje: true`.
+- ALT 2.1 responde `permiteRegistrarVehiculo: true`; la Vista ofrece ir al registro de vehículo (CU de la fase 8). `registrarVehiculo` se inyecta, pero no se llama.
+- `idGerente` de la OT es el usuario si es un `Gerente`. No se audita la creación de la OT: `ControladorRegistrarOrdenTrabajo` no tiene `auditoria` en el diagrama.
+
+**CU-ABA-05**
+- ❗→ **Borrador y código** (resuelve la ❗ de la fase 2):
+  - El pedido en construcción se guarda con estado interno **«Borrador»** (`ESTADO_BORRADOR`) y código provisional `BOR-XXXXXXXX`.
+  - `emitir(sesion)` le asigna `PED-YYYY-NNN`, así la numeración queda correlativa y sin huecos. Para cambiar la PK, la migración `0004` pone `ON UPDATE CASCADE` en las FK de `aba.linea_pedido` y `aba.solicitud_reposicion`.
+  - Los borradores abandonados quedan en la base. ❗ (fase 8) Decidir si se limpian (p. ej. con una tarea del Planificador).
+- `agregarArticulo` no tiene operación de Vista en la secuencia: responde `mostrarCatalogo` con las líneas y el total actualizados. Además rechaza artículos que no son del catálogo del proveedor y pedidos ya emitidos.
+- EX 7.1: si `guardar()` falla, se vuelve a leer el borrador (sigue intacto en la base) y se devuelve con `mostrarAlertaPedido`, sin perder las líneas.
+- **PDF del pedido:** el diagrama de ABA no tiene operación para el PDF. Se agregó la infraestructura `aba/documento_pdf.py` (ruta `GET /aba/pedidos/{codigo}/pdf`), que autoriza con `ControladorValidarRol` y solo da formato. ❗ Si el grupo quiere una operación en el diagrama (p. ej. `generarPdf(pedido)` en `ControladorCrearPedidoReposicion`), hay que agregarla al draw.io.
+- ❗ (fase 4) **Lista de proveedores** para `cmbProveedorDestinatario`: ninguna operación de CU-ABA-05 la entrega. Opciones: usar `ControladorConsultarCatalogoProveedor.seleccionarProveedor()` (está en el diagrama, hoy sin implementar) o una operación del CU de gestión de proveedores.
+- `consultarInventario` se inyecta, pero no se usa en este flujo.
+
+**CU-FIN-01**
+- Órdenes pendientes = `listarOrdenes()` filtrada a «Concluido» sin comprobante vigente (`obtenerOrdenesFacturadas`). ALT 4.1 aparece al escribir el código de una OT no concluida en `txtCodigoOrdenSeleccionada`. También se rechazan la OT inexistente y la ya facturada.
+- Si `seleccionarOrden` acepta la OT, responde `mostrarOrdenesPendientes` con `ordenSeleccionada`, porque la Vista no tiene otra operación para eso. `emitirComprobante` vuelve a validar.
+- **Cargos:** servicio = horas × `TARIFA_HORA_MANO_OBRA` (decisión 10). Repuesto = Σ cantidad × `precioUnitario` (decisión 11), solo si la OT tiene repuestos (ALT 6.1). Se calculan con `calcularCargoServicio/calcularCargoRepuesto`, que guardan el monto en `self.cargo`.
+- `cedulaCliente` del comprobante = `Vehiculo.cedulaPropietario`. La emisión queda en la auditoría (RNF-SEC-03).
+- `OutBoundFacturacionElectronica` e `InBoundFacturacionElectronica` son fronteras locales sin red (decisión 2) y no se llaman en este flujo. `procesarAutorizacion` sigue en `NotImplementedError` (fase 8). Los colaboradores `consultarHistorialVehiculo`, `gestionarClientes` y `notificacionesServicio` se inyectan, pero no se usan.
+- `generarPdf` exige `emitir_factura`. ❗ (fase 8) Que el Cliente vea **sus** comprobantes (RNF-SEC-02) necesita ligar `Usuario` con `Cliente`, y eso no está dibujado (ver decisión 14).
+
+**Diferencias con `docs/secuencias.md`** (el orden de las llamadas dibujadas se respeta en los cuatro CU; estas son las llamadas que se agregan):
+- INV: `validarRol` al inicio, EX 2.1 antes del paso 3, `auditoria.registrarAccion` en EX 3.1 y al final, y el LED por `activarIndicadorLed.tiraLed`.
+- SER: `validarRol`, `validarDatosOrden`, `generarCodigoOrden`, `consultarUltimoKilometraje` y `asignarMecanico.asignarMecanicoDisponible` después del «create».
+- ABA: `validarRol`, `validarCantidad`, `sumarCantidad` (ALT 3.2) y `obtenerCatalogo`; `emitir` asigna el código.
+- FIN: `validarRol`, `obtenerOrdenesFacturadas`, `generarCargoRepuesto` (ALT 6.1, decisión 4) y `auditoria.registrarAccion`.

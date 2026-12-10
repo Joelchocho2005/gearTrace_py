@@ -8,13 +8,18 @@ from typing import TYPE_CHECKING
 from sqlalchemy import ForeignKey, Numeric
 from sqlalchemy.orm import Mapped, Session, mapped_column, relationship
 
+from geartrace.nucleo_comun import configuracion
 from geartrace.nucleo_comun.base_datos import Base
+from geartrace.nucleo_comun.correlativos import siguiente_codigo
 
 if TYPE_CHECKING:
     from geartrace.aba.Modelo.LineaPedido import LineaPedido
     from geartrace.aba.Modelo.Proveedor import Proveedor
 
 ESTADO_GENERADO = "Generado"
+# Estado interno del pedido en construcción, antes de emitir() (PENDIENTES.md, fase 3).
+# Su código es provisional (BOR-XXXXXXXX); emitir() le asigna el correlativo PED-YYYY-NNN.
+ESTADO_BORRADOR = "Borrador"
 
 
 class PedidoReposicion(Base):
@@ -53,10 +58,16 @@ class PedidoReposicion(Base):
         """EX 5.1 de CU-ABA-05: no se emite un pedido sin líneas."""
         return len(self.lineasPedido) > 0
 
-    def emitir(self) -> None:
-        """Pasa el pedido a «Generado» con fecha y hora de emisión."""
+    def emitir(self, sesion: Session) -> None:
+        """Asigna el código PED-YYYY-NNN (ERS paso 7), la fecha de emisión y el estado «Generado».
+
+        Cambiar codigoPedido (PK) es seguro: las FK de LineaPedido y SolicitudReposicion tienen
+        ON UPDATE CASCADE (migración 0004).
+        """
+        self.fechaEmision = configuracion.ahora()
+        self.codigoPedido = siguiente_codigo(sesion, PedidoReposicion.codigoPedido, "PED",
+                                             self.fechaEmision.year)
         self.estado = ESTADO_GENERADO
-        self.fechaEmision = datetime.now()
 
     def guardar(self, sesion: Session) -> None:
         """Persiste el pedido y sus líneas. Si falla, deshace y relanza (EX 7.1)."""

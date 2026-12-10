@@ -15,4 +15,7 @@ class OutBoundInterpreteVoz:
         self.advertenciaStock = None
 
     def enviarConfirmacionVoz(self, mensaje):
-        raise NotImplementedError("Fase 5")
+        """Deja lista la confirmación hablada. En la fase 5 se envuelve en la respuesta JSON de la skill."""
+        self.mensajeConfirmacion = mensaje
+        return {"mensajeConfirmacion": mensaje, "ubicacionEncontrada": self.ubicacionEncontrada,
+                "advertenciaStock": self.advertenciaStock}

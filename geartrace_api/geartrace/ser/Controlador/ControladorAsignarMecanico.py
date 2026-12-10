@@ -24,8 +24,24 @@ class ControladorAsignarMecanico:
     def asignarMecanico(self):
         raise NotImplementedError("Fase 8")
 
-    def asignarMecanicoDisponible(self, codigoOrden):
-        raise NotImplementedError("Fase 3")
+    def asignarMecanicoDisponible(self, codigoOrden, sesion):
+        """Asigna a la OT el mecánico de self.mecanico (el que eligió el gerente) o, si no hay,
+        el primero disponible. No cambia Mecanico.disponible (PENDIENTES.md, decisión 15).
+        No confirma la transacción: lo hace quien orquesta (confirmarOrden)."""
+        from geartrace.ser.Modelo.Mecanico import Mecanico
+        from geartrace.ser.Modelo.OrdenDeTrabajo import OrdenDeTrabajo
 
-    def consultarMecanicosDisponibles(self):
-        raise NotImplementedError("Fase 3")
+        self.ordenDeTrabajo = sesion.get(OrdenDeTrabajo, codigoOrden)
+        if self.mecanico is None:
+            disponibles = Mecanico.consultarDisponibles(sesion)
+            self.mecanico = disponibles[0] if disponibles else None
+        if self.ordenDeTrabajo is None or self.mecanico is None:
+            return None
+        self.ordenDeTrabajo.idMecanico = self.mecanico.idMecanico
+        self.ordenDeTrabajo.mecanico = self.mecanico
+        return self.mecanico
+
+    def consultarMecanicosDisponibles(self, sesion):
+        from geartrace.ser.Modelo.Mecanico import Mecanico
+
+        return Mecanico.consultarDisponibles(sesion)

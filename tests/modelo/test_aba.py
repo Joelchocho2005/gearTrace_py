@@ -29,20 +29,37 @@ def test_sumarCantidad_recalcula_subtotal():
     assert (linea.cantidad, linea.subtotal) == (5, Decimal("42.50"))
 
 
-def test_emitir_pasa_a_generado():
-    pedido = PedidoReposicion(codigoPedido="PED-2026-001", ruc="0190012345001")
-    pedido.emitir()
-    assert pedido.estado == "Generado" and pedido.fechaEmision is not None
+def test_emitir_pasa_a_generado_con_codigo_correlativo(sesion):
+    pedido = PedidoReposicion(codigoPedido="BOR-PRUEBA", ruc="0190012345001", estado="Borrador")
+    pedido.emitir(sesion)
+    anio = pedido.fechaEmision.year
+    assert pedido.estado == "Generado" and pedido.codigoPedido == f"PED-{anio}-001"
+
+
+def test_emitir_borrador_guardado_cambia_codigo_y_conserva_lineas(sesion_demo):
+    """El borrador ya persistido cambia de PK al emitir; las líneas lo siguen (ON UPDATE CASCADE)."""
+    borrador = PedidoReposicion(codigoPedido="BOR-PRUEBA", ruc="0190012345001", estado="Borrador")
+    borrador.lineasPedido.append(_linea("FLT-001", 4, "8.50"))
+    sesion_demo.add(borrador)
+    sesion_demo.commit()
+    borrador.emitir(sesion_demo)
+    borrador.guardar(sesion_demo)
+    codigo = borrador.codigoPedido
+    sesion_demo.expunge_all()
+    assert sesion_demo.get(PedidoReposicion, "BOR-PRUEBA") is None
+    emitido = sesion_demo.get(PedidoReposicion, codigo)
+    assert codigo.startswith("PED-") and [l.cantidad for l in emitido.lineasPedido] == [4]
 
 
 def test_guardar_persiste_pedido_y_lineas(sesion_demo):
-    pedido = PedidoReposicion(codigoPedido="PED-2026-001", ruc="0190012345001")
+    pedido = PedidoReposicion(codigoPedido="BOR-PRUEBA", ruc="0190012345001")
     pedido.lineasPedido.append(_linea("FLT-001", 4, "8.50"))
     pedido.calcularTotal()
-    pedido.emitir()
+    pedido.emitir(sesion_demo)
     pedido.guardar(sesion_demo)
+    codigo = pedido.codigoPedido
     sesion_demo.expunge_all()
-    guardado = sesion_demo.get(PedidoReposicion, "PED-2026-001")
+    guardado = sesion_demo.get(PedidoReposicion, codigo)
     assert guardado.estado == "Generado" and guardado.total == Decimal("34.00")
     assert [(l.codigoArticulo, l.cantidad) for l in guardado.lineasPedido] == [("FLT-001", 4)]
 

@@ -33,5 +33,5 @@ class SolicitudReposicion(Base):
     estado: Mapped[str | None]
     observacion: Mapped[str | None]
 
-    codigoPedido: Mapped[str | None] = mapped_column(ForeignKey("aba.pedido_reposicion.codigoPedido"))
+    codigoPedido: Mapped[str | None] = mapped_column(ForeignKey("aba.pedido_reposicion.codigoPedido", onupdate="CASCADE"))
     pedidoReposicion: Mapped[PedidoReposicion | None] = relationship()

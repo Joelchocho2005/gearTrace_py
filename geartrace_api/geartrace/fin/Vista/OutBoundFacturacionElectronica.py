@@ -14,8 +14,16 @@ class OutBoundFacturacionElectronica:
         self.firmaElectronica = None
         self.motivoAnulacion = None
 
+    # Frontera local sin red (PENDIENTES.md, decisión 2): el comprobante lo emite el propio taller
+    # y no se conecta a ningún servicio tributario. No se usa en el flujo de CU-FIN-01.
+
     def enviarComprobanteElectronico(self, comprobante):
-        raise NotImplementedError("Fase 3")
+        """Registra que el comprobante fue emitido por el taller; no llama a nadie."""
+        self.datosComprobante = {"numeroComprobante": comprobante.numeroComprobante,
+                                 "total": str(comprobante.total), "emitidoPor": "taller"}
+        return {"emitidoPorTaller": True, "numeroAutorizacion": None}
 
     def enviarAnulacionElectronica(self, numeroComprobante, motivo):
-        raise NotImplementedError("Fase 3")
+        """Registra el motivo de la anulación hecha por el taller; no llama a nadie."""
+        self.motivoAnulacion = motivo
+        return {"numeroComprobante": numeroComprobante, "anuladoPorTaller": True}

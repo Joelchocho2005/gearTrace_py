@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from geartrace.nucleo_comun import configuracion
 from geartrace.nucleo_comun.base_datos import Base
 
 if TYPE_CHECKING:
@@ -28,7 +29,7 @@ class RegistroAuditoria(Base):
 
     idRegistro: Mapped[int] = mapped_column(primary_key=True)
     accion: Mapped[str]
-    fechaHora: Mapped[datetime] = mapped_column(default=datetime.now)
+    fechaHora: Mapped[datetime] = mapped_column(default=configuracion.ahora)
     detalle: Mapped[str | None]
 
     idUsuario: Mapped[int | None] = mapped_column(ForeignKey("seg.usuario.idUsuario"))

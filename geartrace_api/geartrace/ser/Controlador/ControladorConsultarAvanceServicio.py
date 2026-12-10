@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from sqlalchemy import select
+
 if TYPE_CHECKING:
     from geartrace.seg.Controlador.ControladorValidarRol import ControladorValidarRol
     from geartrace.ser.Modelo.OrdenDeTrabajo import OrdenDeTrabajo
@@ -24,8 +26,17 @@ class ControladorConsultarAvanceServicio:
     def consultarAvance(self):
         raise NotImplementedError("Fase 8")
 
-    def obtenerAvance(self, codigoOrden):
-        raise NotImplementedError("Fase 3")
+    def obtenerAvance(self, codigoOrden, sesion):
+        """La OT con su estado y porcentaje de avance, o None si no existe. Lo usa FIN (CU-FIN-01)."""
+        from geartrace.ser.Modelo.OrdenDeTrabajo import OrdenDeTrabajo
 
-    def listarOrdenes(self):
-        raise NotImplementedError("Fase 3")
+        self.ordenDeTrabajo = sesion.get(OrdenDeTrabajo, (codigoOrden or "").strip().upper())
+        return self.ordenDeTrabajo
+
+    def listarOrdenes(self, sesion):
+        """Todas las OT, de la más reciente a la más antigua. Lo usa FIN (CU-FIN-01)."""
+        from geartrace.ser.Modelo.OrdenDeTrabajo import OrdenDeTrabajo
+
+        consulta = select(OrdenDeTrabajo).order_by(OrdenDeTrabajo.fechaIngreso.desc(),
+                                                   OrdenDeTrabajo.codigoOrden.desc())
+        return list(sesion.scalars(consulta))

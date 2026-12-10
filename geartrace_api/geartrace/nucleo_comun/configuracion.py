@@ -7,6 +7,8 @@ entorno del proceso tienen prioridad sobre las del archivo.
 from __future__ import annotations
 
 import os
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 from pathlib import Path
 
 RAIZ_API = Path(__file__).resolve().parents[2]          # geartrace_api/
@@ -57,3 +59,36 @@ def url_bd_pruebas() -> str:
 
 def es_desarrollo() -> bool:
     return leer("GEARTRACE_ENTORNO", "desarrollo") == "desarrollo"
+
+
+# Hora del taller: Ecuador continental (UTC-5, sin horario de verano). Todas las fechas se
+# guardan como hora local sin zona; en PostgreSQL cada conexión usa SET TIME ZONE con
+# ZONA_HORARIA_BD, así timestamptz las interpreta igual (PENDIENTES.md, fase 3).
+ZONA_HORARIA = timezone(timedelta(hours=-5), "America/Guayaquil")
+ZONA_HORARIA_BD = "America/Guayaquil"
+
+
+def ahora() -> datetime:
+    """Fecha y hora local del taller, sin zona (naive)."""
+    return datetime.now(ZONA_HORARIA).replace(tzinfo=None)
+
+
+def jwt_secreto() -> str:
+    secreto = leer("JWT_SECRETO")
+    if not secreto:
+        raise RuntimeError("Falta JWT_SECRETO en el entorno o en .env (ver .env.ejemplo)")
+    return secreto
+
+
+def jwt_horas_sesion() -> int:
+    return int(leer("JWT_HORAS_SESION", "8"))
+
+
+def led_tiempo_espera_seg() -> float:
+    """Espera máxima del LED (EX 4.1, RNF-DIS-01): 2 s por defecto."""
+    return float(leer("LED_TIEMPO_ESPERA_SEG", "2"))
+
+
+def tarifa_hora_mano_obra() -> Decimal:
+    """Tarifa por hora de mano de obra (PENDIENTES.md, decisión 10)."""
+    return Decimal(leer("TARIFA_HORA_MANO_OBRA", "15.00"))

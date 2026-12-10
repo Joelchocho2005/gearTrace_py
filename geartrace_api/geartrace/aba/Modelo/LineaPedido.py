@@ -34,7 +34,7 @@ class LineaPedido(Base):
     precioUnitario: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
     subtotal: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
 
-    codigoPedido: Mapped[str] = mapped_column(ForeignKey("aba.pedido_reposicion.codigoPedido"))
+    codigoPedido: Mapped[str] = mapped_column(ForeignKey("aba.pedido_reposicion.codigoPedido", onupdate="CASCADE"))
     pedidoReposicion: Mapped[PedidoReposicion] = relationship(back_populates="lineasPedido")
     articulo: Mapped[Articulo] = relationship()
 

@@ -14,8 +14,13 @@ class InBoundFacturacionElectronica:
         self.estadoAutorizacion = None
         self.fechaAutorizacion = None
 
+    # Frontera local sin red (PENDIENTES.md, decisión 2): no hay servicio externo que notifique.
+    # Solo guarda lo recibido; procesarAutorizacion del controlador es de la fase 8.
+
     def recibirNotificacionAutorizacion(self, numeroComprobante, estado):
-        raise NotImplementedError("Fase 3")
+        self.estadoAutorizacion = estado
+        return {"numeroComprobante": numeroComprobante, "estadoAutorizacion": estado}
 
     def recibirResultadoAutorizacion(self, numeroAutorizacion):
-        raise NotImplementedError("Fase 3")
+        self.numeroAutorizacion = numeroAutorizacion
+        return {"numeroAutorizacion": numeroAutorizacion}

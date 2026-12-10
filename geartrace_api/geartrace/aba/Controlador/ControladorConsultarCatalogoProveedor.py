@@ -29,4 +29,8 @@ class ControladorConsultarCatalogoProveedor:
         raise NotImplementedError("Fase 8")
 
     def obtenerCatalogo(self, proveedor):
-        raise NotImplementedError("Fase 3")
+        """Artículos activos del catálogo del proveedor (asociación Proveedor → Articulo), por nombre."""
+        self.proveedor = proveedor
+        if proveedor is None:
+            return []
+        return sorted((a for a in proveedor.articulos if a.activo), key=lambda a: a.nombre)

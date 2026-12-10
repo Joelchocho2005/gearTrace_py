@@ -52,6 +52,33 @@ En desarrollo, `iniciar_bd.sh` muestra los usuarios de demostración, uno por ro
 `Gerente#2026`. Para una migración nueva:
 `cd geartrace_api && alembic revision --autogenerate -m "..."`.
 
+## API REST (fase 3)
+
+Cada ruta solo valida el token, arma el Controlador e invoca la operación del diagrama. La
+respuesta JSON trae `"vista"`: la operación de la Vista que el cliente debe ejecutar. `"avisos"`
+(cuando existe) son textos para `mostrarMensaje(texto)`. Autenticación: `Authorization: Bearer
+<token>` (lo entrega `POST /seg/sesion`). Sin token o con la sesión cerrada → 401; rol sin
+permiso → 403; ambos con `"vista": "mostrarMensaje"`. Documentación interactiva: `/docs`.
+
+| Método y ruta | Acción de la Vista | Operación del Controlador | `vista` posibles |
+|---|---|---|---|
+| `POST /seg/sesion` | `VistaIniciarSesion.onIniciarSesionClick()` | `ControladorIniciarSesion.iniciarSesion()` | `null` (correcto) · `mostrarErrorAutenticacion` |
+| `DELETE /seg/sesion` | `VistaCerrarSesion.onCerrarSesionClick()` | `ControladorCerrarSesion.cerrarSesion()` | `mostrarSesionCerrada` |
+| `POST /inv/articulos/localizar` | `VistaLocalizarArticulo.onLocalizarArticuloClick()` | `ControladorLocalizarArticulo.localizarArticulo()` | `mostrarUbicacionExacta` · `mostrarMensaje` |
+| `POST /ser/ordenes/buscar-placa` | `VistaRegistrarOrdenTrabajo.onBuscarPlacaClick()` | `ControladorRegistrarOrdenTrabajo.buscarPlaca()` | `mostrarDatosVehiculoYMecanicos` · `mostrarAlertaOrden` |
+| `POST /ser/ordenes` | `VistaRegistrarOrdenTrabajo.onConfirmarOrdenClick()` | `ControladorRegistrarOrdenTrabajo.confirmarOrden()` | `mostrarFichaOrdenCreada` · `mostrarAlertaOrden` |
+| `POST /aba/pedidos` | `VistaCrearPedidoReposicion.onSeleccionarProveedorClick()` | `ControladorCrearPedidoReposicion.seleccionarProveedor()` | `mostrarCatalogo` · `mostrarAlertaPedido` |
+| `POST /aba/pedidos/{codigoPedido}/lineas` | `VistaCrearPedidoReposicion.onAgregarArticuloClick()` | `ControladorCrearPedidoReposicion.agregarArticulo()` | `mostrarCatalogo` · `mostrarAlertaPedido` |
+| `POST /aba/pedidos/{codigoPedido}/emitir` | `VistaCrearPedidoReposicion.onConfirmarEmitirPedidoClick()` | `ControladorCrearPedidoReposicion.confirmarEmitirPedido()` | `mostrarResumenPedido` · `mostrarAlertaPedido` |
+| `GET /aba/pedidos/{codigoPedido}/pdf` | botón «Imprimir PDF» del resumen | infraestructura `aba/documento_pdf.py` (sin operación en el diagrama) | PDF · 404 `mostrarAlertaPedido` |
+| `GET /fin/ordenes-pendientes` | `VistaEmitirFacturaInterna.onSolicitarOrdenesPendientesClick()` | `ControladorEmitirFacturaInterna.solicitarOrdenesPendientes()` | `mostrarOrdenesPendientes` |
+| `POST /fin/ordenes-pendientes/seleccion` | `VistaEmitirFacturaInterna.onSeleccionarOrdenClick()` | `ControladorEmitirFacturaInterna.seleccionarOrden()` | `mostrarOrdenesPendientes` (con `ordenSeleccionada`) · `mostrarAlertaFacturacion` |
+| `POST /fin/comprobantes` | `VistaEmitirFacturaInterna.onEmitirComprobanteClick()` | `ControladorEmitirFacturaInterna.emitirComprobante()` | `mostrarComprobanteEmitido` · `mostrarAlertaFacturacion` |
+| `GET /fin/comprobantes/{numeroComprobante}/pdf` | botón «Descargar PDF» | `ControladorEmitirFacturaInterna.generarPdf(comprobante)` | PDF · 404 `mostrarAlertaFacturacion` |
+
+Por voz (CU-EXT-01) se usa `ControladorLocalizarArticulo.procesarComandoVoz(termino)`; su ruta
+`POST /alexa` llega en la fase 5. Permisos por rol: `geartrace_api/geartrace/seg/permisos.py`.
+
 ## Arrancar los tres servicios en local
 
 En tres terminales, con el entorno activado:

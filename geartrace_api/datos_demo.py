@@ -27,7 +27,9 @@ from geartrace.inv.Modelo.Categoria import Categoria
 from geartrace.inv.Modelo.IndicadorLED import IndicadorLED
 from geartrace.inv.Modelo.Inventario import Inventario
 from geartrace.seg.Modelo.Gerente import Gerente
+from geartrace.seg.Modelo.Permiso import Permiso
 from geartrace.seg.Modelo.Rol import Rol
+from geartrace.seg.permisos import DESCRIPCIONES, PERMISOS_POR_ROL
 from geartrace.seg.Modelo.Usuario import Usuario
 from geartrace.ser.Modelo.ActividadServicio import ActividadServicio
 from geartrace.ser.Modelo.Mecanico import Mecanico
@@ -143,10 +145,17 @@ def cargar(sesion: Session, mostrar_contrasenas: bool = False) -> None:
             sesion.add(clase(nombreUsuario=nombre_usuario, correo=f"{nombre_usuario}@geartrace.local",
                              contrasenaCifrada=_cifrar(contrasena), activo=True, idRol=rol.idRol, **extra))
             sesion.flush()
+        for nombre_permiso in PERMISOS_POR_ROL.get(nombre_rol, []):
+            existe = sesion.scalars(select(Permiso).where(Permiso.idRol == rol.idRol,
+                                                          Permiso.nombre == nombre_permiso)).first()
+            if existe is None:
+                sesion.add(Permiso(nombre=nombre_permiso, descripcion=DESCRIPCIONES[nombre_permiso],
+                                   idRol=rol.idRol))
+                sesion.flush()
     gerente = sesion.scalars(select(Gerente)).first()
 
     # INV: inventario, cajas con su LED, categorías y artículos
-    _asegurar(sesion, Inventario, 1, idInventario=1, fechaActualizacion=datetime.now(), totalArticulos=0)
+    _asegurar(sesion, Inventario, 1, idInventario=1, fechaActualizacion=configuracion.ahora(), totalArticulos=0)
     for codigo_caja, estante, descripcion, indice in CAJAS:
         _asegurar(sesion, Caja, codigo_caja, codigoCaja=codigo_caja, estante=estante, descripcion=descripcion)
         _asegurar(sesion, IndicadorLED, indice, indiceLed=indice, colorHex="#00FF00", encendido=False,

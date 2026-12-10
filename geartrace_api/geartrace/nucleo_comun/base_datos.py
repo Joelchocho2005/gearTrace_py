@@ -30,11 +30,21 @@ def _aplicar_pragmas_sqlite(conexion_dbapi, _registro) -> None:
     cursor.close()
 
 
+def _aplicar_zona_horaria_postgres(conexion_dbapi, _registro) -> None:
+    """Cada conexión de PostgreSQL usa la hora del taller (ver configuracion.ahora)."""
+    cursor = conexion_dbapi.cursor()
+    cursor.execute(f"SET TIME ZONE '{configuracion.ZONA_HORARIA_BD}'")
+    cursor.close()
+    conexion_dbapi.commit()
+
+
 def crear_motor(url: str | None = None, **opciones) -> Engine:
     url = url or configuracion.url_bd()
     motor = create_engine(url, pool_pre_ping=True, **opciones)
     if motor.dialect.name == "sqlite":
         event.listen(motor, "connect", _aplicar_pragmas_sqlite)
+    elif motor.dialect.name == "postgresql":
+        event.listen(motor, "connect", _aplicar_zona_horaria_postgres)
     return motor
 
 
