@@ -1,0 +1,64 @@
+{
+    // Pestaña "Ejecutar y depurar" (Ctrl+Shift+D). Sin --reload para que funcionen los puntos de interrupción.
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "API (:8000)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "uvicorn",
+            "args": ["main:app", "--port", "8000"],
+            "cwd": "${workspaceFolder}/geartrace_api",
+            "envFile": "${workspaceFolder}/.env",
+            "justMyCode": true
+        },
+        {
+            "name": "Web (:3000)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "uvicorn",
+            "args": ["app:app", "--port", "3000"],
+            "cwd": "${workspaceFolder}/geartrace_web",
+            "envFile": "${workspaceFolder}/.env",
+            "env": { "API_URL": "http://localhost:8000" },
+            "justMyCode": true
+        },
+        {
+            "name": "LED simulado (:8100)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "uvicorn",
+            "args": ["geartrace_led:app", "--host", "127.0.0.1", "--port", "8100"],
+            "cwd": "${workspaceFolder}/geartrace_led",
+            "envFile": "${workspaceFolder}/.env",
+            "env": { "LED_SIMULADO": "1" },
+            "justMyCode": true
+        },
+        {
+            "name": "Datos de demostración",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/geartrace_api/datos_demo.py",
+            "cwd": "${workspaceFolder}/geartrace_api",
+            "envFile": "${workspaceFolder}/.env",
+            "preLaunchTask": "Base: iniciar PostgreSQL local"
+        },
+        {
+            "name": "Pruebas: archivo actual",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["-q", "${file}"],
+            "cwd": "${workspaceFolder}",
+            "justMyCode": false
+        }
+    ],
+    "compounds": [
+        {
+            "name": "Todo: API + Web + LED",
+            "configurations": ["API (:8000)", "Web (:3000)", "LED simulado (:8100)"],
+            "preLaunchTask": "Base: iniciar PostgreSQL local",
+            "stopAll": true
+        }
+    ]
+}

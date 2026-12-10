@@ -1,0 +1,42 @@
+{
+    // Intérprete del proyecto (Linux/macOS). En Windows: Ctrl+Shift+P → "Python: Select Interpreter" → .venv\Scripts\python.exe
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+    "python.terminal.activateEnvironment": true,
+    "python.envFile": "${workspaceFolder}/.env",
+
+    // Raíces de importación de los tres artefactos (igual que pytest.ini)
+    "python.analysis.extraPaths": ["geartrace_api", "geartrace_web", "geartrace_led"],
+
+    // Pruebas: pytest con la configuración de pytest.ini
+    "python.testing.pytestEnabled": true,
+    "python.testing.unittestEnabled": false,
+    "python.testing.cwd": "${workspaceFolder}",
+    "python.testing.pytestArgs": [],
+
+    // Plantillas Jinja2 del front
+    "files.associations": {
+        "geartrace_web/templates/**/*.html": "jinja-html"
+    },
+    "emmet.includeLanguages": { "jinja-html": "html" },
+
+    "files.exclude": {
+        "**/__pycache__": true,
+        "**/.pytest_cache": true
+    },
+    "files.encoding": "utf8",
+    "files.eol": "\n",
+    "editor.rulers": [110],
+
+    // Base local de desarrollo (herramientas/pg_local.sh). Si usas otro PG_LOCAL_PUERTO, cambia "port".
+    "sqltools.connections": [
+        {
+            "name": "GearTrace local",
+            "driver": "PostgreSQL",
+            "server": "127.0.0.1",
+            "port": 5434,
+            "database": "geartrace",
+            "username": "geartrace",
+            "password": "geartrace"
+        }
+    ]
+}

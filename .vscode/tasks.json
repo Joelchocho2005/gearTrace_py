@@ -1,0 +1,74 @@
+{
+    // Ctrl+Shift+P → "Tasks: Run Task"
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Base: iniciar PostgreSQL local",
+            "type": "shell",
+            "command": "${workspaceFolder}/herramientas/pg_local.sh iniciar",
+            "problemMatcher": [],
+            "presentation": { "reveal": "silent", "panel": "shared" }
+        },
+        {
+            "label": "Base: detener PostgreSQL local",
+            "type": "shell",
+            "command": "${workspaceFolder}/herramientas/pg_local.sh detener",
+            "problemMatcher": []
+        },
+        {
+            "label": "Base: migrar y cargar datos de demostración",
+            "type": "shell",
+            "command": "${workspaceFolder}/herramientas/iniciar_bd.sh",
+            "dependsOn": "Base: iniciar PostgreSQL local",
+            "problemMatcher": []
+        },
+        {
+            "label": "API (:8000)",
+            "type": "shell",
+            "command": "${workspaceFolder}/.venv/bin/python -m uvicorn main:app --reload --port 8000",
+            "options": { "cwd": "${workspaceFolder}/geartrace_api" },
+            "isBackground": true,
+            "problemMatcher": [],
+            "presentation": { "panel": "dedicated", "group": "servicios" }
+        },
+        {
+            "label": "Web (:3000)",
+            "type": "shell",
+            "command": "${workspaceFolder}/.venv/bin/python -m uvicorn app:app --reload --port 3000",
+            "options": { "cwd": "${workspaceFolder}/geartrace_web", "env": { "API_URL": "http://localhost:8000" } },
+            "isBackground": true,
+            "problemMatcher": [],
+            "presentation": { "panel": "dedicated", "group": "servicios" }
+        },
+        {
+            "label": "LED simulado (:8100)",
+            "type": "shell",
+            "command": "${workspaceFolder}/.venv/bin/python -m uvicorn geartrace_led:app --reload --host 127.0.0.1 --port 8100",
+            "options": { "cwd": "${workspaceFolder}/geartrace_led", "env": { "LED_SIMULADO": "1" } },
+            "isBackground": true,
+            "problemMatcher": [],
+            "presentation": { "panel": "dedicated", "group": "servicios" }
+        },
+        {
+            "label": "Todo: base + API + Web + LED",
+            "dependsOn": ["Base: iniciar PostgreSQL local", "API (:8000)", "Web (:3000)", "LED simulado (:8100)"],
+            "dependsOrder": "sequence",
+            "problemMatcher": []
+        },
+        {
+            "label": "Pruebas: pytest -q",
+            "type": "shell",
+            "command": "${workspaceFolder}/.venv/bin/python -m pytest -q",
+            "group": { "kind": "test", "isDefault": true },
+            "problemMatcher": []
+        },
+        {
+            "label": "Pruebas: solo PostgreSQL (-m postgres)",
+            "type": "shell",
+            "command": "${workspaceFolder}/.venv/bin/python -m pytest -q -m postgres",
+            "dependsOn": "Base: iniciar PostgreSQL local",
+            "group": "test",
+            "problemMatcher": []
+        }
+    ]
+}
