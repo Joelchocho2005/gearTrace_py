@@ -1,4 +1,4 @@
-"""AjusteStock: clase del diagrama «INV - Inventario y Almacén». Entidad ORM (tabla inv_ajuste_stock)."""
+"""AjusteStock: clase del diagrama «INV - Inventario y Almacén». Entidad ORM (tabla inv.ajuste_stock)."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -21,10 +21,12 @@ class AjusteStock(Base):
     Relaciones: asociación AjusteStock — Articulo (por codigoArticulo).
     """
 
-    __tablename__ = "inv_ajuste_stock"
+    __tablename__ = "ajuste_stock"
+
+    __table_args__ = {"schema": "inv"}
 
     idAjuste: Mapped[int] = mapped_column(primary_key=True)
-    codigoArticulo: Mapped[str] = mapped_column(ForeignKey("inv_articulo.codigo"))
+    codigoArticulo: Mapped[str] = mapped_column(ForeignKey("inv.articulo.codigo"))
     cantidadAnterior: Mapped[int | None]
     cantidadContada: Mapped[int | None]
     motivo: Mapped[str | None]

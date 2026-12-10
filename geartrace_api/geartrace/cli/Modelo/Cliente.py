@@ -1,4 +1,4 @@
-"""Cliente: clase del diagrama «CLI - Clientes». Entidad ORM (tabla cli_cliente)."""
+"""Cliente: clase del diagrama «CLI - Clientes». Entidad ORM (tabla cli.cliente)."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -22,7 +22,9 @@ class Cliente(Base):
     y ◇→ NotificacionServicio.
     """
 
-    __tablename__ = "cli_cliente"
+    __tablename__ = "cliente"
+
+    __table_args__ = {"schema": "cli"}
 
     cedulaRuc: Mapped[str] = mapped_column(primary_key=True)
     nombresCompletos: Mapped[str]

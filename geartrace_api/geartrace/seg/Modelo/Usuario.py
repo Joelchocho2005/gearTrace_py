@@ -1,4 +1,4 @@
-"""Usuario: clase del diagrama «SEG - Usuarios y Seguridad». Entidad ORM (tabla seg_usuario)."""
+"""Usuario: clase del diagrama «SEG - Usuarios y Seguridad». Entidad ORM (tabla seg.usuario)."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -22,7 +22,9 @@ class Usuario(Base):
     superclase de Gerente (herencia de tabla unida, discriminador tipoUsuario).
     """
 
-    __tablename__ = "seg_usuario"
+    __tablename__ = "usuario"
+
+    __table_args__ = {"schema": "seg"}
 
     idUsuario: Mapped[int] = mapped_column(primary_key=True)
     nombreUsuario: Mapped[str] = mapped_column(unique=True)
@@ -31,7 +33,7 @@ class Usuario(Base):
     activo: Mapped[bool] = mapped_column(default=True)
 
     # FK de la asociación Rol — Usuario
-    idRol: Mapped[int | None] = mapped_column(ForeignKey("seg_rol.idRol"))
+    idRol: Mapped[int | None] = mapped_column(ForeignKey("seg.rol.idRol"))
     # Discriminador de la herencia Gerente → Usuario
     tipoUsuario: Mapped[str] = mapped_column(default="usuario")
 

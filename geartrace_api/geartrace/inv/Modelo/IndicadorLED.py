@@ -1,4 +1,4 @@
-"""IndicadorLED: clase del diagrama «INV - Inventario y Almacén». Entidad ORM (tabla inv_indicador_led)."""
+"""IndicadorLED: clase del diagrama «INV - Inventario y Almacén». Entidad ORM (tabla inv.indicador_led)."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -20,7 +20,9 @@ class IndicadorLED(Base):
     Relaciones: parte de Caja (composición). tiempoLimite en segundos (PENDIENTES.md, 16).
     """
 
-    __tablename__ = "inv_indicador_led"
+    __tablename__ = "indicador_led"
+
+    __table_args__ = {"schema": "inv"}
 
     indiceLed: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
     colorHex: Mapped[str] = mapped_column(default="#FFFFFF")
@@ -28,7 +30,7 @@ class IndicadorLED(Base):
     tiempoLimite: Mapped[int] = mapped_column(default=30)
 
     # FK de la composición Caja → IndicadorLED
-    codigoCaja: Mapped[str] = mapped_column(ForeignKey("inv_caja.codigoCaja"))
+    codigoCaja: Mapped[str] = mapped_column(ForeignKey("inv.caja.codigoCaja"))
     caja: Mapped[Caja] = relationship(back_populates="indicadoresLED")
 
     @classmethod

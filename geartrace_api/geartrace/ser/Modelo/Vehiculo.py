@@ -1,4 +1,4 @@
-"""Vehiculo: clase del diagrama «SER - Vehículos y Servicio Técnico». Entidad ORM (tabla ser_vehiculo)."""
+"""Vehiculo: clase del diagrama «SER - Vehículos y Servicio Técnico». Entidad ORM (tabla ser.vehiculo)."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -20,7 +20,9 @@ class Vehiculo(Base):
     cedulaPropietario es texto: no hay relación dibujada con Cliente (PENDIENTES.md).
     """
 
-    __tablename__ = "ser_vehiculo"
+    __tablename__ = "vehiculo"
+
+    __table_args__ = {"schema": "ser"}
 
     placa: Mapped[str] = mapped_column(primary_key=True)
     marca: Mapped[str | None]

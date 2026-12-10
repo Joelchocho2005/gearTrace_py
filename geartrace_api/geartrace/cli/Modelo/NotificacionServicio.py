@@ -1,4 +1,4 @@
-"""NotificacionServicio: clase del diagrama «CLI - Clientes». Entidad ORM (tabla cli_notificacion_servicio)."""
+"""NotificacionServicio: clase del diagrama «CLI - Clientes». Entidad ORM (tabla cli.notificacion_servicio)."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -21,12 +21,14 @@ class NotificacionServicio(Base):
     Relaciones: parte de Cliente (agregación). Alertas solo dentro de la app.
     """
 
-    __tablename__ = "cli_notificacion_servicio"
+    __tablename__ = "notificacion_servicio"
+
+    __table_args__ = {"schema": "cli"}
 
     idNotificacion: Mapped[int] = mapped_column(primary_key=True)
     mensaje: Mapped[str]
     fechaEnvio: Mapped[datetime | None]
     leida: Mapped[bool] = mapped_column(default=False)
 
-    cedulaRuc: Mapped[str | None] = mapped_column(ForeignKey("cli_cliente.cedulaRuc"))
+    cedulaRuc: Mapped[str | None] = mapped_column(ForeignKey("cli.cliente.cedulaRuc"))
     cliente: Mapped[Cliente | None] = relationship(back_populates="notificacionesServicio")

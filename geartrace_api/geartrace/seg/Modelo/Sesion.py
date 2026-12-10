@@ -1,4 +1,4 @@
-"""Sesion: clase del diagrama «SEG - Usuarios y Seguridad». Entidad ORM (tabla seg_sesion)."""
+"""Sesion: clase del diagrama «SEG - Usuarios y Seguridad». Entidad ORM (tabla seg.sesion)."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -21,12 +21,14 @@ class Sesion(Base):
     Relaciones: parte de Usuario (composición).
     """
 
-    __tablename__ = "seg_sesion"
+    __tablename__ = "sesion"
+
+    __table_args__ = {"schema": "seg"}
 
     idSesion: Mapped[int] = mapped_column(primary_key=True)
     token: Mapped[str]
     fechaInicio: Mapped[datetime | None]
     fechaExpiracion: Mapped[datetime | None]
 
-    idUsuario: Mapped[int] = mapped_column(ForeignKey("seg_usuario.idUsuario"))
+    idUsuario: Mapped[int] = mapped_column(ForeignKey("seg.usuario.idUsuario"))
     usuario: Mapped[Usuario] = relationship(back_populates="sesiones")

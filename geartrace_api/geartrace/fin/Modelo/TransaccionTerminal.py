@@ -1,4 +1,4 @@
-"""TransaccionTerminal: clase del diagrama «FIN - Facturación y Contabilidad». Entidad ORM (tabla fin_transaccion_terminal)."""
+"""TransaccionTerminal: clase del diagrama «FIN - Facturación y Contabilidad». Entidad ORM (tabla fin.transaccion_terminal)."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -18,7 +18,9 @@ class TransaccionTerminal(Base):
     El diagrama no da identificador: se usa `id` autoincremental (PENDIENTES.md).
     """
 
-    __tablename__ = "fin_transaccion_terminal"
+    __tablename__ = "transaccion_terminal"
+
+    __table_args__ = {"schema": "fin"}
 
     id: Mapped[int] = mapped_column(primary_key=True)
     codigoAutorizacion: Mapped[str | None]

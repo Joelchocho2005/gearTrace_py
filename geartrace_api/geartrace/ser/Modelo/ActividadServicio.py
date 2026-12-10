@@ -1,4 +1,4 @@
-"""ActividadServicio: clase del diagrama «SER - Vehículos y Servicio Técnico». Entidad ORM (tabla ser_actividad_servicio)."""
+"""ActividadServicio: clase del diagrama «SER - Vehículos y Servicio Técnico». Entidad ORM (tabla ser.actividad_servicio)."""
 from __future__ import annotations
 
 from decimal import Decimal
@@ -23,14 +23,16 @@ class ActividadServicio(Base):
     ActividadServicio → Articulo (por codigoRepuesto). tiempoInvertido en horas.
     """
 
-    __tablename__ = "ser_actividad_servicio"
+    __tablename__ = "actividad_servicio"
+
+    __table_args__ = {"schema": "ser"}
 
     idActividad: Mapped[int] = mapped_column(primary_key=True)
     descripcion: Mapped[str | None]
     tiempoInvertido: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
-    codigoRepuesto: Mapped[str | None] = mapped_column(ForeignKey("inv_articulo.codigo"))
+    codigoRepuesto: Mapped[str | None] = mapped_column(ForeignKey("inv.articulo.codigo"))
     cantidadRepuesto: Mapped[int] = mapped_column(default=0)
 
-    codigoOrden: Mapped[str] = mapped_column(ForeignKey("ser_orden_de_trabajo.codigoOrden"))
+    codigoOrden: Mapped[str] = mapped_column(ForeignKey("ser.orden_de_trabajo.codigoOrden"))
     ordenDeTrabajo: Mapped[OrdenDeTrabajo] = relationship(back_populates="actividadesServicio")
     articulo: Mapped[Articulo | None] = relationship()

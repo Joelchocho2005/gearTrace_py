@@ -36,14 +36,23 @@ def leer(clave: str, defecto: str = "") -> str:
     return os.environ.get(clave, _ARCHIVO.get(clave, defecto))
 
 
-def ruta_bd() -> Path:
-    """DB_RUTA; si es relativa, se toma desde geartrace_api/."""
-    ruta = Path(leer("DB_RUTA", "geartrace.db"))
-    return ruta if ruta.is_absolute() else RAIZ_API / ruta
+ESQUEMAS = ("seg", "cli", "inv", "ser", "aba", "fin")
 
 
 def url_bd() -> str:
-    return f"sqlite:///{ruta_bd()}"
+    """DATABASE_URL: PostgreSQL (Supabase en producción, local en desarrollo).
+
+    Formato: postgresql+psycopg://usuario:clave@servidor:puerto/base[?sslmode=require]
+    """
+    url = leer("DATABASE_URL")
+    if not url:
+        raise RuntimeError("Falta DATABASE_URL en el entorno o en .env (ver .env.ejemplo)")
+    return url
+
+
+def url_bd_pruebas() -> str:
+    """DATABASE_URL_PRUEBAS: base aparte para las pruebas marcadas «postgres» (vacía = se saltan)."""
+    return leer("DATABASE_URL_PRUEBAS")
 
 
 def es_desarrollo() -> bool:

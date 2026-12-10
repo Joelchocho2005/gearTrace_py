@@ -1,4 +1,4 @@
-"""Caja: clase del diagrama «INV - Inventario y Almacén». Entidad ORM (tabla inv_caja)."""
+"""Caja: clase del diagrama «INV - Inventario y Almacén». Entidad ORM (tabla inv.caja)."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -20,7 +20,9 @@ class Caja(Base):
     Relaciones: composición Caja ◆→ IndicadorLED.
     """
 
-    __tablename__ = "inv_caja"
+    __tablename__ = "caja"
+
+    __table_args__ = {"schema": "inv"}
 
     codigoCaja: Mapped[str] = mapped_column(primary_key=True)
     estante: Mapped[str]

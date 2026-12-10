@@ -1,90 +1,93 @@
-"""Migraciones de Alembic, auditoría inalterable, pragmas y datos de demostración."""
-from pathlib import Path
+"""Migraciones de Alembic, auditoría inalterable, secuencias y datos de demostración.
 
+Las marcadas «postgres» necesitan DATABASE_URL_PRUEBAS (se saltan si no existe).
+"""
 import pytest
-from alembic import command
-from alembic.config import Config
 from sqlalchemy import exc, func, inspect, select, text
 from sqlalchemy.orm import Session
 
 from geartrace.nucleo_comun.base_datos import crear_motor
 from geartrace.seg.Modelo.Gerente import Gerente
 from geartrace.seg.Modelo.Usuario import Usuario
+from geartrace.ser.Modelo.Mecanico import Mecanico
 
-RAIZ_API = Path(__file__).resolve().parents[2] / "geartrace_api"
+TABLAS_POR_ESQUEMA = {
+    "seg": {"usuario", "gerente", "rol", "permiso", "sesion", "registro_auditoria"},
+    "cli": {"cliente", "cuenta_cliente", "notificacion_servicio", "solicitud_reclamo"},
+    "inv": {"articulo", "categoria", "caja", "inventario", "ajuste_stock", "indicador_led"},
+    "ser": {"vehiculo", "cita", "orden_de_trabajo", "diagnostico", "actividad_servicio", "mecanico"},
+    "aba": {"proveedor", "pedido_reposicion", "linea_pedido", "solicitud_reposicion", "proveedor_articulo"},
+    "fin": {"comprobante", "cargo", "pago", "transaccion_terminal"},
+}
 
 
-@pytest.fixture
-def motor_migrado(url_temporal):
-    config = Config(str(RAIZ_API / "alembic.ini"))
-    config.attributes["url"] = url_temporal
-    command.upgrade(config, "head")
-    motor = crear_motor(url_temporal)
-    yield motor
+def _conteos(s: Session) -> dict[str, int]:
+    return {f"{esquema}.{tabla}": s.execute(text(f"SELECT COUNT(*) FROM {esquema}.{tabla}")).scalar()
+            for esquema, tablas in TABLAS_POR_ESQUEMA.items() for tabla in tablas}
+
+
+def test_motor_sqlite_de_pruebas_activa_claves_foraneas():
+    motor = crear_motor("sqlite://")
+    with motor.connect() as conexion:
+        assert conexion.execute(text("PRAGMA foreign_keys")).scalar() == 1
     motor.dispose()
 
 
-def test_upgrade_head_crea_las_tablas_por_esquema(motor_migrado):
-    tablas = set(inspect(motor_migrado).get_table_names())
-    esperadas = {
-        "seg_usuario", "seg_gerente", "seg_rol", "seg_permiso", "seg_sesion", "seg_registro_auditoria",
-        "cli_cliente", "cli_cuenta_cliente", "cli_notificacion_servicio", "cli_solicitud_reclamo",
-        "inv_articulo", "inv_categoria", "inv_caja", "inv_inventario", "inv_ajuste_stock", "inv_indicador_led",
-        "ser_vehiculo", "ser_cita", "ser_orden_de_trabajo", "ser_diagnostico", "ser_actividad_servicio",
-        "ser_mecanico",
-        "aba_proveedor", "aba_pedido_reposicion", "aba_linea_pedido", "aba_solicitud_reposicion",
-        "aba_proveedor_articulo",
-        "fin_comprobante", "fin_cargo", "fin_pago", "fin_transaccion_terminal",
-    }
-    assert esperadas <= tablas
+def test_herencia_gerente_usuario(sesion_demo):
+    gerente = sesion_demo.scalars(select(Usuario).where(Usuario.nombreUsuario == "gerente")).one()
+    assert isinstance(gerente, Gerente) and gerente.rol.nombre == "Gerente"
+    assert sesion_demo.scalar(select(func.count()).select_from(Gerente)) == 1
 
 
-def test_pragmas_en_cada_conexion(motor_migrado):
-    with motor_migrado.connect() as conexion:
-        assert conexion.execute(text("PRAGMA foreign_keys")).scalar() == 1
-        assert conexion.execute(text("PRAGMA journal_mode")).scalar() == "wal"
+@pytest.mark.postgres
+def test_upgrade_head_crea_los_esquemas_y_sus_tablas(motor_postgres):
+    inspector = inspect(motor_postgres)
+    for esquema, tablas in TABLAS_POR_ESQUEMA.items():
+        assert set(inspector.get_table_names(schema=esquema)) == tablas, esquema
+    assert "alembic_version" in inspector.get_table_names(schema="public")
 
 
+@pytest.mark.postgres
 @pytest.mark.parametrize("sentencia", [
-    "UPDATE seg_registro_auditoria SET accion = 'alterada'",
-    "DELETE FROM seg_registro_auditoria",
+    "UPDATE seg.registro_auditoria SET accion = 'alterada'",
+    "DELETE FROM seg.registro_auditoria",
 ])
-def test_auditoria_inalterable(motor_migrado, sentencia):
-    with motor_migrado.begin() as conexion:
-        conexion.execute(text("INSERT INTO seg_registro_auditoria (accion, fechaHora) "
-                              "VALUES ('inicio de sesión', '2026-12-09 10:00:00')"))
+def test_auditoria_inalterable(motor_postgres, sentencia):
+    with motor_postgres.begin() as conexion:
+        conexion.execute(text('INSERT INTO seg.registro_auditoria (accion, "fechaHora") '
+                              "VALUES ('inicio de sesión', now())"))
     with pytest.raises(exc.DatabaseError, match="auditoría inalterable"):
-        with motor_migrado.begin() as conexion:
+        with motor_postgres.begin() as conexion:
             conexion.execute(text(sentencia))
-    with motor_migrado.connect() as conexion:
-        assert conexion.execute(text("SELECT accion FROM seg_registro_auditoria")).scalar() == "inicio de sesión"
+    with motor_postgres.connect() as conexion:
+        assert conexion.execute(text("SELECT accion FROM seg.registro_auditoria")).scalar() == "inicio de sesión"
 
 
-def test_datos_demo_idempotentes(motor_migrado):
+@pytest.mark.postgres
+def test_datos_demo_idempotentes(motor_postgres):
     import datos_demo
 
-    def conteos(s):
-        return {t: s.execute(text(f"SELECT COUNT(*) FROM {t}")).scalar()
-                for t in inspect(motor_migrado).get_table_names() if t != "alembic_version"}
-
-    with Session(motor_migrado) as s:
+    with Session(motor_postgres) as s:
         datos_demo.cargar(s)
-        primera = conteos(s)
-    with Session(motor_migrado) as s:
+        primera = _conteos(s)
+    with Session(motor_postgres) as s:
         datos_demo.cargar(s)
-        assert conteos(s) == primera
-    assert primera["seg_rol"] == 6 and primera["seg_usuario"] == 6
-    assert primera["inv_caja"] == 5 and primera["inv_indicador_led"] == 5
-    assert primera["inv_categoria"] == 3 and primera["inv_articulo"] == 10
-    assert primera["aba_proveedor"] == 3 and primera["ser_vehiculo"] == 3 and primera["cli_cliente"] == 3
-    assert primera["ser_mecanico"] == 3 and primera["ser_orden_de_trabajo"] == 3
+        assert _conteos(s) == primera
+    assert primera["seg.rol"] == 6 and primera["seg.usuario"] == 6
+    assert primera["inv.caja"] == 5 and primera["inv.indicador_led"] == 5
+    assert primera["inv.categoria"] == 3 and primera["inv.articulo"] == 10
+    assert primera["aba.proveedor"] == 3 and primera["ser.vehiculo"] == 3 and primera["cli.cliente"] == 3
+    assert primera["ser.mecanico"] == 3 and primera["ser.orden_de_trabajo"] == 3
 
 
-def test_herencia_gerente_usuario(motor_migrado):
+@pytest.mark.postgres
+def test_secuencias_sincronizadas_tras_la_demo(motor_postgres):
+    """Las altas sin id explícito no chocan con los id que puso la demo."""
     import datos_demo
 
-    with Session(motor_migrado) as s:
+    with Session(motor_postgres) as s:
         datos_demo.cargar(s)
-        gerente = s.scalars(select(Usuario).where(Usuario.nombreUsuario == "gerente")).one()
-        assert isinstance(gerente, Gerente) and gerente.rol.nombre == "Gerente"
-        assert s.scalar(select(func.count()).select_from(Gerente)) == 1
+        nuevo = Mecanico(nombre="Mecánico nuevo", especialidad="Frenos", disponible=True)
+        s.add(nuevo)
+        s.commit()
+        assert nuevo.idMecanico == 4

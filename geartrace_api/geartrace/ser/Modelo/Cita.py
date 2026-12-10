@@ -1,4 +1,4 @@
-"""Cita: clase del diagrama «SER - Vehículos y Servicio Técnico». Entidad ORM (tabla ser_cita)."""
+"""Cita: clase del diagrama «SER - Vehículos y Servicio Técnico». Entidad ORM (tabla ser.cita)."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -22,7 +22,9 @@ class Cita(Base):
     Relaciones: asociación Cita — Vehiculo y Cita — Gerente.
     """
 
-    __tablename__ = "ser_cita"
+    __tablename__ = "cita"
+
+    __table_args__ = {"schema": "ser"}
 
     idCita: Mapped[int] = mapped_column(primary_key=True)
     fechaPreferida: Mapped[datetime | None]
@@ -31,8 +33,8 @@ class Cita(Base):
     estado: Mapped[str | None]
 
     # FK de las relaciones dibujadas
-    placa: Mapped[str | None] = mapped_column(ForeignKey("ser_vehiculo.placa"))
-    idGerente: Mapped[int | None] = mapped_column(ForeignKey("seg_gerente.idUsuario"))
+    placa: Mapped[str | None] = mapped_column(ForeignKey("ser.vehiculo.placa"))
+    idGerente: Mapped[int | None] = mapped_column(ForeignKey("seg.gerente.idUsuario"))
 
     vehiculo: Mapped[Vehiculo | None] = relationship()
     gerente: Mapped[Gerente | None] = relationship()

@@ -1,4 +1,4 @@
-"""Diagnostico: clase del diagrama «SER - Vehículos y Servicio Técnico». Entidad ORM (tabla ser_diagnostico)."""
+"""Diagnostico: clase del diagrama «SER - Vehículos y Servicio Técnico». Entidad ORM (tabla ser.diagnostico)."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -21,12 +21,14 @@ class Diagnostico(Base):
     Relaciones: parte de OrdenDeTrabajo (composición).
     """
 
-    __tablename__ = "ser_diagnostico"
+    __tablename__ = "diagnostico"
+
+    __table_args__ = {"schema": "ser"}
 
     idDiagnostico: Mapped[int] = mapped_column(primary_key=True)
     hallazgosTecnicos: Mapped[str | None]
     observaciones: Mapped[str | None]
     fecha: Mapped[datetime | None]
 
-    codigoOrden: Mapped[str] = mapped_column(ForeignKey("ser_orden_de_trabajo.codigoOrden"))
+    codigoOrden: Mapped[str] = mapped_column(ForeignKey("ser.orden_de_trabajo.codigoOrden"))
     ordenDeTrabajo: Mapped[OrdenDeTrabajo] = relationship(back_populates="diagnosticos")

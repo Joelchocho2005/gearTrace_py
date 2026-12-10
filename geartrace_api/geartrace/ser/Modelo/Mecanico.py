@@ -1,4 +1,4 @@
-"""Mecanico: clase del diagrama «SER - Vehículos y Servicio Técnico». Entidad ORM (tabla ser_mecanico)."""
+"""Mecanico: clase del diagrama «SER - Vehículos y Servicio Técnico». Entidad ORM (tabla ser.mecanico)."""
 from __future__ import annotations
 
 from sqlalchemy import select
@@ -15,7 +15,9 @@ class Mecanico(Base):
     Relaciones: asociación Mecanico — OrdenDeTrabajo (la FK está en la OT).
     """
 
-    __tablename__ = "ser_mecanico"
+    __tablename__ = "mecanico"
+
+    __table_args__ = {"schema": "ser"}
 
     idMecanico: Mapped[int] = mapped_column(primary_key=True)
     nombre: Mapped[str]

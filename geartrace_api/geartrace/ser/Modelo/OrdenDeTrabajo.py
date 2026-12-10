@@ -1,4 +1,4 @@
-"""OrdenDeTrabajo: clase del diagrama «SER - Vehículos y Servicio Técnico». Entidad ORM (tabla ser_orden_de_trabajo)."""
+"""OrdenDeTrabajo: clase del diagrama «SER - Vehículos y Servicio Técnico». Entidad ORM (tabla ser.orden_de_trabajo)."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -33,7 +33,9 @@ class OrdenDeTrabajo(Base):
     para que SER no dependa de FIN.
     """
 
-    __tablename__ = "ser_orden_de_trabajo"
+    __tablename__ = "orden_de_trabajo"
+
+    __table_args__ = {"schema": "ser"}
 
     codigoOrden: Mapped[str] = mapped_column(primary_key=True)
     fechaIngreso: Mapped[datetime | None]
@@ -44,9 +46,9 @@ class OrdenDeTrabajo(Base):
     resumenFinal: Mapped[str | None]
 
     # FK de las relaciones dibujadas
-    placa: Mapped[str] = mapped_column(ForeignKey("ser_vehiculo.placa"))
-    idMecanico: Mapped[int | None] = mapped_column(ForeignKey("ser_mecanico.idMecanico"))
-    idGerente: Mapped[int | None] = mapped_column(ForeignKey("seg_gerente.idUsuario"))
+    placa: Mapped[str] = mapped_column(ForeignKey("ser.vehiculo.placa"))
+    idMecanico: Mapped[int | None] = mapped_column(ForeignKey("ser.mecanico.idMecanico"))
+    idGerente: Mapped[int | None] = mapped_column(ForeignKey("seg.gerente.idUsuario"))
 
     vehiculo: Mapped[Vehiculo] = relationship(back_populates="ordenesDeTrabajo")
     mecanico: Mapped[Mecanico | None] = relationship()

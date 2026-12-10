@@ -3,7 +3,7 @@
 Uso (desde geartrace_api/, después de `alembic upgrade head`):
     python datos_demo.py
 
-Lo normal es ejecutarlo con raspberry/iniciar_bd.sh. Cada registro se busca por su
+Lo normal es ejecutarlo con herramientas/iniciar_bd.sh. Cada registro se busca por su
 clave (o nombre único) y solo se crea si no existe, así que correrlo varias veces no
 duplica nada ni cambia lo que el usuario modificó. Infraestructura, no es una clase
 del diagrama.
@@ -14,11 +14,11 @@ from datetime import datetime
 from decimal import Decimal
 
 import bcrypt
-from sqlalchemy import select
+from sqlalchemy import Integer, select, text
 from sqlalchemy.orm import Session
 
 from geartrace.nucleo_comun import configuracion
-from geartrace.nucleo_comun import registro_modelos  # noqa: F401  (registra todas las entidades)
+from geartrace.nucleo_comun import registro_modelos  # registra todas las entidades
 from geartrace.aba.Modelo.Proveedor import Proveedor
 from geartrace.cli.Modelo.Cliente import Cliente
 from geartrace.inv.Modelo.Articulo import Articulo
@@ -190,6 +190,7 @@ def cargar(sesion: Session, mostrar_contrasenas: bool = False) -> None:
                       cantidadRepuesto=cantidad)
 
     sesion.commit()
+    _sincronizar_secuencias(sesion)
 
     if mostrar_contrasenas:
         print("Usuarios de demostración (solo desarrollo):")
@@ -197,12 +198,36 @@ def cargar(sesion: Session, mostrar_contrasenas: bool = False) -> None:
             print(f"  {nombre_rol:<10} usuario: {nombre_usuario:<10} contraseña: {contrasena}")
 
 
-def main() -> None:
-    from geartrace.nucleo_comun.base_datos import FabricaSesion
+def _sincronizar_secuencias(sesion: Session) -> None:
+    """PostgreSQL: los id explícitos de la demo no avanzan las secuencias; se ajustan al máximo
+    para que las altas posteriores no choquen con la clave primaria. En SQLite no hace falta."""
+    if sesion.get_bind().dialect.name != "postgresql":
+        return
+    for tabla in registro_modelos.metadata.sorted_tables:
+        columnas = list(tabla.primary_key.columns)
+        if len(columnas) != 1 or not isinstance(columnas[0].type, Integer):
+            continue
+        for columna in columnas:
+            nombre_tabla = f'{tabla.schema}."{tabla.name}"'
+            secuencia = sesion.execute(text("SELECT pg_get_serial_sequence(:t, :c)"),
+                                       {"t": nombre_tabla, "c": columna.name}).scalar()
+            if secuencia:
+                sesion.execute(text(
+                    f'SELECT setval(:s, COALESCE((SELECT MAX("{columna.name}") FROM {nombre_tabla}), 1), '
+                    f'(SELECT MAX("{columna.name}") FROM {nombre_tabla}) IS NOT NULL)'), {"s": secuencia})
+    sesion.commit()
 
+
+def main() -> None:
+    from sqlalchemy.engine import make_url
+
+    from geartrace.nucleo_comun.base_datos import FabricaSesion, obtenerMotor
+
+    obtenerMotor()
     with FabricaSesion() as sesion:
         cargar(sesion, mostrar_contrasenas=configuracion.es_desarrollo())
-    print(f"Datos de demostración listos en {configuracion.ruta_bd()}")
+    destino = make_url(configuracion.url_bd()).render_as_string(hide_password=True)
+    print(f"Datos de demostración listos en {destino}")
 
 
 if __name__ == "__main__":

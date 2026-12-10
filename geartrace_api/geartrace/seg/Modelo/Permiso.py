@@ -1,4 +1,4 @@
-"""Permiso: clase del diagrama «SEG - Usuarios y Seguridad». Entidad ORM (tabla seg_permiso)."""
+"""Permiso: clase del diagrama «SEG - Usuarios y Seguridad». Entidad ORM (tabla seg.permiso)."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -20,11 +20,13 @@ class Permiso(Base):
     Relaciones: parte de Rol (agregación).
     """
 
-    __tablename__ = "seg_permiso"
+    __tablename__ = "permiso"
+
+    __table_args__ = {"schema": "seg"}
 
     idPermiso: Mapped[int] = mapped_column(primary_key=True)
     nombre: Mapped[str]
     descripcion: Mapped[str | None]
 
-    idRol: Mapped[int | None] = mapped_column(ForeignKey("seg_rol.idRol"))
+    idRol: Mapped[int | None] = mapped_column(ForeignKey("seg.rol.idRol"))
     rol: Mapped[Rol | None] = relationship(back_populates="permisos")

@@ -1,4 +1,4 @@
-"""Articulo: clase del diagrama «INV - Inventario y Almacén». Entidad ORM (tabla inv_articulo)."""
+"""Articulo: clase del diagrama «INV - Inventario y Almacén». Entidad ORM (tabla inv.articulo)."""
 from __future__ import annotations
 
 from decimal import Decimal
@@ -24,7 +24,9 @@ class Articulo(Base):
     asociación navegable Articulo → Caja.
     """
 
-    __tablename__ = "inv_articulo"
+    __tablename__ = "articulo"
+
+    __table_args__ = {"schema": "inv"}
 
     codigo: Mapped[str] = mapped_column(primary_key=True)
     nombre: Mapped[str]
@@ -35,9 +37,9 @@ class Articulo(Base):
     activo: Mapped[bool] = mapped_column(default=True)
 
     # FK de las relaciones dibujadas
-    idInventario: Mapped[int] = mapped_column(ForeignKey("inv_inventario.idInventario"))
-    idCategoria: Mapped[int | None] = mapped_column(ForeignKey("inv_categoria.idCategoria"))
-    codigoCaja: Mapped[str | None] = mapped_column(ForeignKey("inv_caja.codigoCaja"))
+    idInventario: Mapped[int] = mapped_column(ForeignKey("inv.inventario.idInventario"))
+    idCategoria: Mapped[int | None] = mapped_column(ForeignKey("inv.categoria.idCategoria"))
+    codigoCaja: Mapped[str | None] = mapped_column(ForeignKey("inv.caja.codigoCaja"))
 
     inventario: Mapped[Inventario] = relationship(back_populates="articulos")
     categoria: Mapped[Categoria | None] = relationship(back_populates="articulos")

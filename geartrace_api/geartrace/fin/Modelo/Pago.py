@@ -1,4 +1,4 @@
-"""Pago: clase del diagrama «FIN - Facturación y Contabilidad». Entidad ORM (tabla fin_pago)."""
+"""Pago: clase del diagrama «FIN - Facturación y Contabilidad». Entidad ORM (tabla fin.pago)."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -23,15 +23,17 @@ class Pago(Base):
     Relaciones: parte de Comprobante (composición); asociación navegable Pago → TransaccionTerminal.
     """
 
-    __tablename__ = "fin_pago"
+    __tablename__ = "pago"
+
+    __table_args__ = {"schema": "fin"}
 
     idPago: Mapped[int] = mapped_column(primary_key=True)
     monto: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
     metodoPago: Mapped[str | None]
     fechaPago: Mapped[datetime | None]
 
-    numeroComprobante: Mapped[str] = mapped_column(ForeignKey("fin_comprobante.numeroComprobante"))
-    idTransaccionTerminal: Mapped[int | None] = mapped_column(ForeignKey("fin_transaccion_terminal.id"))
+    numeroComprobante: Mapped[str] = mapped_column(ForeignKey("fin.comprobante.numeroComprobante"))
+    idTransaccionTerminal: Mapped[int | None] = mapped_column(ForeignKey("fin.transaccion_terminal.id"))
 
     comprobante: Mapped[Comprobante] = relationship(back_populates="pagos")
     transaccionTerminal: Mapped[TransaccionTerminal | None] = relationship()

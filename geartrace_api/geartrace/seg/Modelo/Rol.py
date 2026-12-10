@@ -1,4 +1,4 @@
-"""Rol: clase del diagrama «SEG - Usuarios y Seguridad». Entidad ORM (tabla seg_rol)."""
+"""Rol: clase del diagrama «SEG - Usuarios y Seguridad». Entidad ORM (tabla seg.rol)."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -19,7 +19,9 @@ class Rol(Base):
     Relaciones: agregación Rol ◇→ Permiso; asociación Rol — Usuario (FK en Usuario).
     """
 
-    __tablename__ = "seg_rol"
+    __tablename__ = "rol"
+
+    __table_args__ = {"schema": "seg"}
 
     idRol: Mapped[int] = mapped_column(primary_key=True)
     nombre: Mapped[str] = mapped_column(unique=True)

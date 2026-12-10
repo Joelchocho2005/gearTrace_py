@@ -1,4 +1,4 @@
-"""Categoria: clase del diagrama «INV - Inventario y Almacén». Entidad ORM (tabla inv_categoria)."""
+"""Categoria: clase del diagrama «INV - Inventario y Almacén». Entidad ORM (tabla inv.categoria)."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -19,7 +19,9 @@ class Categoria(Base):
     Relaciones: agregación Categoria ◇→ Articulo.
     """
 
-    __tablename__ = "inv_categoria"
+    __tablename__ = "categoria"
+
+    __table_args__ = {"schema": "inv"}
 
     idCategoria: Mapped[int] = mapped_column(primary_key=True)
     nombre: Mapped[str] = mapped_column(unique=True)

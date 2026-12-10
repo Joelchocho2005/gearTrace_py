@@ -26,3 +26,5 @@ Claude Code: copia esta lista al inicio de `PENDIENTES.md`. Usa la **decisión p
 19. **Pantallas en PNG.** No están en el repositorio: hay que exportarlas de Penpot a `docs/pantallas/`.
 20. **Versiones del stack.** Son las que puso el DDS; si alguna no existe en PyPI se usa la estable más reciente y se anota.
 21. **Red del laboratorio.** Falta confirmar que permite la salida del túnel de ngrok.
+22. **Cambio de despliegue (10-dic-2026).** API en Railway, base PostgreSQL en Supabase con esquemas reales, Raspberry solo con el servicio LED y ngrok, tres clientes (web, PWA, escritorio). Quien hizo la fase 2 con SQLite aplica la fase 2b. La ERS ya pedía PostgreSQL (REQ-IS-02), así que ese punto deja de ser contradicción.
+23. ❗ (fase 5) **Latencia del LED por Internet.** La API llama al LED a través de ngrok; hay que medir que siga en ≤ 2 s (RNF-PER-01). *Por defecto:* se mantiene el tiempo máximo de 2 s y el aviso EX 4.1.

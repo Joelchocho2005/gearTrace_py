@@ -1,4 +1,4 @@
-"""Comprobante: clase del diagrama «FIN - Facturación y Contabilidad». Entidad ORM (tabla fin_comprobante)."""
+"""Comprobante: clase del diagrama «FIN - Facturación y Contabilidad». Entidad ORM (tabla fin.comprobante)."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -27,7 +27,9 @@ class Comprobante(Base):
     codigoOrden y cedulaCliente son texto: no hay relación dibujada con OT ni Cliente.
     """
 
-    __tablename__ = "fin_comprobante"
+    __tablename__ = "comprobante"
+
+    __table_args__ = {"schema": "fin"}
 
     numeroComprobante: Mapped[str] = mapped_column(primary_key=True)
     fechaEmision: Mapped[datetime | None]

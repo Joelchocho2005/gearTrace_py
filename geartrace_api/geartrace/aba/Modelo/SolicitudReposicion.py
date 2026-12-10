@@ -1,4 +1,4 @@
-"""SolicitudReposicion: clase del diagrama «ABA - Proveedores y Abastecimiento». Entidad ORM (tabla aba_solicitud_reposicion)."""
+"""SolicitudReposicion: clase del diagrama «ABA - Proveedores y Abastecimiento». Entidad ORM (tabla aba.solicitud_reposicion)."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -22,7 +22,9 @@ class SolicitudReposicion(Base):
     codigoArticulo es texto: no hay relación dibujada con Articulo.
     """
 
-    __tablename__ = "aba_solicitud_reposicion"
+    __tablename__ = "solicitud_reposicion"
+
+    __table_args__ = {"schema": "aba"}
 
     idSolicitud: Mapped[int] = mapped_column(primary_key=True)
     codigoArticulo: Mapped[str | None]
@@ -31,5 +33,5 @@ class SolicitudReposicion(Base):
     estado: Mapped[str | None]
     observacion: Mapped[str | None]
 
-    codigoPedido: Mapped[str | None] = mapped_column(ForeignKey("aba_pedido_reposicion.codigoPedido"))
+    codigoPedido: Mapped[str | None] = mapped_column(ForeignKey("aba.pedido_reposicion.codigoPedido"))
     pedidoReposicion: Mapped[PedidoReposicion | None] = relationship()

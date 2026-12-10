@@ -4,7 +4,7 @@ Lee este archivo completo antes de tocar código. Responde y escribe comentarios
 
 ## 1. Qué es el proyecto
 
-GearTrace es un sistema web de gestión logística para talleres mecánicos, proyecto de Ingeniería de Software (Universidad de Cuenca). Incluye una maqueta Pick-to-Light: una Raspberry Pi 4 con una tira LED WS2812B de 5 posiciones (una por caja) que se enciende al localizar un repuesto, y de forma opcional un comando de voz por Alexa.
+GearTrace es un sistema de gestión logística (web del taller, PWA del cliente y aplicación de escritorio del contador, todos sobre la misma API) para talleres mecánicos, proyecto de Ingeniería de Software (Universidad de Cuenca). Incluye una maqueta Pick-to-Light: una Raspberry Pi 4 con una tira LED WS2812B de 5 posiciones (una por caja) que se enciende al localizar un repuesto, y de forma opcional un comando de voz por Alexa.
 
 Equipo y módulos con responsable:
 
@@ -42,58 +42,72 @@ Hay un test que vigila esto: `tests/test_nombres_diagrama.py` (lo crea la fase 1
 
 ## 3. Stack confirmado (no cambiarlo)
 
+Despliegue vigente desde el 10-dic-2026 (decisión del grupo, por indicación del ingeniero): la Raspberry Pi queda **solo con lo básico** (servicio LED y túnel); la API va a **Railway** y la base a **Supabase**, ambos en plan gratis.
+
 | Necesidad | Tecnología |
 |---|---|
 | Lenguaje | Python 3.13 |
-| API (backend REST) en la Raspberry Pi | FastAPI 0.165 + Uvicorn 0.55, puerto 8000 |
+| API (backend REST) | FastAPI 0.165 + Uvicorn 0.55 en **Railway** (plan Free, URL HTTPS pública `*.up.railway.app`, escucha en `$PORT`) |
 | DataTypes y validación | Pydantic 2.14 |
-| Base de datos | SQLite 3 (un solo archivo `geartrace.db`, `PRAGMA journal_mode=WAL`, `foreign_keys=ON`) + SQLAlchemy 2.1 + Alembic 1.20 (`render_as_batch=True` por ser SQLite) |
-| Front web en Vercel | FastAPI + Jinja2 3.1 + HTMX 2.0 + CSS propio responsive (desde 320 px). Sin base de datos; llama a la API por httpx usando `API_URL` |
+| Base de datos | **PostgreSQL en Supabase** (plan Free, 500 MB). Un esquema real por módulo (`seg`, `cli`, `inv`, `ser`, `aba`, `fin`). SQLAlchemy 2.1 + Alembic 1.20 + **psycopg 3** (`postgresql+psycopg://`). Conexión por el *Session pooler* de Supabase (IPv4) con `sslmode=require` |
+| Clientes (los tres consumen la misma API) | **geartrace_web**: web del taller en Vercel (Vistas INV, SER, ABA, CLI, SEG). **geartrace_movil**: PWA instalable en el celular del cliente, publicada en Vercel (Vistas CLI, SEG). **geartrace_escritorio**: aplicación de escritorio del contador (Vistas FIN, SEG) con pywebview, empaquetada con PyInstaller |
+| Front | FastAPI + Jinja2 3.1 + HTMX 2.0 + CSS propio responsive (desde 320 px). Sin base de datos; llama a la API por httpx usando `API_URL` |
 | Tiempo real (avance de OT, RNF-PER-03) | Server-Sent Events con HTMX |
 | Autenticación | PyJWT 2.15 + bcrypt 5.1; un rol por cuenta; token en cookie httpOnly del front, enviado a la API como `Authorization: Bearer` |
 | PDF | WeasyPrint 70 (dentro de la API) |
 | Llamadas HTTP | httpx 0.29; hacia el servicio LED con **2 s** de espera máxima |
-| Servicio LED | proceso aparte en la Raspberry Pi: FastAPI + rpi_ws281x 5.0, `127.0.0.1:8100`, GPIO 18, corre como root; base propia `led_local.db` |
-| Voz (opcional) | ASK SDK para Python (`ask-sdk-core` 1.19, `ask-sdk-webservice-support` 1.3); endpoint `POST /alexa` en la API; skill en modo desarrollo, nunca publicada |
-| Exposición a internet | ngrok agente v3, dominio fijo gratuito, como servicio systemd. La Raspberry no abre puertos |
-| Arranque | systemd: `geartrace-api.service`, `geartrace-led.service`, `geartrace-ngrok.service`, `geartrace-ngrok-vigia.timer`, `geartrace-respaldo.timer` |
+| Servicio LED (Raspberry Pi) | proceso único en la Raspberry: FastAPI + rpi_ws281x 5.0 en `127.0.0.1:8100`, GPIO 18, corre como root; base propia `led_local.db` (SQLite). La API lo alcanza por el túnel de ngrok y envía la cabecera `X-Clave-Led` (clave compartida `LED_CLAVE`) |
+| Voz (opcional) | ASK SDK para Python (`ask-sdk-core` 1.19, `ask-sdk-webservice-support` 1.3); endpoint `POST /alexa` en la API de Railway; skill en modo desarrollo, nunca publicada |
+| Exposición de la Raspberry | ngrok agente v3, dominio fijo gratuito, como servicio systemd; el túnel apunta al servicio LED (`8100`). La Raspberry no abre puertos |
+| Arranque en la Raspberry | systemd: `geartrace-led.service`, `geartrace-ngrok.service`, `geartrace-ngrok-vigia.timer` |
+| Respaldo (RNF-STO-01) | flujo programado de GitHub Actions con `pg_dump` diario de Supabase, artefacto con retención de 7 días |
 | Pruebas | pytest 9.2, cliente de pruebas de FastAPI, Playwright 1.65 con `pytest-playwright` |
+
+Librerías externas por artefacto (las que aparecen como «library» en el diagrama de despliegue; FastAPI, Uvicorn y Pydantic no se dibujan):
+- geartrace_api: SQLAlchemy, Alembic, PyJWT, bcrypt, WeasyPrint, httpx, ask-sdk-core, ask-sdk-webservice-support (psycopg se instala igual, pero el grupo decidió no dibujarlo).
+- geartrace_web: Jinja2, httpx, HTMX. geartrace_movil: HTMX. geartrace_escritorio: pywebview, Jinja2, httpx, PyInstaller.
+- geartrace_led.py: rpi_ws281x.
 
 Versiones: son las que fijó el DDS el 6-dic-2026. Si alguna no existe en PyPI, usa la estable más reciente y anótalo en `PENDIENTES.md`.
 
-Prohibido: Docker o contenedores, PostgreSQL, React u otro framework JS, proxy inverso propio, servidor de correo (las alertas son **solo dentro de la app**), pasarelas de pago o facturación tributaria real, servicios de pago. Todo debe costar cero.
+Prohibido: Docker o contenedores, React u otro framework JS, proxy inverso propio, servidor de correo (las alertas son **solo dentro de la app**), pasarelas de pago o facturación tributaria real, servicios o planes de pago (Railway, Supabase, Vercel y ngrok solo en plan gratis). Todo debe costar cero.
 
 ## 4. Arquitectura (vista de componentes y despliegue)
 
+Pestaña «Despliegue hecho en clases» del draw.io (v3). Las conexiones solo llevan etiquetas simples. El diagrama no dibuja ngrok, la tira LED ni el equipo del taller, y el Amazon Echo va directo a la API (conexión «Skill Amazon Alexa Console Developer "GearTrace"»); en el código el túnel de ngrok y la tira siguen existiendo. Cada cliente lista una Vista por caso de uso: web del taller (INV, SER, ABA, CLI de gerente, SEG), móvil del cliente (VistaSolicitarCita, VistaConsultarAvanceServicio, VistaRegistrarCuentaCliente, VistaRegistrarSolicitudReclamo, VistaNotificacionesServicio, inicio/cierre de sesión y perfil) y escritorio del contador (las 8 Vistas FIN e inicio/cierre de sesión y perfil).
+
 ```
-Navegador ──HTTPS 443──> Vercel: geartrace_web (FastAPI+Jinja2+HTMX, clases VistaX)
-                              │ HTTPS REST JSON (API_URL = dominio fijo de ngrok)
-Amazon Echo ─> Alexa Cloud ───┤ HTTPS JSON firmado → /alexa
-                              ▼
-                       ngrok Edge ──túnel TLS──> Raspberry Pi 4 (Raspberry Pi OS Lite 64 bits)
-                                                  ├─ geartrace-api.service  (geartrace_api, Uvicorn :8000)
-                                                  │     └─ SQLite geartrace.db (esquemas DatosX)
-                                                  ├─ geartrace-led.service  (geartrace_led.py, 127.0.0.1:8100)
-                                                  │     └─ SQLite led_local.db ──GPIO 18──> Tira WS2812B (5 LED)
-                                                  ├─ geartrace-ngrok.service + geartrace-ngrok-vigia.timer
-                                                  └─ geartrace-respaldo.timer (sqlite3 .backup diario, 7 días)
+Equipo del taller (navegador) ──Internet (HTTPS)──> Vercel: geartrace_web (Vistas INV, SER, ABA, CLI, SEG)
+Celular del cliente: geartrace_movil (PWA, Vistas CLI, SEG) ─────┐
+PC del contador: geartrace_escritorio (pywebview, Vistas FIN, SEG)┤
+Vercel (geartrace_web) ──────────────────────────────────────────┤ Internet (HTTPS), API_URL
+Amazon Echo ─> Alexa Cloud ──── Internet (HTTPS) → /alexa ───────┤
+                                                                 ▼
+                         Railway: geartrace_api (6 módulos, Intérprete de Voz, Planificador, Núcleo Común)
+                            │ Internet (conexión segura)          │ Internet (HTTPS) + X-Clave-Led
+                            ▼                                     ▼
+                  Supabase: PostgreSQL               ngrok (dominio fijo) ──túnel seguro──> Raspberry Pi 4
+                  esquemas seg, cli, inv,                                              ├─ geartrace-led.service (geartrace_led.py)
+                  ser, aba, fin                                                        │    └─ led_local.db ──GPIO──> Tira WS2812B (5 LED)
+                                                                                       ├─ geartrace-ngrok.service + geartrace-ngrok-vigia.timer
+                                                                                       └─ instalar.sh, iniciar_ngrok.sh, vigilar_ngrok.sh, .env / ngrok.yml
 ```
 
-Componentes de la API (nombres del diagrama de componentes): uno por módulo (interfaces `IInventario`, `IServicioTecnico`, `IAbastecimiento`, `IFacturacion`, `IClientes`, `ISeguridad`), más `Intérprete de Voz` (`IVoz`, `POST /alexa`), `Planificador de Agentes Tiempo` (`ITemporizador`), `Núcleo Común` (`IPersistencia`, `IBaseDatos`) y, fuera de la API, `Controlador de Tira LED` (`ITiraLed`, `POST /led`; `IGpio`).
+Componentes de la API (nombres del diagrama de componentes): uno por módulo (interfaces `IInventario`, `IServicioTecnico`, `IAbastecimiento`, `IFacturacion`, `IClientes`, `ISeguridad`), más `Intérprete de Voz` (`IVoz`, `POST /alexa`), `Planificador de Agentes Tiempo` (`ITemporizador`), `Núcleo Común` (`IPersistencia`, `IBaseDatos`) y, fuera de la API, `Controlador de Tira LED` (`ITiraLed`, `POST /led`; `IGpio`). Interfaces de los clientes: `IPaginasWeb` (web), `IPantallasMovil` (PWA), `IVentanasEscritorio` (escritorio).
 
-### Esquemas de datos (un archivo SQLite, prefijo por esquema)
+### Esquemas de datos (PostgreSQL en Supabase, un esquema real por módulo)
 
-| «schema» | Prefijo | Tablas |
+| «schema» | Esquema PostgreSQL | Tablas |
 |---|---|---|
-| DatosSeguridad | `seg_` | usuario, gerente, rol, permiso, sesion, registro_auditoria |
-| DatosClientes | `cli_` | cliente, cuenta_cliente, notificacion_servicio, solicitud_reclamo |
-| DatosInventario | `inv_` | articulo, categoria, caja, inventario, ajuste_stock, indicador_led |
-| DatosServicioTecnico | `ser_` | vehiculo, cita, orden_de_trabajo, diagnostico, actividad_servicio, mecanico |
-| DatosAbastecimiento | `aba_` | proveedor, pedido_reposicion, linea_pedido, solicitud_reposicion |
-| DatosFacturacion | `fin_` | comprobante, cargo, pago, transaccion_terminal |
-| led_local.db (servicio LED) | — | estado_led, comando_led, configuracion |
+| DatosSeguridad | `seg` | usuario, gerente, rol, permiso, sesion, registro_auditoria |
+| DatosClientes | `cli` | cliente, cuenta_cliente, notificacion_servicio, solicitud_reclamo |
+| DatosInventario | `inv` | articulo, categoria, caja, inventario, ajuste_stock, indicador_led |
+| DatosServicioTecnico | `ser` | vehiculo, cita, orden_de_trabajo, diagnostico, actividad_servicio, mecanico |
+| DatosAbastecimiento | `aba` | proveedor, pedido_reposicion, linea_pedido, solicitud_reposicion (+ proveedor_articulo, decisión 8) |
+| DatosFacturacion | `fin` | comprobante, cargo, pago, transaccion_terminal |
+| led_local.db (SQLite, en la Raspberry) | — | estado_led, comando_led, configuracion |
 
-Cada módulo escribe solo en sus tablas. `seg_registro_auditoria` es de solo inserción: triggers `BEFORE UPDATE` y `BEFORE DELETE` que lanzan error.
+Cada módulo escribe solo en su esquema. En el ORM: `__tablename__ = "articulo"` y `__table_args__ = {"schema": "inv"}`; las FK van calificadas (`inv.caja.codigoCaja`). `seg.registro_auditoria` es de solo inserción: trigger PL/pgSQL `BEFORE UPDATE OR DELETE` que lanza error. Los nombres de tabla no se repiten entre esquemas, así las pruebas rápidas pueden correr en SQLite en memoria con `schema_translate_map` (ver sección 9).
 
 ## 5. Estructura de carpetas
 
@@ -103,8 +117,9 @@ geartrace/                         (raíz del repositorio)
 ├── PENDIENTES.md                  (dudas y desviaciones; lo mantienes tú)
 ├── docs/                          (contexto: NO editar salvo que se pida)
 │   └── pantallas/                 (PNG exportados de Penpot, uno por estado)
-├── geartrace_api/                 «artifact» geartrace_api (Raspberry Pi)
+├── geartrace_api/                 «artifact» geartrace_api (Railway)
 │   ├── main.py                    app FastAPI, /salud, monta rutas y /alexa
+│   ├── .python-version            3.13 (lo lee Railway)
 │   ├── alembic.ini, alembic/
 │   ├── requirements.txt
 │   └── geartrace/
@@ -117,19 +132,23 @@ geartrace/                         (raíz del repositorio)
 │       ├── ser/  aba/  fin/  cli/  seg/   (misma forma)
 │       ├── interprete_voz/        componente Intérprete de Voz (handler ASK que usa inv/Vista/InBoundInterpreteVoz)
 │       └── planificador_agentes_tiempo/   tareas asyncio que disparan las InBoundTemporizadorX
-├── geartrace_web/                 «artifact» geartrace_web (Vercel): app.py, vercel.json, requirements.txt
-│   ├── app.py
+├── geartrace_web/                 «artifact» geartrace_web (Vercel, taller) y código común de las Vistas
+│   ├── app.py                     crear_app(modulos) + app del taller: inv, ser, aba, cli, seg
 │   ├── inv/Vista/VistaLocalizarArticulo.py ...   (clases VistaX: atributos = campos, on...Click = acciones, mostrar... = render)
 │   ├── ser/Vista/ ...  aba/Vista/ ...  fin/Vista/ ...  cli/Vista/ ...  seg/Vista/ ...
 │   ├── templates/                 base.html, barra lateral, y una plantilla por Vista: templates/inv/VistaLocalizarArticulo.html
 │   └── static/css/geartrace.css
-├── geartrace_led/                 «artifact» geartrace_led.py (Controlador de Tira LED)
+├── geartrace_movil/               «artifact» geartrace_movil (PWA del cliente, Vercel): app.py = crear_app(["cli", "seg"]), manifest.webmanifest, sw.js, iconos
+├── geartrace_escritorio/          «artifact» geartrace_escritorio (contador): escritorio.py (pywebview + crear_app(["fin", "seg"]) en 127.0.0.1), geartrace_escritorio.spec (PyInstaller)
+├── geartrace_led/                 «artifact» geartrace_led.py (Controlador de Tira LED, Raspberry Pi)
 │   └── geartrace_led.py
-├── raspberry/                     systemd y scripts (instalar.sh, iniciar_bd.sh, iniciar_ngrok.sh, vigilar_ngrok.sh, ngrok.yml.ejemplo, .env.ejemplo)
+├── raspberry/                     solo lo básico: systemd (led, ngrok, vigía) y scripts (instalar.sh, iniciar_ngrok.sh, vigilar_ngrok.sh, ngrok.yml.ejemplo, .env.ejemplo)
+├── herramientas/                  iniciar_bd.sh (Alembic + datos de demostración contra DATABASE_URL)
+├── .github/workflows/respaldo.yml respaldo diario con pg_dump (7 días)
 └── tests/
 ```
 
-Notas de nombres: la carpeta de cada módulo usa la sigla (`inv`, `ser`...) porque el nombre del paquete del diagrama tiene espacios y tildes; los subpaquetes se llaman `Vista`, `Controlador` y `Modelo` como en el diagrama. En el diagrama las InBound/OutBound están dentro del subpaquete Vista, por eso viven en `geartrace_api/geartrace/<mod>/Vista/`. Las clases VistaX (pantallas) viven en el front `geartrace_web/<mod>/Vista/`.
+Notas de nombres: la carpeta de cada módulo usa la sigla (`inv`, `ser`...) porque el nombre del paquete del diagrama tiene espacios y tildes; los subpaquetes se llaman `Vista`, `Controlador` y `Modelo` como en el diagrama. En el diagrama las InBound/OutBound están dentro del subpaquete Vista, por eso viven en `geartrace_api/geartrace/<mod>/Vista/`. Las clases VistaX (pantallas) existen **una sola vez**, en `geartrace_web/<mod>/Vista/`; geartrace_movil y geartrace_escritorio solo montan las de sus módulos con `crear_app(modulos)`.
 
 ## 6. Cómo se conecta Vista → Controlador a través de la red
 
@@ -162,7 +181,8 @@ Así cada flecha "Controlador → Vista" de los diagramas de secuencia existe en
 - Si los diagramas y la ERS se contradicen, gana el diagrama para los nombres y la ERS para el comportamiento. Si no puedes resolverlo, pregunta.
 - No borres ni edites `docs/`. No subas secretos: `.env` va en `.gitignore`; solo se versiona `.env.ejemplo`.
 - Comandos habituales: `python -m venv .venv`, `pip install -r geartrace_api/requirements.txt`, `uvicorn main:app --reload --port 8000` (desde `geartrace_api`), `uvicorn app:app --reload --port 3000` (desde `geartrace_web`), `pytest -q`.
-- En desarrollo (PC) todo corre local: API en :8000, front en :3000 con `API_URL=http://localhost:8000`, servicio LED con `LED_SIMULADO=1` (registra en consola y en `led_local.db` en vez de usar el GPIO, porque rpi_ws281x solo funciona en la Raspberry).
+- En desarrollo (PC): API en :8000 contra el proyecto de Supabase (`DATABASE_URL`), front en :3000 con `API_URL=http://localhost:8000`, servicio LED con `LED_SIMULADO=1` y `LED_URL=http://127.0.0.1:8100` (registra en consola y en `led_local.db` en vez de usar el GPIO, porque rpi_ws281x solo funciona en la Raspberry).
+- Pruebas: las rápidas usan SQLite en memoria con `schema_translate_map={"seg": None, "cli": None, "inv": None, "ser": None, "aba": None, "fin": None}`; las marcadas `@pytest.mark.postgres` (trigger de auditoría, migraciones) corren contra `DATABASE_URL_PRUEBAS`, un segundo proyecto gratis de Supabase, y se saltan si esa variable no existe.
 
 ## 10. Documentos de referencia en `docs/`
 
@@ -171,7 +191,7 @@ Así cada flecha "Controlador → Vista" de los diagramas de secuencia existe en
 | `clases-por-modulo.md`, `clases.json` | Catálogo exacto de clases, atributos, operaciones, relaciones y dependencias |
 | `secuencias.md` | Diagramas de secuencia de alto nivel de los 4 CU (y la variante por voz) |
 | `casos-de-uso.md` | Flujos de la ERS de los 4 CU y de CU-EXT-01 (voz), RNF relevantes |
-| `interfaces-y-despliegue.md` | Interfaz con la tira LED (DataTypes), Alexa, componentes, nodos, systemd, ngrok |
+| `interfaces-y-despliegue.md` | Interfaz con la tira LED (DataTypes), Alexa, componentes, nodos (Railway, Supabase, Vercel, Raspberry), systemd, ngrok |
 | `pantallas.md` | Elementos de cada pantalla ↔ atributo u operación de la Vista |
 | `estilo-visual.md`, `estandar-diseno-visual-v1.2.md` | Reglas visuales |
 | `pendientes-iniciales.md` | Inconsistencias y datos faltantes detectados al armar este paquete, con la decisión por defecto |

@@ -10,3 +10,4 @@ weasyprint==70.*
 httpx==0.29.*
 ask-sdk-core==1.19.*
 ask-sdk-webservice-support==1.3.*
+psycopg[binary]==3.3.*

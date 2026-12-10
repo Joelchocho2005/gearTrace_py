@@ -13,19 +13,22 @@
 5. En esa carpeta: `git init`, `git add .`, `git commit -m "paquete de contexto"`. Si quieren trabajar los cuatro, súbanlo a un repositorio privado de GitHub.
 6. Abre una terminal en la carpeta y escribe `claude`. La primera vez te pide iniciar sesión: elige tu cuenta de Claude (la misma de este chat).
 
+## 1b. Si ya hiciste fases con el despliegue anterior (SQLite en la Raspberry)
+Lo hecho sirve. Copia a tu repositorio el `CLAUDE.md`, `docs/interfaces-y-despliegue.md`, `docs/pendientes-iniciales.md` y la carpeta `fases/` nuevos, y corre `fases/fase-2b-migrar-a-supabase.md` (pide crear antes dos proyectos gratis en Supabase). Después sigue con la fase 3 como siempre.
+
 ## 2. Correr cada fase
 1. Abre `fases/fase-1-estructura-y-entorno.md`, copia lo que está debajo de la línea `---` y pégalo en Claude Code.
 2. Claude Code te mostrará un plan. Léelo y respóndele "dale" o corrígelo.
 3. Cuando termine, revisa el criterio de "Listo cuando" de la fase. Si algo falla, díselo en la misma sesión.
 4. Revisa `PENDIENTES.md`: ahí anota lo que no estaba en el diseño. Lo que tenga ❗ decídanlo en grupo.
 5. Al cerrar la fase, escribe `/clear` antes de pegar la siguiente. Así cada fase empieza limpia y gasta menos.
-6. Repite con las fases 2 a 7, en orden. La fase 8 es opcional: implementa el resto de casos de uso del diagrama, un módulo por vez.
+6. Repite con las fases 2, 2b y 3 a 7, en orden. La fase 8 es opcional: implementa el resto de casos de uso del diagrama, un módulo por vez.
 
 Consejos
 - No pegues dos fases juntas. Si una fase se hace larga, pídele que la termine en partes ("haz solo los puntos 1 a 3").
 - Para ahorrar uso, puedes trabajar con Sonnet (`/model`) y dejar Opus para fases difíciles (3 y 5).
 - Si cambian un diagrama, vuelvan a generar `docs/clases.json` (pídemelo aquí) y pídanle a Claude Code: "el catálogo cambió, actualiza el código para que pase test_nombres_diagrama".
-- Lo que necesita tus cuentas (ngrok, Vercel, Amazon Developer) y la Raspberry real lo haces tú siguiendo lo que deja la fase 7.
+- Lo que necesita tus cuentas (Supabase, Railway, Vercel, ngrok, GitHub, Amazon Developer) y la Raspberry real lo haces tú siguiendo lo que deja la fase 7.
 
 ## 3. ¿Los tokens son los mismos que los de este chat?
 Sí, si entras a Claude Code con tu cuenta de Claude (plan Pro o Max): el uso de claude.ai y el de Claude Code salen del mismo límite compartido, que se renueva cada cierto tiempo. No hay un saldo aparte. Solo sería distinto si inicias sesión con una clave de API de la Console de Anthropic: eso se cobra aparte, por uso. Con `/status` dentro de Claude Code ves con qué cuenta estás.

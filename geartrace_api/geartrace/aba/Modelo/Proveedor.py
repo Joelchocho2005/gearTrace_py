@@ -1,4 +1,4 @@
-"""Proveedor: clase del diagrama «ABA - Proveedores y Abastecimiento». Entidad ORM (tabla aba_proveedor)."""
+"""Proveedor: clase del diagrama «ABA - Proveedores y Abastecimiento». Entidad ORM (tabla aba.proveedor)."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -14,10 +14,11 @@ if TYPE_CHECKING:
 # Tabla de asociación (sin clase propia) que implementa la asociación navegable
 # Proveedor → Articulo: el catálogo del proveedor (PENDIENTES.md, decisión 8).
 proveedor_articulo = Table(
-    "aba_proveedor_articulo",
+    "proveedor_articulo",
     Base.metadata,
-    Column("ruc", ForeignKey("aba_proveedor.ruc"), primary_key=True),
-    Column("codigoArticulo", ForeignKey("inv_articulo.codigo"), primary_key=True),
+    Column("ruc", ForeignKey("aba.proveedor.ruc"), primary_key=True),
+    Column("codigoArticulo", ForeignKey("inv.articulo.codigo"), primary_key=True),
+    schema="aba",
 )
 
 
@@ -26,11 +27,13 @@ class Proveedor(Base):
     Módulo: Gestión de Proveedores y Abastecimiento (ABA)
     Subpaquete: Modelo
     Estereotipo: sin estereotipo
-    Relaciones: asociación navegable Proveedor → Articulo (catálogo, aba_proveedor_articulo);
+    Relaciones: asociación navegable Proveedor → Articulo (catálogo, aba.proveedor_articulo);
     asociación Proveedor — PedidoReposicion (la FK está en el pedido).
     """
 
-    __tablename__ = "aba_proveedor"
+    __tablename__ = "proveedor"
+
+    __table_args__ = {"schema": "aba"}
 
     ruc: Mapped[str] = mapped_column(primary_key=True)
     razonSocial: Mapped[str]

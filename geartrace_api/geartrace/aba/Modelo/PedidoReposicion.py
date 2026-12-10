@@ -1,4 +1,4 @@
-"""PedidoReposicion: clase del diagrama «ABA - Proveedores y Abastecimiento». Entidad ORM (tabla aba_pedido_reposicion)."""
+"""PedidoReposicion: clase del diagrama «ABA - Proveedores y Abastecimiento». Entidad ORM (tabla aba.pedido_reposicion)."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -25,7 +25,9 @@ class PedidoReposicion(Base):
     Relaciones: composición PedidoReposicion ◆→ LineaPedido; asociación con Proveedor.
     """
 
-    __tablename__ = "aba_pedido_reposicion"
+    __tablename__ = "pedido_reposicion"
+
+    __table_args__ = {"schema": "aba"}
 
     codigoPedido: Mapped[str] = mapped_column(primary_key=True)
     fechaEmision: Mapped[datetime | None]
@@ -34,7 +36,7 @@ class PedidoReposicion(Base):
     total: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
 
     # FK de la asociación Proveedor — PedidoReposicion
-    ruc: Mapped[str] = mapped_column(ForeignKey("aba_proveedor.ruc"))
+    ruc: Mapped[str] = mapped_column(ForeignKey("aba.proveedor.ruc"))
     proveedor: Mapped[Proveedor] = relationship()
 
     # composición: PedidoReposicion compone a LineaPedido

@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Crea o actualiza geartrace.db (migraciones de Alembic) y carga los datos de demostración.
+# Crea o actualiza la base PostgreSQL de DATABASE_URL (esquemas seg, cli, inv, ser, aba, fin)
+# con las migraciones de Alembic y carga los datos de demostración.
 # Idempotente: se puede ejecutar varias veces.
-# Uso: raspberry/iniciar_bd.sh   (PYTHON=/ruta/al/python para usar otro intérprete)
+# En desarrollo, antes: herramientas/pg_local.sh iniciar  (PostgreSQL local en lugar de Supabase)
+# Uso: herramientas/iniciar_bd.sh   (PYTHON=/ruta/al/python para usar otro intérprete)
 set -euo pipefail
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

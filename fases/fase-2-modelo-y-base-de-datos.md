@@ -1,5 +1,7 @@
 # Fase 2 · Modelo y base de datos
 
+Aviso (10-dic-2026): la base pasó a PostgreSQL en Supabase. Si ya hiciste esta fase con SQLite, sigue con `fase-2b-migrar-a-supabase.md`. Si aún no la haces, hazla igual y luego aplica la 2b (o pídele a Claude Code que haga las dos juntas siguiendo `CLAUDE.md`).
+
 ---
 
 Fase 2 de GearTrace: Modelo y base de datos. Lee `CLAUDE.md` (secciones 2, 3 y 4), `docs/clases-por-modulo.md` (subpaquetes Modelo y "Relaciones del Modelo" de cada módulo) y `PENDIENTES.md`. Muéstrame un plan corto antes de programar.

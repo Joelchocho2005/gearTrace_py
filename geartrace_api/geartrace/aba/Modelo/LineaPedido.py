@@ -1,4 +1,4 @@
-"""LineaPedido: clase del diagrama «ABA - Proveedores y Abastecimiento». Entidad ORM (tabla aba_linea_pedido)."""
+"""LineaPedido: clase del diagrama «ABA - Proveedores y Abastecimiento». Entidad ORM (tabla aba.linea_pedido)."""
 from __future__ import annotations
 
 from decimal import Decimal
@@ -24,15 +24,17 @@ class LineaPedido(Base):
     El diagrama no da identificador: se usa `id` autoincremental (PENDIENTES.md).
     """
 
-    __tablename__ = "aba_linea_pedido"
+    __tablename__ = "linea_pedido"
+
+    __table_args__ = {"schema": "aba"}
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    codigoArticulo: Mapped[str] = mapped_column(ForeignKey("inv_articulo.codigo"))
+    codigoArticulo: Mapped[str] = mapped_column(ForeignKey("inv.articulo.codigo"))
     cantidad: Mapped[int] = mapped_column(default=0)
     precioUnitario: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
     subtotal: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
 
-    codigoPedido: Mapped[str] = mapped_column(ForeignKey("aba_pedido_reposicion.codigoPedido"))
+    codigoPedido: Mapped[str] = mapped_column(ForeignKey("aba.pedido_reposicion.codigoPedido"))
     pedidoReposicion: Mapped[PedidoReposicion] = relationship(back_populates="lineasPedido")
     articulo: Mapped[Articulo] = relationship()
 

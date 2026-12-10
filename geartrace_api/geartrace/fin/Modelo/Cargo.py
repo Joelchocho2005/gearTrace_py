@@ -1,4 +1,4 @@
-"""Cargo: clase del diagrama «FIN - Facturación y Contabilidad». Entidad ORM (tabla fin_cargo)."""
+"""Cargo: clase del diagrama «FIN - Facturación y Contabilidad». Entidad ORM (tabla fin.cargo)."""
 from __future__ import annotations
 
 from decimal import Decimal
@@ -24,16 +24,18 @@ class Cargo(Base):
     parte de Comprobante (agregación).
     """
 
-    __tablename__ = "fin_cargo"
+    __tablename__ = "cargo"
+
+    __table_args__ = {"schema": "fin"}
 
     idCargo: Mapped[int] = mapped_column(primary_key=True)
     tipo: Mapped[str | None]
     concepto: Mapped[str | None]
     monto: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
-    codigoOrden: Mapped[str] = mapped_column(ForeignKey("ser_orden_de_trabajo.codigoOrden"))
+    codigoOrden: Mapped[str] = mapped_column(ForeignKey("ser.orden_de_trabajo.codigoOrden"))
 
     numeroComprobante: Mapped[str | None] = mapped_column(
-        ForeignKey("fin_comprobante.numeroComprobante")
+        ForeignKey("fin.comprobante.numeroComprobante")
     )
 
     ordenDeTrabajo: Mapped[OrdenDeTrabajo] = relationship(backref=backref("cargos"))

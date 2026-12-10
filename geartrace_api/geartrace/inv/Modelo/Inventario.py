@@ -1,4 +1,4 @@
-"""Inventario: clase del diagrama «INV - Inventario y Almacén». Entidad ORM (tabla inv_inventario)."""
+"""Inventario: clase del diagrama «INV - Inventario y Almacén». Entidad ORM (tabla inv.inventario)."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -20,7 +20,9 @@ class Inventario(Base):
     Relaciones: composición Inventario ◆→ Articulo.
     """
 
-    __tablename__ = "inv_inventario"
+    __tablename__ = "inventario"
+
+    __table_args__ = {"schema": "inv"}
 
     idInventario: Mapped[int] = mapped_column(primary_key=True)
     fechaActualizacion: Mapped[datetime | None]
