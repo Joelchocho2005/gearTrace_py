@@ -8,3 +8,9 @@ class EntradaLocalizarArticulo(EntradaConUsuario):
     """VistaLocalizarArticulo.txtTerminoBusqueda."""
 
     txtTerminoBusqueda: str = ""
+
+
+class EntradaConfirmarRetiro(EntradaConUsuario):
+    """VistaApagarIndicadorLed.onConfirmarRetiroClick(): posición del LED cuyo artículo se retiró."""
+
+    indiceLed: int

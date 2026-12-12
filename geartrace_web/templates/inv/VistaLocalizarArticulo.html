@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{# VistaLocalizarArticulo (CU-INV-07). id y name de cada control = atributo u operación de la Vista. #}
+
+{% block barra_superior %}
+<span id="estadoRaspberry" class="gt-dispositivo" hx-get="/inv/estado-led" hx-trigger="load, every 30s" hx-swap="outerHTML">
+  <span class="gt-punto" data-estado="comprobando" aria-hidden="true"></span>Comprobando Raspberry…
+</span>
+{% endblock %}
+
+{% block contenido %}
+<div class="gt-localizar">
+  <form class="gt-busqueda" hx-disabled-elt="find button[type='submit']" hx-post="/inv/localizar-articulo" hx-swap="none" method="post" action="/inv/localizar-articulo"
+        novalidate>
+    {% block campoBusqueda %}
+    <div id="campoBusqueda" class="gt-campo gt-busqueda__campo"{% if oob %} hx-swap-oob="true"{% endif %}>
+      <label class="gt-etiqueta" for="txtTerminoBusqueda">Nombre o código del artículo</label>
+      <input class="gt-entrada" id="txtTerminoBusqueda" name="txtTerminoBusqueda" type="text" enterkeyhint="search"
+             placeholder="Ej.: filtro de aceite" autocomplete="off" value="{{ vista.txtTerminoBusqueda or '' }}"
+             {% if error %}aria-invalid="true" aria-describedby="ayudaBusqueda" autofocus{% endif %}>
+      {% if error %}<p id="ayudaBusqueda" class="gt-texto-error" role="alert">{{ error }}</p>{% endif %}
+    </div>
+    {% endblock %}
+    <button type="submit" id="onLocalizarArticuloClick" class="gt-boton gt-boton--principal gt-busqueda__boton">Localizar</button>
+  </form>
+
+  {% block resultado %}
+  <section id="resultado" class="gt-resultado{% if mensaje %} gt-resultado--mensaje{% endif %}" aria-live="polite"
+           {% if oob %}hx-swap-oob="true"{% endif %}{% if oculto %} hidden{% endif %}>
+    {% if oculto %}
+    {% elif mensaje %}
+    <p role="alert">{{ mensaje }}</p>
+    {% elif datos %}
+    <h2>Resultado</h2>
+    <p>Artículo: {{ datos.articulo.nombre }} (<span class="gt-codigo">{{ datos.articulo.codigo }}</span>)</p>
+    <p>Ubicación: <span id="lblUbicacionCaja">{{ vista.lblUbicacionCaja | capital }}</span></p>
+    <p>Stock disponible: <span id="lblStockDisponible">{{ vista.lblStockDisponible }}</span>
+       {{ "unidad" if vista.lblStockDisponible == 1 else "unidades" }} (mínimo {{ datos.stockMinimo }})</p>
+    {% if datos.get('indiceLed') is not none %}
+    <p>Luz LED:
+      {% if datos.ledEncendido %}encendida en la posición {{ datos.indiceLed + 1 }}{% else %}no respondió{% endif %}
+    </p>
+    <div class="gt-leds" role="img"
+         aria-label="{% if datos.ledEncendido %}Posición {{ datos.indiceLed + 1 }} encendida de 5{% else %}Indicador LED no disponible{% endif %}">
+      {% for posicion in range(5) %}
+      <span class="gt-led" data-encendido="{{ 'true' if datos.ledEncendido and posicion == datos.indiceLed else 'false' }}"></span>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% else %}
+    <h2>Resultado</h2>
+    <p>Todavía no ha buscado ningún artículo.</p>
+    {% endif %}
+  </section>
+  {% endblock %}
+
+  {% block mensajes %}
+  <div id="mensajes" class="gt-mensajes" aria-live="polite"{% if oob %} hx-swap-oob="true"{% endif %}></div>
+  {% endblock %}
+</div>
+{% endblock %}
+
+{% block aviso %}
+<div hx-swap-oob="beforeend:#mensajes"><p class="gt-aviso" role="status">{{ texto }}</p></div>
+{% endblock %}
+
+{% block estadoRaspberry %}
+<span id="estadoRaspberry" class="gt-dispositivo" hx-get="/inv/estado-led" hx-trigger="every 30s" hx-swap="outerHTML">
+  <span class="gt-punto" data-estado="{{ 'conectado' if conectado else 'desconectado' }}" aria-hidden="true"></span>
+  {{ "Raspberry conectada" if conectado else "Raspberry sin conexión" }}
+</span>
+{% endblock %}

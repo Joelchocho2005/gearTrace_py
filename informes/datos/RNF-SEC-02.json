@@ -1,0 +1,83 @@
+{
+  "rnf": "RNF-SEC-02",
+  "titulo": "Facturación solo para Contador y Gerente",
+  "criterio": "Facturación: solo Contador y Gerente; el Cliente solo ve lo suyo; demás roles rechazados",
+  "metodo": "48 pruebas: las 8 operaciones de FIN × los 6 roles de demostración. En las implementadas se comprueba que Contador y Gerente pueden y los demás reciben 403 sin que se cree nada (en los cargos se cuenta lo que quedó en la base). Las no implementadas cuentan como pendientes; «el Cliente solo ve lo suyo» depende de Consultar comprobantes (pendiente).",
+  "resultado": "18 de 48 verificadas, 30 pendientes (5 operaciones sin implementar), 0 fallas",
+  "cumple": "parcial",
+  "prueba": "tests/rnf/test_rnf_seguridad.py::test_rnf_sec_02_operacion_por_rol",
+  "tabla": [
+    {
+      "Operación": "Emitir factura interna",
+      "Gerente": "✅",
+      "Mecánico": "✅",
+      "Bodeguero": "✅",
+      "Contador": "✅",
+      "Cliente": "✅",
+      "Proveedor": "✅"
+    },
+    {
+      "Operación": "Generar cargo por servicio",
+      "Gerente": "✅",
+      "Mecánico": "✅",
+      "Bodeguero": "✅",
+      "Contador": "✅",
+      "Cliente": "✅",
+      "Proveedor": "✅"
+    },
+    {
+      "Operación": "Generar cargo por repuesto",
+      "Gerente": "✅",
+      "Mecánico": "✅",
+      "Bodeguero": "✅",
+      "Contador": "✅",
+      "Cliente": "✅",
+      "Proveedor": "✅"
+    },
+    {
+      "Operación": "Consultar cargos",
+      "Gerente": "⏳",
+      "Mecánico": "⏳",
+      "Bodeguero": "⏳",
+      "Contador": "⏳",
+      "Cliente": "⏳",
+      "Proveedor": "⏳"
+    },
+    {
+      "Operación": "Registrar pago",
+      "Gerente": "⏳",
+      "Mecánico": "⏳",
+      "Bodeguero": "⏳",
+      "Contador": "⏳",
+      "Cliente": "⏳",
+      "Proveedor": "⏳"
+    },
+    {
+      "Operación": "Consultar transacciones",
+      "Gerente": "⏳",
+      "Mecánico": "⏳",
+      "Bodeguero": "⏳",
+      "Contador": "⏳",
+      "Cliente": "⏳",
+      "Proveedor": "⏳"
+    },
+    {
+      "Operación": "Anular comprobante",
+      "Gerente": "⏳",
+      "Mecánico": "⏳",
+      "Bodeguero": "⏳",
+      "Contador": "⏳",
+      "Cliente": "⏳",
+      "Proveedor": "⏳"
+    },
+    {
+      "Operación": "Consultar comprobantes",
+      "Gerente": "⏳",
+      "Mecánico": "⏳",
+      "Bodeguero": "⏳",
+      "Contador": "⏳",
+      "Cliente": "⏳",
+      "Proveedor": "⏳"
+    }
+  ]
+}

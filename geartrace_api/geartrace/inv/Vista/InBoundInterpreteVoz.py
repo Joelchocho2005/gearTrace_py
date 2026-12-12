@@ -13,5 +13,15 @@ class InBoundInterpreteVoz:
         self.comandoVozRecibido = None
         self.terminoPiezaExtraido = None
 
-    def recibirComandoVoz(self, comando):
-        raise NotImplementedError("Fase 5")
+    def recibirComandoVoz(self, comando, sesion):
+        """Entrada del Intérprete de Voz (POST /alexa): `comando` es el texto del slot (decisión 17).
+
+        Extrae el término de la pieza y lo entrega a ControladorLocalizarArticulo.procesarComandoVoz;
+        devuelve lo que arma OutBoundInterpreteVoz.enviarConfirmacionVoz (mensaje hablado).
+        """
+        from geartrace.inv import ensamblado
+
+        self.comandoVozRecibido = comando
+        self.terminoPiezaExtraido = (comando or "").strip()
+        controlador = ensamblado.crear_controlador_localizar_articulo()
+        return controlador.procesarComandoVoz(self.terminoPiezaExtraido, sesion)

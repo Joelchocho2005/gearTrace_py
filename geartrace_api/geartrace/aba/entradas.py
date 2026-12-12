@@ -21,3 +21,9 @@ class EntradaAgregarArticulo(EntradaConUsuario):
 
 class EntradaConfirmarEmitirPedido(EntradaConUsuario):
     codigoPedido: str = ""
+
+
+class EntradaSeleccionarProveedorCatalogo(EntradaConUsuario):
+    """VistaConsultarCatalogoProveedor.cmbProveedor (RUC; vacío = solo la lista de proveedores)."""
+
+    cmbProveedor: str = ""

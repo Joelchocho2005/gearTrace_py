@@ -3,6 +3,7 @@
 -r geartrace_web/requirements.txt
 -r geartrace_led/requirements.txt
 pytest==9.2.*
+pytest-cov==7.1.*
 playwright==1.65.*
 pytest-playwright==0.10.*
 httpx==0.29.*

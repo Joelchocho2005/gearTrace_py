@@ -66,15 +66,21 @@ def test_cu_inv_07_ex_4_1_led_sin_respuesta_a_tiempo(cliente, como, tira):
     assert r.json()["vista"] == "mostrarUbicacionExacta" and r.json()["ledEncendido"] is False
 
 
-def test_cu_inv_07_ex_4_1_sin_tira_real_antes_de_la_fase_5(cliente, como):
-    """Con la OutBoundTiraLed del esqueleto (NotImplementedError) la búsqueda igual termina."""
+def test_cu_inv_07_ex_4_1_servicio_led_apagado_rnf_dis_01(cliente, como, monkeypatch, puerto_cerrado):
+    """OutBoundTiraLed real contra un servicio LED apagado: aviso y ubicación en ≤ 2 s (RNF-DIS-01)."""
     from geartrace.inv.rutas import crear_tira_led
     from geartrace.inv.Vista.OutBoundTiraLed import OutBoundTiraLed
     from main import app
 
+    monkeypatch.setenv("LED_URL", f"http://127.0.0.1:{puerto_cerrado}")
+    monkeypatch.setenv("LED_TIEMPO_ESPERA_SEG", "2")
     app.dependency_overrides[crear_tira_led] = OutBoundTiraLed
-    r = cliente.post(RUTA, json={"txtTerminoBusqueda": "FLT-001"}, headers=como("Mecánico"))
+    cabeceras = como("Mecánico")
+    inicio = time.perf_counter()
+    r = cliente.post(RUTA, json={"txtTerminoBusqueda": "FLT-001"}, headers=cabeceras)
+    assert time.perf_counter() - inicio <= 2.0
     assert r.json()["vista"] == "mostrarUbicacionExacta" and r.json()["ledEncendido"] is False
+    assert "El indicador LED no respondió" in " ".join(r.json()["avisos"])
 
 
 def test_cu_inv_07_roles_sin_permiso(cliente, como):

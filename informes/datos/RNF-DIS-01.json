@@ -1,0 +1,29 @@
+{
+  "rnf": "RNF-DIS-01",
+  "prueba": "tests/rnf/test_rnf_rendimiento.py::test_rnf_dis_01_60_busquedas_con_el_led_fallando",
+  "titulo": "Búsquedas completas aunque las luces fallen",
+  "criterio": "100 % de búsquedas completadas aunque las luces fallen, con aviso en ≤ 2 s",
+  "metodo": "30 localizaciones con el servicio LED apagado y 30 con un servicio que acepta la conexión y nunca responde, usando la OutBoundTiraLed real (tope `LED_TIEMPO_ESPERA_SEG` = 2 s).",
+  "resultado": "60 de 60 completas (100%), 60 con aviso, 60 de 60 en ≤ 2 s",
+  "cumple": true,
+  "tabla": [
+    {
+      "Escenario": "Servicio LED apagado (conexión rechazada)",
+      "Búsquedas": 30,
+      "Completas con ubicación": 30,
+      "Con aviso EX 4.1": 30,
+      "Mediana": "17 ms",
+      "Máximo": "22 ms",
+      "≤ 2 s": 30
+    },
+    {
+      "Escenario": "Servicio LED colgado (sin respuesta)",
+      "Búsquedas": 30,
+      "Completas con ubicación": 30,
+      "Con aviso EX 4.1": 30,
+      "Mediana": "1810 ms",
+      "Máximo": "1813 ms",
+      "≤ 2 s": 30
+    }
+  ]
+}

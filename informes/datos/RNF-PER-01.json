@@ -1,0 +1,9 @@
+{
+  "rnf": "RNF-PER-01",
+  "prueba": "tests/rnf/test_rnf_rendimiento.py::test_rnf_per_01_50_localizaciones",
+  "titulo": "Luz encendida en ≤ 2 s",
+  "criterio": "Luz encendida en ≤ 2 s en 95 de cada 100 solicitudes",
+  "metodo": "50 localizaciones seguidas como Mecánico (5 términos distintos) contra la API con el servicio LED simulado por HTTP; se cuenta desde que se envía la búsqueda hasta que llega la respuesta con el LED confirmado, y se revisa la bitácora `comando_led` de `led_local.db`.",
+  "resultado": "p95 27 ms (mediana 19 ms, máximo 27 ms); 50 de 50 en ≤ 2 s; 50 encendidos confirmados en led_local.db",
+  "cumple": true
+}

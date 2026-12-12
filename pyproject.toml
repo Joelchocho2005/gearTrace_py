@@ -1,0 +1,21 @@
+# Solo para el despliegue de geartrace_movil (PWA del cliente) en Vercel.
+# El proyecto de Vercel de la PWA usa como Root Directory la raíz del repositorio para poder incluir
+# geartrace_web (las Vistas se escriben una sola vez allí). geartrace_web y geartrace_api tienen su
+# propio requirements.txt y su propio Root Directory; este archivo no los afecta.
+# En desarrollo se sigue usando requirements-dev.txt (ver README.md).
+[project]
+name = "geartrace-movil"
+version = "0.4.0"
+description = "GearTrace: PWA del cliente (Vistas CLI y SEG)"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "fastapi==0.165.*",
+    "uvicorn[standard]==0.55.*",
+    "pydantic==2.14.*",
+    "jinja2==3.1.*",
+    "httpx==0.29.*",
+    "python-multipart==0.0.*",
+]
+
+[tool.vercel]
+entrypoint = "geartrace_movil.app:app"

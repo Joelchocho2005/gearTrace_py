@@ -19,11 +19,38 @@ class ControladorApagarIndicadorLed:
         self.indicadorLED: IndicadorLED | None = None
         self.tiraLed = tiraLed
 
-    def confirmarRetiro(self):
-        raise NotImplementedError("Fase 5")
+    def confirmarRetiro(self, datos, sesion):
+        """VistaApagarIndicadorLed.onConfirmarRetiroClick(): el usuario ya retiró el artículo."""
+        apagado = self.apagarIndicador(datos.indiceLed, sesion)
+        if self.indicadorLED is None:
+            return {"vista": "mostrarMensaje", "texto": TEXTO_NO_EXISTE.format(indice=datos.indiceLed)}
+        if not apagado:
+            return {"vista": "mostrarMensaje", "texto": TEXTO_NO_APAGADO}
+        return {"vista": "mostrarIndicadorApagado", "indiceLed": self.indicadorLED.indiceLed,
+                "codigoCaja": self.indicadorLED.codigoCaja}
 
-    def procesarTiempoCumplido(self, indiceLed):
-        raise NotImplementedError("Fase 5")
+    def procesarTiempoCumplido(self, indiceLed, sesion):
+        """Agente Tiempo: venció IndicadorLED.tiempoLimite (InBoundTemporizadorLed)."""
+        return self.apagarIndicador(indiceLed, sesion)
 
-    def apagarIndicador(self, indiceLed):
-        raise NotImplementedError("Fase 5")
+    def apagarIndicador(self, indiceLed, sesion):
+        """Apaga la posición en la tira y, si la Raspberry lo confirma, marca el indicador apagado.
+
+        Devuelve True si quedó apagado. Si el servicio LED no responde, el indicador sigue «encendido»
+        y el Planificador reintenta más tarde.
+        """
+        from geartrace.inv.Modelo.IndicadorLED import IndicadorLED
+
+        self.indicadorLED = sesion.get(IndicadorLED, indiceLed)
+        if self.indicadorLED is None:
+            return False
+        respuesta = self.tiraLed.enviarApagadoLed(indiceLed)
+        if not getattr(respuesta, "confirmado", False):
+            return False
+        self.indicadorLED.encendido = False
+        sesion.commit()
+        return True
+
+
+TEXTO_NO_EXISTE = "No existe el indicador LED {indice}."
+TEXTO_NO_APAGADO = "El indicador LED no respondió; se volverá a intentar apagarlo automáticamente."

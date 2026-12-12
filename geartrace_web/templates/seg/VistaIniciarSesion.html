@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{# VistaIniciarSesion: id y name de cada control = atributo de la Vista #}
+{% block cuerpo %}
+<main id="contenido" class="gt-acceso">
+  <form class="gt-acceso__tarjeta" hx-disabled-elt="find button[type='submit']" hx-post="/seg/iniciar-sesion" hx-swap="none" method="post" action="/seg/iniciar-sesion">
+    <div class="gt-marca"><span class="gt-logo" aria-hidden="true"></span>GearTrace</div>
+    <h1>Iniciar sesión</h1>
+    {% if expirada %}<p class="gt-aviso" role="status">Su sesión terminó. Inicie sesión nuevamente.</p>{% endif %}
+    <div class="gt-campo">
+      <label class="gt-etiqueta" for="txtNombreUsuario">Usuario</label>
+      <input class="gt-entrada" id="txtNombreUsuario" name="txtNombreUsuario" autocomplete="username"
+             autocapitalize="none" spellcheck="false" required value="{{ vista.txtNombreUsuario or '' }}">
+    </div>
+    <div class="gt-campo">
+      <label class="gt-etiqueta" for="txtContrasena">Contraseña</label>
+      <input class="gt-entrada" id="txtContrasena" name="txtContrasena" type="password" autocomplete="current-password" required>
+    </div>
+    {% block mensajeAcceso %}
+    <p id="lblMensajeAcceso" class="gt-aviso" role="alert"{% if oob %} hx-swap-oob="true"{% endif %}>{{ vista.lblMensajeAcceso or '' }}</p>
+    {% endblock %}
+    <button type="submit" id="onIniciarSesionClick" class="gt-boton gt-boton--principal gt-boton--grande">Ingresar</button>
+  </form>
+</main>
+{% endblock %}

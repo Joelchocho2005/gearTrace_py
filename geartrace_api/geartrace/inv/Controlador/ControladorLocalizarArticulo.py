@@ -63,6 +63,8 @@ class ControladorLocalizarArticulo:
             "stockMinimo": self.articulo.stockMinimo,
             "stockBajo": ubicacion["stockBajo"],
             "ledEncendido": ubicacion["ledEncendido"],
+            "indiceLed": ubicacion["indiceLed"],
+            "colorHex": ubicacion["colorHex"],
             "avisos": ubicacion["avisos"],
         }
 
@@ -101,18 +103,21 @@ _hilos_led = ThreadPoolExecutor(max_workers=4, thread_name_prefix="led")
 def _encender_led(controlador, indice, color) -> bool:
     """8. enviarEncendidoLed(indice, color) por activarIndicadorLed.tiraLed (PENDIENTES.md, fase 3).
 
-    EX 4.1 / RNF-DIS-01: espera como máximo LED_TIEMPO_ESPERA_SEG (2 s). Si la tira lanza un error,
-    responde con exito=False o tarda más, se informa que el LED no está disponible y se sigue.
+    EX 4.1 / RNF-DIS-01: OutBoundTiraLed ya espera como máximo LED_TIEMPO_ESPERA_SEG (2 s) y devuelve
+    RespuestaLed(confirmado=False) si falla; esta espera en un hilo es un respaldo por si la tira se
+    queda colgada. Sin confirmación se informa que el LED no está disponible y se sigue.
     """
     tira = controlador.activarIndicadorLed.tiraLed if controlador.activarIndicadorLed else None
     if tira is None:
         return False
     futuro = _hilos_led.submit(tira.enviarEncendidoLed, indice, color)
     try:
-        respuesta = futuro.result(timeout=configuracion.led_tiempo_espera_seg())
-    except Exception:  # error de red, NotImplementedError (antes de la fase 5) o tiempo agotado
+        respuesta = futuro.result(timeout=configuracion.led_espera_llamada_seg())
+    except Exception:  # error inesperado o tiempo agotado (respaldo de la espera de OutBoundTiraLed)
         return False
-    return respuesta is not False and getattr(respuesta, "exito", True) is not False
+    if isinstance(respuesta, bool):
+        return respuesta
+    return bool(getattr(respuesta, "confirmado", False))  # RespuestaLed
 
 
 def _ubicar(controlador, termino, usuario, sesion):
@@ -133,6 +138,7 @@ def _ubicar(controlador, termino, usuario, sesion):
         avisos.append(TEXTO_STOCK_BAJO)
 
     led_encendido = False
+    indice_led = color_led = None  # Indicador de posición LED de la Vista (IndicadorLED.indiceLed)
     if controlador.caja is None:
         avisos.append(TEXTO_SIN_CAJA)
         texto_ubicacion = "sin caja asignada"
@@ -143,9 +149,12 @@ def _ubicar(controlador, termino, usuario, sesion):
         if indicador is None:
             avisos.append(TEXTO_SIN_INDICADOR)
         else:
+            indice_led, color_led = indicador.indiceLed, indicador.colorHex
             # 8-9. enviarEncendidoLed(indice, color) → POST /led; EX 4.1 si no responde en 2 s
             led_encendido = _encender_led(controlador, indicador.indiceLed, indicador.colorHex)
-            if not led_encendido:
+            if led_encendido:
+                indicador.encendido = True  # el Planificador lo apaga al vencer tiempoLimite
+            else:
                 avisos.append(TEXTO_LED_NO_DISPONIBLE)
 
     # ERS paso 4: registrar el evento en la auditoría de búsqueda
@@ -153,4 +162,4 @@ def _ubicar(controlador, termino, usuario, sesion):
         usuario, f"Localizar artículo {controlador.articulo.codigo} ({texto_ubicacion}; "
                  f"LED {'encendido' if led_encendido else 'no disponible'})", sesion)
     return {"textoUbicacion": texto_ubicacion, "stockBajo": stock_bajo,
-            "ledEncendido": led_encendido, "avisos": avisos}
+            "ledEncendido": led_encendido, "indiceLed": indice_led, "colorHex": color_led, "avisos": avisos}

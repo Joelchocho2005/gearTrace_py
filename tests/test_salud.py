@@ -12,8 +12,8 @@ def test_web_inicio_y_salud():
     from app import app
     cliente = TestClient(app)
     assert cliente.get("/salud").json() == {"estado": "ok"}
-    r = cliente.get("/")
-    assert r.status_code == 200 and "gt-barra-lateral" in r.text
+    r = cliente.get("/")  # sin sesión: al inicio de sesión (fase 4)
+    assert r.status_code == 200 and str(r.url).endswith("/seg/iniciar-sesion") and 'id="txtNombreUsuario"' in r.text
 
 
 def test_led_salud():

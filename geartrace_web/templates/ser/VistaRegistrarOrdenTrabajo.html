@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{# VistaRegistrarOrdenTrabajo (CU-SER-04). id y name de cada control = atributo u operación de la Vista. #}
+
+{% block contenido %}
+<form id="formOrden" hx-disabled-elt="find button[type='submit']" hx-post="/ser/registrar-orden-trabajo/confirmar-orden" hx-swap="none" novalidate
+      method="post" action="/ser/registrar-orden-trabajo/confirmar-orden">
+  <div class="gt-rejilla gt-rejilla--orden">
+    <section class="gt-panel gt-panel--alto" aria-labelledby="tituloVehiculo">
+      <div class="gt-panel__cabecera"><h2 class="gt-titulo-panel" id="tituloVehiculo">Vehículo</h2></div>
+      <div class="gt-campos">
+        <div class="gt-campo">
+          <label class="gt-etiqueta" for="txtPlacaVehiculo">Placa del vehículo</label>
+          <input class="gt-entrada" id="txtPlacaVehiculo" name="txtPlacaVehiculo" placeholder="Ej. PBX-1234"
+                 autocomplete="off" autocapitalize="characters" value="{{ vista.txtPlacaVehiculo or '' }}">
+        </div>
+        <button type="button" id="onBuscarPlacaClick" class="gt-boton gt-boton--principal gt-boton--ancho"
+                hx-disabled-elt="this" hx-post="/ser/registrar-orden-trabajo/buscar-placa" hx-include="#txtPlacaVehiculo" hx-swap="none">Buscar placa</button>
+      </div>
+      {% block datosVehiculo %}
+      <div id="datosVehiculo"{% if oob %} hx-swap-oob="true"{% endif %}>
+        {% if datos and datos.vehiculo %}
+        <hr class="gt-separador">
+        <dl class="gt-datos">
+          <div>Marca: {{ datos.vehiculo.marca }}</div>
+          <div>Modelo: {{ datos.vehiculo.modelo }}</div>
+          <div>Año: {{ datos.vehiculo.anio }}</div>
+          <div>Cédula del propietario: {{ datos.vehiculo.cedulaPropietario }}</div>
+          <div>Último kilometraje: {% if datos.ultimoKilometraje is not none %}{{ datos.ultimoKilometraje | numero }} km{% else %}sin servicios previos{% endif %}</div>
+        </dl>
+        {% endif %}
+      </div>
+      {% endblock %}
+    </section>
+
+    {% block panelOrden %}
+    <section id="panelOrden" class="gt-panel gt-panel--alto" aria-labelledby="tituloOrden"{% if oob %} hx-swap-oob="true"{% endif %}>
+      {% if ficha %}
+      <div class="gt-panel__cabecera"><h2 class="gt-titulo-panel" id="tituloOrden">Orden de trabajo {{ ficha.codigoOrden }}</h2></div>
+      <dl class="gt-datos gt-datos--amplio">
+        <div>Código: <span class="gt-codigo">{{ ficha.codigoOrden }}</span></div>
+        <div>Fecha de ingreso: {{ ficha.fechaIngreso | fecha }}</div>
+        <div>Placa: {{ ficha.vehiculo.placa }}</div>
+        <div>Kilometraje: {{ ficha.kilometraje | numero }} km</div>
+        <div>Motivo: {{ ficha.motivoIngreso }}</div>
+        <div>Mecánico asignado: {{ ficha.mecanico.nombre if ficha.mecanico else "—" }}</div>
+        <div>Estado: {{ ficha.estado }}</div>
+      </dl>
+      {% else %}
+      {% set habilitado = datos and datos.mecanicos and not bloqueado %}
+      <div class="gt-panel__cabecera"><h2 class="gt-titulo-panel" id="tituloOrden">Datos de la orden</h2></div>
+      <div class="gt-campos">
+        <div class="gt-campos--dos">
+          <div class="gt-campo">
+            <label class="gt-etiqueta" for="txtKilometraje">Kilometraje (km)</label>
+            <input class="gt-entrada" id="txtKilometraje" name="txtKilometraje" inputmode="numeric" autocomplete="off"
+                   placeholder="{{ 'Ej. 84 500' if habilitado else '—' }}" {% if not habilitado %}disabled{% endif %}
+                   hx-on:input="document.getElementById('confirmarKilometraje').value = 'false'">
+          </div>
+          <div class="gt-campo">
+            <label class="gt-etiqueta" for="cmbMecanicoDisponible">Mecánico disponible</label>
+            <select class="gt-selector" id="cmbMecanicoDisponible" name="cmbMecanicoDisponible" {% if not habilitado %}disabled{% endif %}>
+              <option value="">{{ "Seleccione un mecánico" if habilitado else "—" }}</option>
+              {% if habilitado %}{% for m in datos.mecanicos %}
+              <option value="{{ m.idMecanico }}">{{ m.nombre }} · {{ m.especialidad }}</option>
+              {% endfor %}{% endif %}
+            </select>
+          </div>
+        </div>
+        <div class="gt-campo">
+          <label class="gt-etiqueta" for="txtMotivoIngreso">Motivo de ingreso</label>
+          <textarea class="gt-area" id="txtMotivoIngreso" name="txtMotivoIngreso" rows="3"
+                    placeholder="{{ 'Describa el motivo de ingreso' if habilitado else '—' }}" {% if not habilitado %}disabled{% endif %}></textarea>
+        </div>
+        {% if not habilitado %}
+        <p class="gt-ayuda">Busque la placa para ver los datos del vehículo y los mecánicos disponibles.</p>
+        {% endif %}
+      </div>
+      {% block confirmacionKilometraje %}
+      <input type="hidden" id="confirmarKilometraje" name="confirmarKilometraje" value="{{ 'true' if confirmar else 'false' }}"
+             {% if oob %}hx-swap-oob="true"{% endif %}>
+      {% endblock %}
+      <div class="gt-panel__pie gt-panel__pie--derecha">
+        <button type="submit" id="onConfirmarOrdenClick" class="gt-boton gt-boton--principal" {% if not habilitado %}disabled{% endif %}>Confirmar orden</button>
+      </div>
+      {% endif %}
+    </section>
+    {% endblock %}
+  </div>
+</form>
+
+{% block mensajes %}
+<div id="mensajes" class="gt-mensajes" aria-live="polite"{% if oob %} hx-swap-oob="true"{% endif %}>{% if texto %}<p class="gt-aviso" role="status">{{ texto }}</p>{% endif %}</div>
+{% endblock %}
+{% endblock %}

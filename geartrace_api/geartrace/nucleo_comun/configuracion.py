@@ -89,6 +89,16 @@ def led_tiempo_espera_seg() -> float:
     return float(leer("LED_TIEMPO_ESPERA_SEG", "2"))
 
 
+MARGEN_BUSQUEDA_SEG = 0.2  # lo que queda para la consulta, la auditoría y la respuesta
+
+
+def led_espera_llamada_seg() -> float:
+    """Tiempo que se le da a la llamada al LED para que la búsqueda completa no pase de
+    LED_TIEMPO_ESPERA_SEG (RNF-DIS-01): la espera menos el margen del resto de la búsqueda."""
+    espera = led_tiempo_espera_seg()
+    return max(espera - MARGEN_BUSQUEDA_SEG, espera / 2)
+
+
 def tarifa_hora_mano_obra() -> Decimal:
     """Tarifa por hora de mano de obra (PENDIENTES.md, decisión 10)."""
     return Decimal(leer("TARIFA_HORA_MANO_OBRA", "15.00"))

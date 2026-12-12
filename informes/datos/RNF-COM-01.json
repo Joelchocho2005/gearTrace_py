@@ -1,0 +1,25 @@
+{
+  "rnf": "RNF-COM-01",
+  "prueba": "tests/rnf/test_rnf_rendimiento.py::test_rnf_com_01_pdf_en_3_s",
+  "titulo": "PDF en ≤ 3 s, legible sin instalar nada",
+  "criterio": "PDF del pedido en ≤ 3 s, legible sin instalar nada",
+  "metodo": "5 descargas del PDF de un pedido emitido con 3 líneas y 5 del PDF de una factura interna, generados con WeasyPrint dentro de la API; se verifica la cabecera `application/pdf` y la firma `%PDF`.",
+  "resultado": "máximo 79 ms (mediana 71 ms)",
+  "cumple": true,
+  "tabla": [
+    {
+      "Documento": "Pedido de reposición (CU-ABA-05)",
+      "Descargas": 5,
+      "Mediana": "73 ms",
+      "Máximo": "79 ms",
+      "Tamaño": "10 KB"
+    },
+    {
+      "Documento": "Factura interna (CU-FIN-01)",
+      "Descargas": 5,
+      "Mediana": "68 ms",
+      "Máximo": "70 ms",
+      "Tamaño": "10 KB"
+    }
+  ]
+}

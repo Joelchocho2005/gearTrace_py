@@ -1,0 +1,17 @@
+# Controlador de Tira LED (geartrace_led.py). Corre como root: rpi_ws281x necesita acceso al PWM del GPIO 18.
+[Unit]
+Description=GearTrace - Controlador de Tira LED
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/geartrace_led
+EnvironmentFile=/opt/geartrace_led/.env
+ExecStart=/opt/geartrace_led/.venv/bin/python geartrace_led.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

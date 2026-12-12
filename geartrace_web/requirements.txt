@@ -4,3 +4,5 @@ uvicorn[standard]==0.55.*
 pydantic==2.14.*
 jinja2==3.1.*
 httpx==0.29.*
+# Lectura de formularios (Form) en FastAPI; no está en el DDS (PENDIENTES.md, fase 4)
+python-multipart==0.0.*

@@ -1,0 +1,46 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "gear trace",
+      "intents": [
+        {
+          "name": "LocalizarArticuloIntent",
+          "slots": [
+            { "name": "pieza", "type": "AMAZON.SearchQuery" }
+          ],
+          "samples": [
+            "dónde está {pieza}",
+            "dónde está el {pieza}",
+            "dónde está la {pieza}",
+            "dónde están las {pieza}",
+            "dónde están los {pieza}",
+            "localiza {pieza}",
+            "localiza el {pieza}",
+            "localiza la {pieza}",
+            "busca {pieza}",
+            "busca el {pieza}",
+            "busca la {pieza}",
+            "encuentra {pieza}",
+            "ubica {pieza}",
+            "en qué caja está {pieza}",
+            "en qué caja está el {pieza}",
+            "en qué caja está la {pieza}",
+            "necesito {pieza}",
+            "necesito el {pieza}",
+            "necesito la {pieza}",
+            "la pieza {pieza}",
+            "el artículo {pieza}",
+            "el repuesto {pieza}",
+            "el código {pieza}"
+          ]
+        },
+        { "name": "AMAZON.CancelIntent", "samples": [] },
+        { "name": "AMAZON.HelpIntent", "samples": [] },
+        { "name": "AMAZON.StopIntent", "samples": [] },
+        { "name": "AMAZON.NavigateHomeIntent", "samples": [] },
+        { "name": "AMAZON.FallbackIntent", "samples": [] }
+      ],
+      "types": []
+    }
+  }
+}

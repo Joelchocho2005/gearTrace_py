@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<main id="contenido" class="gt-acceso">
+  <section class="gt-acceso__tarjeta" aria-labelledby="tituloSesionCerrada">
+    <div class="gt-marca"><span class="gt-logo" aria-hidden="true"></span>GearTrace</div>
+    <h1 id="tituloSesionCerrada">Sesión cerrada</h1>
+    <p class="gt-ayuda">{% if vista.lblUsuarioActual %}Hasta pronto, <span id="lblUsuarioActual">{{ vista.lblUsuarioActual }}</span>. {% endif %}Su sesión se cerró correctamente.</p>
+    <a class="gt-boton gt-boton--principal" href="/seg/iniciar-sesion">Iniciar sesión de nuevo</a>
+  </section>
+</main>
+{% endblock %}

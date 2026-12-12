@@ -1,0 +1,46 @@
+{
+  "rnf": "RNF-USA-01",
+  "titulo": "Uso desde el celular sin scroll lateral",
+  "criterio": "Uso desde celular sin scroll lateral (mecánico)",
+  "metodo": "Playwright con Chromium a 320 × 700 px: se compara el ancho del documento con el de la ventana en cada pantalla de los 4 CU, la PWA y el inicio de sesión, con el menú cerrado y abierto, y en ABA con una tabla con datos.",
+  "resultado": "7 de 7 pantallas sin scroll horizontal a 320 px",
+  "cumple": true,
+  "prueba": "tests/gui/test_gui_general.py::test_320_px_*",
+  "tabla": [
+    {
+      "App": "web",
+      "Pantalla": "/inv/localizar-articulo",
+      "Sin scroll a 320 px": "✅"
+    },
+    {
+      "App": "web",
+      "Pantalla": "/ser/registrar-orden-trabajo",
+      "Sin scroll a 320 px": "✅"
+    },
+    {
+      "App": "web",
+      "Pantalla": "/aba/crear-pedido-reposicion",
+      "Sin scroll a 320 px": "✅"
+    },
+    {
+      "App": "escritorio",
+      "Pantalla": "/fin/emitir-factura-interna",
+      "Sin scroll a 320 px": "✅"
+    },
+    {
+      "App": "movil",
+      "Pantalla": "/",
+      "Sin scroll a 320 px": "✅"
+    },
+    {
+      "App": "web",
+      "Pantalla": "/seg/iniciar-sesion",
+      "Sin scroll a 320 px": "✅"
+    },
+    {
+      "App": "web",
+      "Pantalla": "/aba/crear-pedido-reposicion con líneas",
+      "Sin scroll a 320 px": "✅"
+    }
+  ]
+}

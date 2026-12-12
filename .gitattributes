@@ -1,0 +1,4 @@
+# Fin de línea por tipo de archivo (Windows necesita CRLF en .bat; bash necesita LF en .sh)
+*.bat text eol=crlf
+*.sh  text eol=lf
+*.py  text eol=lf

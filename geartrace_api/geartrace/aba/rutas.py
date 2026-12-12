@@ -8,7 +8,8 @@ from sqlalchemy.orm import Session
 from geartrace.aba.Controlador.ControladorConsultarCatalogoProveedor import ControladorConsultarCatalogoProveedor
 from geartrace.aba.Controlador.ControladorCrearPedidoReposicion import ControladorCrearPedidoReposicion
 from geartrace.aba.documento_pdf import pdf_pedido
-from geartrace.aba.entradas import EntradaAgregarArticulo, EntradaConfirmarEmitirPedido, EntradaSeleccionarProveedor
+from geartrace.aba.entradas import (EntradaAgregarArticulo, EntradaConfirmarEmitirPedido, EntradaSeleccionarProveedor,
+                                    EntradaSeleccionarProveedorCatalogo)
 from geartrace.inv.Controlador.ControladorConsultarInventario import ControladorConsultarInventario
 from geartrace.nucleo_comun.autenticacion import usuario_actual
 from geartrace.nucleo_comun.base_datos import obtenerSesion
@@ -25,6 +26,23 @@ def crear_controlador_crear_pedido() -> ControladorCrearPedidoReposicion:
         consultarInventario=ControladorConsultarInventario(validarRol=ControladorValidarRol()),
         validarRol=ControladorValidarRol(),
     )
+
+
+def crear_controlador_consultar_catalogo() -> ControladorConsultarCatalogoProveedor:
+    return ControladorConsultarCatalogoProveedor(
+        consultarInventario=ControladorConsultarInventario(validarRol=ControladorValidarRol()),
+        validarRol=ControladorValidarRol())
+
+
+@router.get("/proveedores")
+def ruta_seleccionar_proveedor_catalogo(cmbProveedor: str = "", usuario=Depends(usuario_actual),
+                                        sesion: Session = Depends(obtenerSesion),
+                                        controlador: ControladorConsultarCatalogoProveedor = Depends(
+                                            crear_controlador_consultar_catalogo)):
+    """Lista de proveedores activos (y catálogo si llega cmbProveedor) → ControladorConsultarCatalogoProveedor.seleccionarProveedor()."""
+    datos = EntradaSeleccionarProveedorCatalogo(cmbProveedor=cmbProveedor)
+    datos.usuario = usuario
+    return controlador.seleccionarProveedor(datos, sesion)
 
 
 @router.post("/pedidos")

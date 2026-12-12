@@ -75,3 +75,57 @@ def motor_postgres():
     command.upgrade(config, "head")
     yield motor
     motor.dispose()
+
+
+@pytest.fixture
+def puerto_cerrado() -> int:
+    """Un puerto local donde no escucha nadie (servicio LED apagado)."""
+    import socket
+
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+@pytest.fixture
+def servidor_http():
+    """servidor_http(app) arranca una app ASGI con uvicorn en un hilo y devuelve su URL."""
+    import socket
+    import threading
+    import time
+
+    import uvicorn
+
+    servidores = []
+
+    def arrancar(app) -> str:
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            puerto = s.getsockname()[1]
+        servidor = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=puerto, log_level="warning",
+                                                 lifespan="on"))
+        hilo = threading.Thread(target=servidor.run, daemon=True)
+        hilo.start()
+        limite = time.monotonic() + 10
+        while not servidor.started:
+            assert time.monotonic() < limite, "el servidor de prueba no arrancó"
+            time.sleep(0.02)
+        servidores.append((servidor, hilo))
+        return f"http://127.0.0.1:{puerto}"
+
+    yield arrancar
+    for servidor, hilo in servidores:
+        servidor.should_exit = True
+        hilo.join(timeout=5)
+
+
+CLAVE_LED = "clave-led-de-prueba"
+
+
+@pytest.fixture
+def bd_led(tmp_path, monkeypatch):
+    """led_local.db temporal y clave compartida para el servicio LED simulado (geartrace_led.py)."""
+    ruta = tmp_path / "led_local.db"
+    monkeypatch.setenv("LED_BD", str(ruta))
+    monkeypatch.setenv("LED_CLAVE", CLAVE_LED)
+    return ruta

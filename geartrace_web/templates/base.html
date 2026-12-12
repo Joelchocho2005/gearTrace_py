@@ -1,35 +1,58 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es"{% if pwa %} data-pwa{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block titulo %}{{ titulo | default("GearTrace") }}{% endblock %} · GearTrace</title>
-  {# Estilos finales en la fase 4: static/css/geartrace.css #}
+  <meta name="theme-color" content="#020617">
+  <title>{{ titulo | default("GearTrace") }} · {{ app_nombre | default("GearTrace") }}</title>
+  <link rel="preload" href="/static/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/geartrace.css">
+  {% if pwa %}
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/pwa/iconos/icono-192.png">
+  {% endif %}
+  <script src="/static/js/htmx.min.js" defer></script>
+  <script src="/static/js/geartrace.js" defer></script>
 </head>
 <body>
+  {% block cuerpo %}
+  <a class="gt-saltar" href="#contenido">Saltar al contenido</a>
   <div class="gt-layout">
-    <nav class="gt-barra-lateral" aria-label="Navegación principal">
-      <p class="gt-marca">GearTrace</p>
-      {# Fase 4: se ocultan las opciones que el rol no puede usar (REQ-IU-03) #}
-      <ul>
-        <li><a href="/">Inicio</a></li>
-        <li>Inventario y Almacén</li>
-        <li>Vehículos y Servicio Técnico</li>
-        <li>Proveedores y Abastecimiento</li>
-        <li>Facturación y Contabilidad</li>
-        <li>Clientes</li>
-        <li>Usuarios y Seguridad</li>
+    <nav id="barraLateral" class="gt-barra-lateral" aria-label="Navegación principal" data-abierta="false">
+      <div class="gt-marca"><span class="gt-logo" aria-hidden="true"></span>GearTrace</div>
+      <button type="button" id="cerrarMenu" class="gt-boton gt-boton--secundario gt-cerrar-menu">Cerrar menú</button>
+      {% for seccion in menu %}
+      <p class="gt-seccion" id="menu-{{ seccion.modulo }}">{{ seccion.titulo }}</p>
+      <ul class="gt-nav" aria-labelledby="menu-{{ seccion.modulo }}">
+        {% for opcion in seccion.opciones %}
+        <li><a href="{{ opcion.ruta }}"{% if opcion.ruta == ruta_actual %} aria-current="page"{% endif %}>{{ opcion.texto }}</a></li>
+        {% endfor %}
       </ul>
+      {% endfor %}
+      {% if usuario %}
+      <div class="gt-pie-lateral">
+        <p>Sesión: <span id="lblUsuarioActual">{{ usuario.nombreUsuario }}</span></p>
+        <form method="post" action="/seg/cerrar-sesion">
+          <button type="submit" id="onCerrarSesionClick" class="gt-boton gt-boton--secundario gt-boton--ancho">Cerrar sesión</button>
+        </form>
+      </div>
+      {% endif %}
     </nav>
-    <div class="gt-contenido">
-      <header class="gt-barra-superior">{% block barra_superior %}{% endblock %}</header>
-      <main id="contenido">
-        {% block contenido %}
-        <h1>GearTrace</h1>
-        <p>Sistema de gestión logística para talleres mecánicos.</p>
-        {% endblock %}
+    <div class="gt-principal">
+      <header class="gt-barra-superior">
+        <button type="button" id="abrirMenu" class="gt-boton gt-boton--secundario gt-abrir-menu"
+                aria-controls="barraLateral" aria-expanded="false">Menú</button>
+        <h1 class="gt-titulo-pagina">{{ titulo }}</h1>
+        <div class="gt-usuario">
+          {% block barra_superior %}{% endblock %}
+          {% if usuario %}<span>{{ usuario.rol }}</span>{% endif %}
+        </div>
+      </header>
+      <main id="contenido" class="gt-contenido" tabindex="-1">
+        {% block contenido %}{% endblock %}
       </main>
     </div>
   </div>
+  {% endblock %}
 </body>
 </html>

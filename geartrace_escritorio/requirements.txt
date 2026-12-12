@@ -1,0 +1,4 @@
+# geartrace_escritorio (PC del contador, Windows): front FIN + SEG en una ventana de pywebview
+-r ../geartrace_web/requirements.txt
+pywebview==6.2.*
+pyinstaller==6.*

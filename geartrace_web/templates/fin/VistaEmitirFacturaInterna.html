@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{# VistaEmitirFacturaInterna (CU-FIN-01). id y name de cada control = atributo u operación de la Vista. #}
+
+{% block contenido %}
+{% block areaFacturacion %}
+<div id="areaFacturacion"{% if oob %} hx-swap-oob="true"{% endif %}>
+  {% if comprobante %}
+  <div class="gt-mensajes gt-mensajes--arriba">
+    <p class="gt-aviso" role="status">Factura interna {{ comprobante.numeroComprobante }} emitida.</p>
+    {% if sin_repuestos %}<p class="gt-aviso" role="status">La orden no registró repuestos; no se generó cargo por repuesto.</p>{% endif %}
+  </div>
+  <section class="gt-panel" aria-labelledby="tituloComprobante">
+    <h2 class="gt-titulo-panel" id="tituloComprobante">Factura interna {{ comprobante.numeroComprobante }}</h2>
+    <p class="gt-linea-datos">
+      <span>Fecha: {{ comprobante.fechaEmision | fecha(false) }}</span>
+      <span>Orden: <span class="gt-codigo">{{ comprobante.codigoOrden }}</span></span>
+      <span>Cliente: {{ comprobante.cedulaCliente or "—" }}</span>
+      <span>Estado: {{ comprobante.estado }}</span>
+    </p>
+    <div class="gt-tabla-contenedor gt-separacion-6">
+      <table id="tablaCargos" class="gt-tabla">
+        <thead><tr><th scope="col">Tipo</th><th scope="col">Concepto</th><th scope="col" class="gt-num">Monto</th></tr></thead>
+        <tbody>
+          {% for c in comprobante.cargos %}
+          <tr><td>{{ c.tipo }}</td><td>{{ c.concepto }}</td><td class="gt-num">{{ c.monto | moneda }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="gt-panel__pie">
+      <a class="gt-boton gt-boton--secundario" href="/fin/comprobantes/{{ comprobante.numeroComprobante }}/pdf"
+         download="{{ comprobante.numeroComprobante }}.pdf">Descargar PDF</a>
+      <p class="gt-total-grande">Total <strong id="lblTotalComprobante">{{ vista.lblTotalComprobante | moneda }}</strong></p>
+    </div>
+  </section>
+  {% else %}
+  <div class="gt-rejilla gt-rejilla--factura">
+    {% block panelOrdenes %}
+    <section id="panelOrdenes" class="gt-panel" aria-labelledby="tituloOrdenes"{% if oob %} hx-swap-oob="true"{% endif %}>
+      <div class="gt-panel__cabecera">
+        <h2 class="gt-titulo-panel" id="tituloOrdenes">Órdenes pendientes de facturar</h2>
+        <button type="button" id="onSolicitarOrdenesPendientesClick" class="gt-boton gt-boton--secundario"
+                hx-disabled-elt="this" hx-post="/fin/emitir-factura-interna/ordenes-pendientes" hx-swap="none">Actualizar</button>
+      </div>
+      <div class="gt-tabla-contenedor">
+        <table id="tablaOrdenesPendientes" class="gt-tabla">
+          <caption class="gt-oculto-visual">Elija una orden para facturarla</caption>
+          <thead><tr><th scope="col">Código OT</th><th scope="col">Cliente</th><th scope="col">Placa</th>
+            <th scope="col">Ingreso</th><th scope="col">Estado</th></tr></thead>
+          <tbody>
+            {% for o in vista.tablaOrdenesPendientes or [] %}
+            <tr data-seleccionable data-codigo="{{ o.codigoOrden }}" tabindex="0" aria-selected="false"
+                hx-post="/fin/emitir-factura-interna/seleccionar-orden" hx-swap="none"
+                hx-vals='{"txtCodigoOrdenSeleccionada": "{{ o.codigoOrden }}"}'
+                hx-trigger="click, keyup[key=='Enter']">
+              <td class="gt-codigo">{{ o.codigoOrden }}</td><td>{{ o.cedulaCliente or "—" }}</td><td>{{ o.placa }}</td>
+              <td>{{ o.fechaIngreso | fecha(false) }}</td><td>{{ o.estado }}</td>
+            </tr>
+            {% else %}
+            <tr class="gt-vacio"><td colspan="5">No hay órdenes concluidas pendientes de facturar.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% endblock %}
+
+    {% block panelOrdenSeleccionada %}
+    <section id="panelOrdenSeleccionada" class="gt-panel" aria-labelledby="tituloSeleccionada"{% if oob %} hx-swap-oob="true"{% endif %}>
+      <form class="gt-campos" hx-disabled-elt="find button[type='submit']" hx-post="/fin/emitir-factura-interna/emitir-comprobante" hx-swap="none" novalidate>
+        <div class="gt-panel__cabecera"><h2 class="gt-titulo-panel" id="tituloSeleccionada">Orden seleccionada</h2></div>
+        <div class="gt-campo">
+          <label class="gt-etiqueta" for="txtCodigoOrdenSeleccionada">Código de la orden</label>
+          <input class="gt-entrada" id="txtCodigoOrdenSeleccionada" name="txtCodigoOrdenSeleccionada" autocomplete="off"
+                 placeholder="Ej. OT-2026-001" value="{{ vista.txtCodigoOrdenSeleccionada or '' }}"
+                 hx-post="/fin/emitir-factura-interna/seleccionar-orden" hx-trigger="change" hx-swap="none"
+                 {% if alerta %}aria-invalid="true"{% endif %}>
+        </div>
+        {% if orden %}
+        <dl class="gt-datos">
+          <div>Cliente: {{ orden.cedulaCliente or "—" }}</div>
+          <div>Placa: {{ orden.placa }}</div>
+          <div>Estado: {{ orden.estado }}</div>
+        </dl>
+        {% elif alerta and alerta.get("estado") %}
+        <dl class="gt-datos"><div>Estado: {{ alerta.estado }}</div></dl>
+        {% else %}
+        <p class="gt-ayuda">Seleccione una orden de la tabla o escriba su código.</p>
+        {% endif %}
+        <div class="gt-panel__pie">
+          <button type="submit" id="onEmitirComprobanteClick" class="gt-boton gt-boton--principal gt-boton--ancho"
+                  {% if not orden %}disabled{% endif %}>Emitir factura</button>
+        </div>
+      </form>
+    </section>
+    {% endblock %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block mensajes %}
+<div id="mensajes" class="gt-mensajes" aria-live="polite"{% if oob %} hx-swap-oob="true"{% endif %}>{% if texto %}<p class="gt-aviso" role="alert">{{ texto }}</p>{% endif %}</div>
+{% endblock %}
+{% endblock %}

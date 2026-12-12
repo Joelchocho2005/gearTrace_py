@@ -31,6 +31,21 @@ Claude Code: copia esta lista al inicio de `PENDIENTES.md`. Usa la **decisión p
 
 ---
 
+## Cambios en documentos-diagramas
+Cambios que el grupo debe hacer en el draw.io (y luego regenerar `docs/clases.json`) para que el código pueda dejar de usar la solución provisional. Mientras no se hagan, el código respeta el diagrama actual.
+
+| # | Diagrama | Cambio propuesto | Por qué | Hoy en el código |
+|---|---|---|---|---|
+| 1 | INV, clases | Dependencia `ControladorApagarIndicadorLed ..> ControladorValidarRol` | Que la API restrinja el apagado manual del LED a Gerente y Bodeguero (decisión de la fase 4) | Solo el menú lo restringe; la API exige sesión iniciada |
+| 2 | INV, clases | Atributo `fechaEncendido: DateTime` en `IndicadorLED` | Contar `tiempoLimite` desde el encendido real | El Planificador cuenta desde que ve el LED encendido (se reinicia si la API se reinicia) |
+| 3 | ABA, clases | Operación para el PDF del pedido, p. ej. `generarPdf(pedido)` en `ControladorCrearPedidoReposicion` | El CU pide PDF imprimible y el diagrama no tiene operación | Infraestructura `aba/documento_pdf.py` |
+| 4 | Vistas (todas) | Operación «al abrir la pantalla» si el grupo la quiere | Cargar la lista inicial (proveedores en ABA, órdenes en FIN) | La ruta de la página llama a la API directamente |
+| 5 | INV, clases e interfaces | Unificar la firma de `OutBoundTiraLed` (decisión 1) | El diagrama usa `(indice, color)` y la interfaz LED usa `SolicitudLed` | Firma del diagrama; por dentro arma `SolicitudLed` |
+| 6 | Despliegue | Dibujar el montaje sin nube: nodo «PC del taller» con geartrace_api, geartrace_web, geartrace_movil, geartrace_escritorio, PostgreSQL y el agente de ngrok; Alexa Cloud → ngrok (PC) → `/alexa`; API → Raspberry por la red local (HTTP + `X-Clave-Led`); la Raspberry sin ngrok | Decisión del grupo (10-dic-2026): no se despliega en la nube | El código funciona igual en los dos montajes; solo cambian `.env` y dónde corre ngrok |
+| 7 | Vistas (todas las de fuera de los 4 CU) | Ninguno, solo saberlo: siguen en el diagrama y en el código como clases, pero no tienen pantalla ni opción de menú | El grupo implementa únicamente sus 4 CU | `nucleo_web/menu.py` lista solo las 4 pantallas |
+
+---
+
 # Decisiones y desviaciones por fase
 
 ## Fase 1 (2026-12-09)
@@ -123,7 +138,7 @@ Resueltas con la decisión por defecto (indicación del grupo: «resolver todo p
 - `agregarArticulo` no tiene operación de Vista en la secuencia: responde `mostrarCatalogo` con las líneas y el total actualizados. Además rechaza artículos que no son del catálogo del proveedor y pedidos ya emitidos.
 - EX 7.1: si `guardar()` falla, se vuelve a leer el borrador (sigue intacto en la base) y se devuelve con `mostrarAlertaPedido`, sin perder las líneas.
 - **PDF del pedido:** el diagrama de ABA no tiene operación para el PDF. Se agregó la infraestructura `aba/documento_pdf.py` (ruta `GET /aba/pedidos/{codigo}/pdf`), que autoriza con `ControladorValidarRol` y solo da formato. ❗ Si el grupo quiere una operación en el diagrama (p. ej. `generarPdf(pedido)` en `ControladorCrearPedidoReposicion`), hay que agregarla al draw.io.
-- ❗ (fase 4) **Lista de proveedores** para `cmbProveedorDestinatario`: ninguna operación de CU-ABA-05 la entrega. Opciones: usar `ControladorConsultarCatalogoProveedor.seleccionarProveedor()` (está en el diagrama, hoy sin implementar) o una operación del CU de gestión de proveedores.
+- ✅ (resuelto en la fase 4) **Lista de proveedores** para `cmbProveedorDestinatario`: la entrega `ControladorConsultarCatalogoProveedor.seleccionarProveedor()` (ver fase 4).
 - `consultarInventario` se inyecta, pero no se usa en este flujo.
 
 **CU-FIN-01**
@@ -139,3 +154,181 @@ Resueltas con la decisión por defecto (indicación del grupo: «resolver todo p
 - SER: `validarRol`, `validarDatosOrden`, `generarCodigoOrden`, `consultarUltimoKilometraje` y `asignarMecanico.asignarMecanicoDisponible` después del «create».
 - ABA: `validarRol`, `validarCantidad`, `sumarCantidad` (ALT 3.2) y `obtenerCatalogo`; `emitir` asigna el código.
 - FIN: `validarRol`, `obtenerOrdenesFacturadas`, `generarCargoRepuesto` (ALT 6.1, decisión 4) y `auditoria.registrarAccion`.
+
+## Fase 4 (2026-12-10): vistas y GUI de los 4 casos de uso
+Decisiones aprobadas por el grupo: lista de proveedores con `seleccionarProveedor()`, la tabla de FIN solo con órdenes «Concluido» y la configuración de cajas y LED solo para Gerente y Bodeguero.
+
+**Arquitectura del front**
+- **Vista → API → Vista (CLAUDE.md §6):** cada `on...Click()` lee sus atributos, llama a la API por httpx (`nucleo_web/cliente_api.py`) y, según el campo `"vista"` de la respuesta, ejecuta su `mostrar...()`. Este renderiza un bloque de `templates/<mod>/VistaX.html` con `hx-swap-oob`. Los formularios usan `hx-swap="none"`: cada `mostrar...()` decide qué zonas de la pantalla cambia, y lo que el usuario escribió no se toca (por eso EX 7.1 no pierde datos).
+- **Parámetro `datos` en las Vistas (regla 4):** las operaciones `mostrar...()` sin parámetros en el diagrama reciben `datos`, que es la respuesta de la API como modelo Pydantic (`RespuestaApi`). `mostrarSesionCerrada(datos=None)` lo recibe opcional.
+- **Datos del formulario que no son atributos del diagrama:** se pasan en `datos` (`DatosFormulario`) y nunca como atributo nuevo de la Vista:
+  - `onConfirmarOrdenClick(datos)` recibe `confirmarKilometraje`, la segunda pulsación de ALT 7.2;
+  - `onAgregarArticuloClick(datos)` y `onConfirmarEmitirPedidoClick(datos)` reciben `codigoPedido`, el pedido en construcción, que viaja en un campo oculto.
+- **Infraestructura del front** (no son clases del diagrama):
+  - `geartrace_web/nucleo_web/`: configuración, cliente de la API, sesión del navegador, plantillas, menú por rol, rutas comunes y `crear_app(modulos)`.
+  - Un `rutas.py` por módulo, que solo lee el formulario y llama a la Vista.
+- **Carga inicial de pantallas:**
+  - La lista de proveedores de ABA y la tabla inicial de FIN se piden en la ruta de la página.
+  - FIN llama a la misma API que `onSolicitarOrdenesPendientesClick()`.
+  - ❗ Ninguna Vista tiene una operación «al abrir la pantalla». Si el grupo la quiere, hay que agregarla al diagrama.
+- **Sesión:**
+  - Token en la cookie `gt_token` (httpOnly, SameSite=Lax, `Secure` con `GEARTRACE_ENTORNO=produccion`).
+  - Usuario, rol y permisos en `gt_usuario` (httpOnly), solo para armar el menú. Si alguien altera esa cookie verá opciones de más, pero la API rechaza la operación, porque `validarRol` sigue mandando.
+  - Un 401 de la API devuelve al inicio de sesión.
+- **Menú por rol (REQ-IU-03):**
+  - Las 4 pantallas implementadas se muestran según el permiso que exige su Controlador.
+  - Las demás opciones se muestran por rol y abren una página «en construcción». ✅ Es solo una maqueta del menú: el grupo implementa únicamente sus 4 casos de uso, así que esa asignación de roles es provisional y no se va a completar. Está en `nucleo_web/menu.py`.
+  - Las opciones del Cliente (citas, avance, notificaciones, reclamos) solo aparecen en la PWA.
+  - Si la URL es de un módulo que la app no monta, responde 404. Si el rol no puede usar la pantalla, responde 403.
+- **Configuración de cajas e indicadores LED** (`VistaConfigurarIndicadorLed`, `VistaApagarIndicadorLed`, `VistaGestionarUbicacionesAlmacen`): solo para Gerente y Bodeguero. ❗ `ControladorApagarIndicadorLed` no tiene `validarRol` en el diagrama: hoy la API solo exige sesión iniciada para confirmar el retiro. Si el grupo quiere que la API también lo restrinja, hay que agregar `validarRol` a esa clase en el draw.io. ✅ Ubicación confirmada: `ControladorApagarIndicadorLed` está en el paquete INV (API), porque depende de `IndicadorLED` (Supabase) y de `OutBoundTiraLed`; la Raspberry solo tiene el «Controlador de Tira LED» (`geartrace_led.py`), que recibe la orden `apagar` por `POST /led` y apaga el GPIO.
+
+**Cambios en la API**
+- **`ControladorConsultarCatalogoProveedor.seleccionarProveedor(datos, sesion)`:** estaba en `NotImplementedError` y ahora lo usa la GUI con `GET /aba/proveedores`. Devuelve los proveedores activos y, si llega `cmbProveedor`, también su catálogo. ❗ Exige el permiso `crear_pedido_reposicion` hasta que la fase 8 defina el de consultar catálogos.
+- **`GET /inv/led/estado`:** infraestructura (`inv/estado_led.py`) para la barra superior de INV. Consulta `GET /salud` del servicio LED con un tope de 2 s y no pasa por `OutBoundTiraLed`, porque no enciende ni apaga nada.
+- **Respuesta de `localizarArticulo`:** ahora incluye `indiceLed` y `colorHex`, para el «Indicador de posición LED» de `pantallas.md`. En pantalla la posición se muestra como `indiceLed + 1` (posición 1 a 5).
+
+**Dependencias nuevas**
+- **`python-multipart`** (0.0.x) en `geartrace_web`: FastAPI la exige para leer formularios (`Form`). No está en el DDS.
+- **Fuentes Inter y JetBrains Mono** (OFL), servidas desde `static/fonts/` (las de `@fontsource` 5.3.1, subconjunto latino). Así el escritorio funciona sin Internet.
+- **HTMX 2.0.11**, local en `static/js/`.
+- **pywebview 6.2** y **PyInstaller 6** en `geartrace_escritorio/requirements.txt`.
+
+**Despliegue (se verifica en la fase 7)**
+- **`geartrace_web`:** proyecto de Vercel con Root Directory `geartrace_web`. Vercel detecta FastAPI en `app.py` con la variable `app`; `.python-version` = 3.13; dependencias en `requirements.txt`; los estáticos de `StaticFiles` los sirve la CDN.
+- **`geartrace_movil`:** segundo proyecto de Vercel sobre el mismo repositorio, con Root Directory = **raíz del repositorio**. Así el paquete incluye `geartrace_web/`, donde viven las Vistas, sin copiarlas.
+  - `pyproject.toml` de la raíz: `[tool.vercel] entrypoint = "geartrace_movil.app:app"`, Python 3.13 y las dependencias.
+  - `.vercelignore` deja fuera la API, la Raspberry, la documentación y las pruebas.
+  - Se eligió así porque la documentación de Vercel no garantiza que una función Python con su propia carpeta raíz pueda incluir archivos de una carpeta hermana.
+  - ❗ El `pyproject.toml` de la raíz solo sirve para Vercel. Si alguien usa `uv run` en la raíz, uv lo tomará como proyecto; en desarrollo se sigue con `.venv` y `requirements-dev.txt`.
+- **`geartrace_escritorio`:**
+  - El `.spec` genera `dist/geartrace_escritorio.exe`. ❗ Hay que construirlo **en Windows**; desde Linux no se puede.
+  - La URL de la API se toma de `API_URL` o del archivo `geartrace_escritorio.env` junto al `.exe`.
+  - Probado en el PC (Linux) que el servidor local arranca y sirve FIN y SEG. Falta probar la ventana de pywebview en Windows, junto con la descarga del PDF (`ALLOW_DOWNLOADS`).
+- **PWA:**
+  - `sw.js` solo cachea `/static/` y `/pwa/`; las páginas y los datos van siempre a la red.
+  - Los iconos (192, 512 y *maskable* 512) son el logo de la barra lateral: un cuadro naranja sobre el fondo base.
+  - En localhost (HTTP) se puede instalar desde Chrome. En el celular necesita HTTPS, que da Vercel.
+
+**Pruebas (`tests/gui/`, Playwright + Chromium)**
+- **Entorno:** la API y los tres fronts se levantan con Uvicorn en hilos, sobre SQLite (archivo temporal) con los datos de demostración y un doble de la tira LED.
+- **Cobertura:** una prueba por estado (26), que guarda su captura en `tests/gui/capturas/` con el nombre del PNG de Penpot. Además:
+  - una prueba de menú y acceso por cada rol;
+  - una de contraseña errónea, una sin sesión, una de cookies httpOnly y una de cierre de sesión;
+  - una de la PWA y una del escritorio;
+  - 7 de 320 px sin scroll horizontal (incluido el menú desplegable);
+  - `tests/test_paleta.py`, que vigila que solo se usen los colores de la paleta.
+- **Estados con fallas simuladas:** EX 4.1 (LED caído), EX 7.1 (`guardar` falla) y EX 4.1 de SER (sin mecánicos) se reproducen cambiando el doble de la tira o la base de prueba. A mano:
+  - EX 4.1 de INV: apagar el servicio LED;
+  - EX 4.1 de SER: `UPDATE ser.mecanico SET disponible = false`;
+  - EX 7.1 de ABA: detener PostgreSQL justo antes de «Confirmar y emitir pedido».
+- **Requisito:** `python -m playwright install chromium`, una sola vez.
+
+**Diferencias visuales con los PNG de Penpot** (las capturas están en `tests/gui/capturas/`, con el mismo nombre)
+1. **Fila seleccionada e ítem activo del menú:** en Penpot tienen un fondo marrón translúcido, que no está en la paleta. Se usa el fondo base `#020617` con la barra naranja de 3 px.
+2. **Barra lateral:**
+   - Penpot muestra solo el módulo de la pantalla abierta. Aquí también, y los demás módulos permitidos al rol aparecen bajo «Otros módulos».
+   - Al pie de la barra van «Sesión: usuario» (`lblUsuarioActual`) y «Cerrar sesión», que en Penpot no aparecen.
+   - Ancho de 240 px, como en los marcos de SER, ABA y FIN; el estándar dice 256 y el marco de INV también.
+3. **Barra superior de INV:** Penpot no la tiene. Se agregó con «Raspberry conectada» o «sin conexión» y el rol, porque lo pide la fase. El estado se marca con un punto naranja o hueco más el texto, sin verde ni rojo.
+4. **Formatos de código y fecha:** los ejemplos de Penpot (`OT-000318`, `FI-000127`, `PED-2026-031`, `ART-0112`) son de relleno. La app muestra los reales:
+   - órdenes `OT-2026-NNN`;
+   - comprobantes `FAC-2026-NNN`;
+   - pedidos `PED-2026-NNN`;
+   - artículos de la demo, como `FRN-001`.
+   Los montos van como `$1 234,50`, igual que en Penpot.
+5. **Textos de los mensajes:** se usan los de la API (ERS), no los de relleno de Penpot. Por ejemplo, EX 3.1 dice «El artículo «X» no existe o no está registrado.» y ALT 3.2 dice «Inventario crítico: …».
+6. **Ubicación en INV:** se muestra «Estante A, caja CAJA-A», con el código de la caja en la demo, y debajo un indicador de 5 posiciones con la encendida en naranja (componente «Indicador de posición LED» del estándar). Penpot solo tiene el texto.
+7. **EX 4.1 de SER (sin mecánicos):** Penpot muestra los datos del vehículo. La API solo devuelve el aviso, así que los datos no aparecen.
+8. **Tabla de FIN:**
+   - La columna «Cliente» muestra la cédula, porque la API no da el nombre.
+   - «Concluida» pasa a ser «Ingreso», porque la OT no guarda la fecha de conclusión.
+   - Solo aparecen órdenes «Concluido» (decisión del grupo). ALT 4.1 se reproduce escribiendo el código de una OT no concluida (`OT-2026-003`) en «Código de la orden».
+   - La tabla de cargos no tiene la columna «Detalle», porque el detalle va dentro del concepto que arma la API.
+9. **Resumen de ABA:** el total queda alineado a la izquierda, junto al botón «Descargar PDF» (el diseño no tiene PDF).
+10. **Radios:** controles de 8 px, como en Penpot. El estándar dice 12 px.
+
+## Fase 5 (2026-12-10): tira LED, apagado automático y Alexa
+Resueltas con la decisión por defecto.
+
+**Interfaz con la tira LED**
+- **DataTypes** `SolicitudLed` y `RespuestaLed`: clases Pydantic en `geartrace_api/geartrace/inv/Vista/`, un archivo cada una. Van en Vista porque son el mensaje de la frontera `OutBoundTiraLed`, no entidades ni lógica. `geartrace_led.py` (otro artefacto, la Raspberry no tiene el código de la API) lleva una copia con los mismos campos; `tests/led/test_contrato_led.py` compara los esquemas.
+- **Decisión 1 aplicada:** `enviarEncendidoLed(indice, color)` y `enviarApagadoLed(indice)` conservan la firma del diagrama; por dentro arman `SolicitudLed` y devuelven `RespuestaLed`. Nunca lanzan: error, rechazo (401/400) o tiempo agotado → `RespuestaLed(confirmado=False)`. Actualizan `indiceLed`, `colorHex` y `estadoEncendido` solo si la Raspberry confirma.
+- **Tiempo (RNF-DIS-01):** la llamada al LED dura como máximo `LED_TIEMPO_ESPERA_SEG` − 0,2 s (conexión y lectura en conjunto), para que la **búsqueda completa** no pase de 2 s. Medido en el PC con el servicio LED colgado: 1,81 s con aviso. La espera en un hilo del controlador queda como respaldo con el mismo tope.
+- La API manda la cabecera `ngrok-skip-browser-warning` para que el plan gratis de ngrok no devuelva su página de aviso.
+- **Servicio LED:** `led_local.db` con la biblioteca estándar `sqlite3` (sin dependencias nuevas en la Raspberry). Tablas `estado_led` (una fila por posición), `comando_led` (bitácora de cada orden, confirmada o no) y `configuracion` (número de LED, GPIO, brillo, simulado). Brillo por defecto 64/255 (`LED_BRILLO`). Sin `LED_CLAVE` configurada rechaza todo con 401. `GET /salud` queda abierto para `iniciar_ngrok.sh` y el vigía. Los errores de validación responden 400 (no el 422 de FastAPI), como pide la interfaz.
+- Variables nuevas: `LED_BRILLO`, `LED_BD`, `ALEXA_VERIFICAR_FIRMA`, `PLANIFICADOR_ACTIVO`. El lanzador genera `LED_CLAVE` si está vacía.
+
+**Apagado (decisión 16: `tiempoLimite` en segundos)**
+- `IndicadorLED.encendido` pasa a True cuando la Raspberry confirma el encendido en CU-INV-07 (antes no se tocaba).
+- ❗ **Hora de encendido:** `IndicadorLED` no tiene ese atributo y no se inventa. El Planificador cuenta el plazo desde que **ve** el LED encendido (revisa cada 2 s). Consecuencias: si la API se reinicia, el plazo vuelve a empezar; si se localiza de nuevo la misma caja antes de que venza, el plazo no se reinicia. Si el grupo quiere precisión, hay que agregar un atributo (p. ej. `fechaEncendido`) al diagrama.
+- Si el apagado no se confirma (servicio LED caído), el indicador sigue «encendido» y el Planificador reintenta cada 10 s.
+- **Firmas** (convención de la fase 3, `sesion` al final): `apagarIndicador(indiceLed, sesion)`, `procesarTiempoCumplido(indiceLed, sesion)`, `confirmarRetiro(datos, sesion)` con `EntradaConfirmarRetiro(indiceLed)`, `InBoundTemporizadorLed.recibirEventoTiempoCumplido(indice, sesion)` e `InBoundInterpreteVoz.recibirComandoVoz(comando, sesion)`.
+- `confirmarRetiro` tiene ruta (`POST /inv/indicadores/{indiceLed}/confirmar-retiro`) y solo exige sesión iniciada: `ControladorApagarIndicadorLed` no tiene `validarRol` en el diagrama. ✅ (fase 4) La ven solo Gerente y Bodeguero (decisión del grupo).
+- **Planificador de Agentes Tiempo** (`planificador_agentes_tiempo/planificador.py`, infraestructura): tareas asyncio en el `lifespan` de la API, con el trabajo de base en un hilo. `verificacion_stock` y `verificacion_entregas` están declaradas pero desactivadas hasta la fase 8 (sus controladores siguen en `NotImplementedError`).
+- Las fronteras InBound no tienen en el diagrama un atributo hacia su controlador: se arman con `inv/ensamblado.py` (infraestructura), que también usan las rutas de INV.
+
+**Alexa (decisión 17: el comando es el texto del slot)**
+- `POST /alexa` con `ask-sdk-core` y `ask-sdk-webservice-support`: verifica firma, hora (< 150 s) y `ALEXA_SKILL_ID` (si está definido). Una petición inválida → 400 sin tocar el inventario. `ALEXA_VERIFICAR_FIRMA=0` solo en pruebas.
+- La ruta recibe la sesión de BD por la dependencia de FastAPI, igual que las demás.
+- Manejadores: bienvenida, `LocalizarArticuloIntent` (slot `pieza`, `AMAZON.SearchQuery`), `FallbackIntent` y slot vacío → pide repetir (CU-EXT-01 EX 2.1), ayuda, salir y un manejador de errores que responde con un mensaje hablado. Tras localizar, la sesión de Alexa se cierra.
+- Invocación **«gear trace»** (es-US). Modelo en `geartrace_api/alexa/modelo-interaccion.json`; pasos fuera del código en `ALEXA.md`.
+- La voz no valida rol (fase 3): Amazon autentica por la firma y la skill solo funciona en la cuenta del taller (modo desarrollo).
+
+**Diferencias con `docs/secuencias.md`** (CU-INV-07 por voz): ninguna invertida ni omitida. Se agregan la verificación de la petición en `/alexa`, la auditoría y el cambio de `IndicadorLED.encendido`.
+
+**Mediciones en el PC** (API + PostgreSQL local + servicio LED simulado por HTTP):
+- RNF-PER-01, 50 búsquedas con LED: mediana ≈ 15 ms, p95 ≈ 21 ms (prueba `test_rnf_per_01_50_busquedas_percentil_95`, imprime los valores).
+- RNF-DIS-01, servicio LED colgado: 1,81 s con aviso. Con el servicio apagado (conexión rechazada): inmediato.
+- Apagado automático: encendido a las 09:26:27, apagado a las 09:26:58 (`tiempoLimite` = 30 s).
+
+**Falta probar en la Raspberry real** (no se puede desde el PC)
+- `rpi_ws281x` con la tira física: orden de colores (algunas WS2812B son GRB), GPIO 18 con PWM y que el brillo 64 se vea bien.
+- Que el servicio corra como root con systemd y cree `led_local.db` en su carpeta (fase 7).
+- Latencia real Railway → ngrok → Raspberry (debe caber en 1,8 s) y que la red del laboratorio permita la salida de ngrok.
+- La skill con un Echo real (y el tiempo de la respuesta hablada, RNF-PER-02 ≤ 3 s).
+
+## Fase 6 (2026-12-10): pruebas, RNF y trazabilidad
+- **Comando único:** `herramientas/pruebas.sh` (Bash, sin `make`, para no depender de él). Levanta el PostgreSQL local si `DATABASE_URL_PRUEBAS` apunta a 127.0.0.1, corre `pytest` con cobertura, hace la carga de RNF-PER-04 con la API y el LED simulado en procesos aparte y regenera `informes/`. Al salir apaga lo que levantó. ❗ En Windows hay que correrlo desde Git Bash o WSL.
+- **`pytest-cov` 7.1** agregado a `requirements-dev.txt`. Cobertura total: 92 %. Los controladores de los 4 CU quedan entre 93 % y 98 %; lo no cubierto son, sobre todo, operaciones que siguen en `NotImplementedError` (no son de los 4 CU).
+- **Huecos de flujo completados:**
+  - ALT 2.1 de SER en la GUI: el aviso ahora ofrece «Registrar vehículo» (enlace a la pantalla, que está en construcción) sin perder la sesión, como pide la ERS. Usa el `permiteRegistrarVehiculo` que la API ya devolvía.
+  - Pruebas de robustez (`tests/api/test_robustez_cu.py`): falla de BD en SER y FIN, artículo sin caja, caja sin indicador y OT ya facturada.
+- **Matriz de trazabilidad:**
+  - Se genera leyendo `tests/` con `ast` y la convención de nombres que ya seguían las pruebas (`cu_inv_07_alt_3_2`, `test_gui_<cu>.py`); no hacen falta marcas nuevas.
+  - Las clases de cada CU salen de `docs/secuencias.md`.
+  - ❗ `docs/casos-de-uso.md` solo da los RF de cada CU, no de cada paso. El reparto de RF por flujo de la matriz es una propuesta (en `CASOS` de `herramientas/matriz_trazabilidad.py`); el grupo debe confirmarlo con la ERS.
+- **RNF-PER-04:**
+  - «Consultas de catálogo» = catálogo de proveedor y localizar artículo; «emisiones» = emitir pedido de reposición. Las facturas no sirven para carga repetida: cada OT concluida se factura una sola vez.
+  - El valor válido es el de `herramientas/carga_rnf_per_04.py` contra la API en su propio proceso con PostgreSQL. La prueba de humo dentro de pytest (SQLite, la carga y la API en el mismo proceso) solo verifica 0 errores; sus tiempos no cuentan, por el GIL de Python.
+  - El informe guarda la corrida de 1 minuto; la de 10 minutos se lanza con `herramientas/pruebas.sh --minutos 10`.
+- **RNF-SEC-02:** las 8 operaciones de FIN son sus 8 Vistas y Controladores. Están implementadas Emitir factura interna y los dos cargos que genera: 18 casos verificados. Las otras 5 (30 casos) cuentan como pendientes (`skip`), y también «el Cliente solo ve lo suyo», que depende de Consultar comprobantes.
+- **RNF-SEC-03:** se verifican 20 emisiones; pagos y anulaciones quedan pendientes (sus controladores no existen). Por eso el estado es «cumple en lo implementado».
+- **RNF no medibles en local** (PER-02, PER-03, DIS-02, STO-01, SEC-01): aparecen en `informes/rnf.md` con el motivo y la fase donde se verifican.
+- **Playwright y asyncio:** la sesión de Playwright deja un bucle de asyncio abierto en el hilo principal, así que la prueba de humo corre la carga en un hilo propio.
+- **Recorrido con el entorno levantado** (lanzador: PostgreSQL local, API, web, PWA, LED simulado y front del escritorio), 24 pasos de los 4 CU en Chromium. Encontró un error y se corrigió:
+  - **ABA, clics rápidos en «Agregar al pedido»:** la respuesta de cada línea redibujaba el combo del artículo. Si el usuario ya había elegido el artículo siguiente, la elección volvía al anterior y la cantidad se sumaba a otra línea. Con la red lenta de Railway era probable que pasara. Ahora `mostrarCatalogo()` solo redibuja el combo al elegir proveedor (cuando `cmbArticuloCatalogo` está vacío), y todos los botones de acción de las 4 pantallas quedan deshabilitados mientras su petición está en curso (`hx-disabled-elt`), lo que también evita los envíos dobles. Prueba nueva: `test_aba_clics_rapidos_no_cambian_el_articulo`.
+
+## Montaje final sin nube y menú de los 4 CU (2026-12-10)
+Decisión del grupo: el sistema no se despliega en la nube. Corre en el PC del taller, con la Raspberry Pi para la tira y un Echo para la voz. Guía: `PRUEBA-LOCAL.md`.
+- ❗ **Cambia `CLAUDE.md` §3-4** (Railway, Vercel y Supabase): el grupo debe actualizarlo junto con el diagrama de despliegue (fila 6 de «Cambios en documentos-diagramas»). El código no cambió de forma: Railway, Vercel y Supabase siguen siendo posibles solo con el `.env`.
+- **Red:**
+  - La API llama a la Raspberry por la red local (`LED_URL=http://<IP>:8100`, con `X-Clave-Led`).
+  - La Raspberry ya no usa ngrok: el túnel lo abre el lanzador en el PC, hacia la API, porque Alexa es lo único que necesita una URL HTTPS pública.
+  - ❗ Si la red del laboratorio aísla a los equipos entre sí, se usa el hotspot del celular o un cable de red.
+- **Lanzador:**
+  - Detecta si `LED_URL` es local (levanta el LED simulado) o la Raspberry (solo comprueba que responda).
+  - Abre ngrok si `NGROK_DOMINIO` tiene valor.
+  - `--reiniciar-demo` borra la base local (y solo la local) y la vuelve a crear con los datos de demostración.
+- **Raspberry:**
+  - `raspberry/instalar.sh` instala `geartrace_led.py` en `/opt/geartrace_led` con su `.venv`, `.env` (clave generada) y `geartrace-led.service` (root, `LED_HOST=0.0.0.0`).
+  - `geartrace_led.py` se puede arrancar directamente (`python geartrace_led.py`, con `LED_HOST` y `LED_PUERTO`).
+  - Los scripts de ngrok y el vigía del túnel en la Raspberry ya no hacen falta.
+- **Menú:**
+  - Solo las 4 pantallas, según el permiso de la API.
+  - Se quitaron la página «en construcción» y su ruta genérica. Una dirección de otra pantalla responde 404.
+  - El Contador ve sus pantallas en la app de escritorio. Cliente y Proveedor no tienen pantallas en esta versión.
+  - La PWA queda solo con inicio y cierre de sesión.
+- **ALT 2.1 de SER:** se quitó el enlace a «Registrar vehículo», porque esa pantalla no se implementa. El aviso dice que el vehículo no está registrado y que hay que registrarlo para crear la orden.
+- **Probado en el PC** con la Raspberry simulada en la red local (`geartrace_led.py` en 192.168.3.96:8100): el lanzador la detecta, la búsqueda enciende el LED por la red en 0,15 s y el planificador lo apaga a los 31 s. `/alexa` sin firma → 400.
+- **Falta probar:** la tira real, el túnel de ngrok con tu dominio y la skill con el Echo.
+

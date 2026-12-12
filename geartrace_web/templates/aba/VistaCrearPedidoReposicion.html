@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{# VistaCrearPedidoReposicion (CU-ABA-05). id y name de cada control = atributo u operación de la Vista. #}
+
+{% block contenido %}
+<form id="formPedido" hx-swap="none" novalidate>
+  {% block pedidoEnCurso %}
+  <input type="hidden" id="codigoPedido" name="codigoPedido" value="{{ codigoPedido or '' }}"{% if oob %} hx-swap-oob="true"{% endif %}>
+  {% endblock %}
+  <div class="gt-rejilla gt-rejilla--pedido">
+    <section class="gt-panel gt-panel--alto" aria-labelledby="tituloProveedor">
+      <div class="gt-panel__cabecera"><h2 class="gt-titulo-panel" id="tituloProveedor">Proveedor y artículo</h2></div>
+      <div class="gt-campos">
+        <div class="gt-campo">
+          <label class="gt-etiqueta" for="cmbProveedorDestinatario">Proveedor</label>
+          <select class="gt-selector" id="cmbProveedorDestinatario" name="cmbProveedorDestinatario">
+            <option value="">Seleccione un proveedor</option>
+            {% for p in proveedores %}
+            <option value="{{ p.ruc }}">{{ p.razonSocial }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="button" id="onSeleccionarProveedorClick" class="gt-boton gt-boton--secundario gt-boton--ancho"
+                hx-disabled-elt="this" hx-post="/aba/crear-pedido-reposicion/seleccionar-proveedor" hx-include="#cmbProveedorDestinatario">Ver catálogo</button>
+      </div>
+      <div class="gt-campos gt-separacion-6">
+        {% block campoArticulo %}
+        <div id="campoArticulo" class="gt-campo"{% if oob %} hx-swap-oob="true"{% endif %}>
+          <label class="gt-etiqueta" for="cmbArticuloCatalogo">Artículo del catálogo</label>
+          <select class="gt-selector" id="cmbArticuloCatalogo" name="cmbArticuloCatalogo" {% if not catalogo %}disabled{% endif %}>
+            <option value="">{{ "Seleccione un artículo" if catalogo else "Primero elija un proveedor" }}</option>
+            {% for a in catalogo or [] %}
+            <option value="{{ a.codigo }}"{% if a.codigo == vista.cmbArticuloCatalogo %} selected{% endif %}>{{ a.nombre }} · {{ a.precioUnitario | moneda }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% endblock %}
+        <div class="gt-campo">
+          <label class="gt-etiqueta" for="txtCantidadSolicitada">Cantidad</label>
+          <input class="gt-entrada" id="txtCantidadSolicitada" name="txtCantidadSolicitada" inputmode="numeric"
+                 autocomplete="off" placeholder="Ej. 4">
+        </div>
+      </div>
+      <div class="gt-panel__pie">
+        <button type="button" id="onAgregarArticuloClick" class="gt-boton gt-boton--principal gt-boton--ancho"
+                hx-disabled-elt="this" hx-post="/aba/crear-pedido-reposicion/agregar-articulo"
+                hx-include="#codigoPedido, #cmbArticuloCatalogo, #txtCantidadSolicitada">Agregar al pedido</button>
+      </div>
+    </section>
+
+    {% block panelDetalle %}
+    <section id="panelDetalle" class="gt-panel gt-panel--alto" aria-labelledby="tituloDetalle"{% if oob %} hx-swap-oob="true"{% endif %}>
+      <div class="gt-panel__cabecera">
+        <h2 class="gt-titulo-panel" id="tituloDetalle">
+          {% if emitido %}Pedido {{ datos.codigoPedido }} emitido{% else %}Detalle del pedido{% endif %}
+        </h2>
+      </div>
+      {% if emitido %}
+      <dl class="gt-datos gt-separacion-abajo-4">
+        <div>Código: <span class="gt-codigo">{{ datos.codigoPedido }}</span></div>
+        <div>Fecha de emisión: {{ datos.fechaEmision | fecha }}</div>
+        <div>Proveedor: {{ datos.proveedor.razonSocial }}</div>
+        <div>Estado: {{ datos.estado }}</div>
+      </dl>
+      {% endif %}
+      <div class="gt-tabla-contenedor">
+        <table id="tablaLineasPedido" class="gt-tabla">
+          <thead><tr><th scope="col">Código</th><th scope="col">Artículo</th><th scope="col" class="gt-num">Cant.</th>
+            <th scope="col" class="gt-num">P. unit.</th><th scope="col" class="gt-num">Subtotal</th></tr></thead>
+          <tbody>
+            {% for l in vista.tablaLineasPedido or [] %}
+            <tr{% if l.codigoArticulo == resaltada %} class="gt-resaltada"{% endif %} data-codigo="{{ l.codigoArticulo }}">
+              <td class="gt-codigo">{{ l.codigoArticulo }}</td><td>{{ l.nombre }}</td><td class="gt-num">{{ l.cantidad }}</td>
+              <td class="gt-num">{{ l.precioUnitario | moneda }}</td><td class="gt-num">{{ l.subtotal | moneda }}</td>
+            </tr>
+            {% else %}
+            <tr class="gt-vacio"><td colspan="5">Aún no hay artículos en el pedido.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if datos and datos.get("aviso") %}<p class="gt-aviso gt-aviso--en-panel gt-separacion-6" role="status">{{ datos.aviso }}</p>{% endif %}
+      <div class="gt-panel__pie">
+        <p class="gt-total">Total: <span id="lblTotalPedido">{{ (vista.lblTotalPedido or 0) | moneda }}</span></p>
+        {% if emitido %}
+        <a class="gt-boton gt-boton--secundario" href="/aba/pedidos/{{ datos.codigoPedido }}/pdf" target="_blank" rel="noopener">Descargar PDF</a>
+        {% else %}
+        <button type="button" id="onConfirmarEmitirPedidoClick" class="gt-boton gt-boton--principal"
+                hx-disabled-elt="this" hx-post="/aba/crear-pedido-reposicion/confirmar-emitir-pedido" hx-include="#codigoPedido"
+                {% if not (activo or datos) %}disabled{% endif %}>Confirmar y emitir pedido</button>
+        {% endif %}
+      </div>
+    </section>
+    {% endblock %}
+  </div>
+</form>
+
+{% block mensajes %}
+<div id="mensajes" class="gt-mensajes" aria-live="polite"{% if oob %} hx-swap-oob="true"{% endif %}>{% if texto %}<p class="gt-aviso" role="status">{{ texto }}</p>{% endif %}</div>
+{% endblock %}
+{% endblock %}

@@ -50,6 +50,15 @@
             "presentation": { "panel": "dedicated", "group": "servicios" }
         },
         {
+            "label": "Levantar todo (lanzador: levantar.sh / levantar.bat)",
+            "type": "shell",
+            "command": "${workspaceFolder}/levantar.sh --sin-navegador",
+            "windows": { "command": "${workspaceFolder}\\levantar.bat --sin-navegador" },
+            "isBackground": true,
+            "problemMatcher": [],
+            "presentation": { "panel": "dedicated" }
+        },
+        {
             "label": "Todo: base + API + Web + LED",
             "dependsOn": ["Base: iniciar PostgreSQL local", "API (:8000)", "Web (:3000)", "LED simulado (:8100)"],
             "dependsOrder": "sequence",

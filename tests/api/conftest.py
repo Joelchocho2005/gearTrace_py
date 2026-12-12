@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from geartrace.inv.Vista.RespuestaLed import RespuestaLed
 from geartrace.nucleo_comun.base_datos import obtenerSesion
 
 CREDENCIALES = {  # rol → (usuario, contraseña) de datos_demo.ROLES
@@ -21,11 +22,15 @@ CREDENCIALES = {  # rol → (usuario, contraseña) de datos_demo.ROLES
 
 
 class DobleTiraLed:
-    """Doble de OutBoundTiraLed (la real es de la fase 5). modo: ok | error | lento."""
+    """Doble de OutBoundTiraLed. modo: ok | error | lento | caido.
+
+    error = lanza (respaldo del controlador); caido = RespuestaLed(confirmado=False) como la real.
+    """
 
     def __init__(self) -> None:
         self.modo = "ok"
         self.llamadas: list[tuple[int, str]] = []
+        self.apagados: list[int] = []
 
     def enviarEncendidoLed(self, indice, color):
         self.llamadas.append((indice, color))
@@ -33,10 +38,14 @@ class DobleTiraLed:
             raise ConnectionError("Raspberry Pi sin respuesta")
         if self.modo == "lento":
             time.sleep(1.0)  # más que LED_TIEMPO_ESPERA_SEG de las pruebas (0.3 s)
-        return True
+        if self.modo == "caido":
+            return RespuestaLed(confirmado=False, indice=indice, mensaje="Servicio LED no disponible")
+        return RespuestaLed(confirmado=True, indice=indice, mensaje=f"LED {indice} encendido")
 
     def enviarApagadoLed(self, indice):
-        return True
+        self.apagados.append(indice)
+        confirmado = self.modo not in ("error", "caido")
+        return RespuestaLed(confirmado=confirmado, indice=indice, mensaje="apagado" if confirmado else "sin respuesta")
 
 
 @pytest.fixture
@@ -53,6 +62,7 @@ def cliente(motor, monkeypatch, tira):
     monkeypatch.setenv("JWT_SECRETO", "secreto-solo-para-pruebas-0123456789abcdef")
     monkeypatch.setenv("LED_TIEMPO_ESPERA_SEG", "0.3")
     monkeypatch.setenv("TARIFA_HORA_MANO_OBRA", "15.00")
+    monkeypatch.setenv("PLANIFICADOR_ACTIVO", "0")  # el lifespan no debe tocar la base ni el LED reales
     with Session(motor) as s:
         datos_demo.cargar(s)
 
