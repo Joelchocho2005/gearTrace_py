@@ -67,7 +67,7 @@ class ControladorEmitirFacturaInterna:
         """CU-FIN-01 pasos 3-4 (docs/secuencias.md 5-8), con ALT 4.1.
 
         Si la OT se puede facturar, responde mostrarOrdenesPendientes con «ordenSeleccionada»
-        (la Vista no tiene otra operación para mostrarla; PENDIENTES.md, fase 3).
+        (la Vista no tiene otra operación para mostrarla; DECISIONES.md, fase 3).
         """
         self.validarRol.validarRol(datos.usuario, permisos.EMITIR_FACTURA)
         codigo = (datos.txtCodigoOrdenSeleccionada or "").strip().upper()

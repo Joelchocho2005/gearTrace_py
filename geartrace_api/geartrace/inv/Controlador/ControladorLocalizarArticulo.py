@@ -101,7 +101,7 @@ _hilos_led = ThreadPoolExecutor(max_workers=4, thread_name_prefix="led")
 
 
 def _encender_led(controlador, indice, color) -> bool:
-    """8. enviarEncendidoLed(indice, color) por activarIndicadorLed.tiraLed (PENDIENTES.md, fase 3).
+    """8. enviarEncendidoLed(indice, color) por activarIndicadorLed.tiraLed (DECISIONES.md, fase 3).
 
     EX 4.1 / RNF-DIS-01: OutBoundTiraLed ya espera como máximo LED_TIEMPO_ESPERA_SEG (2 s) y devuelve
     RespuestaLed(confirmado=False) si falla; esta espera en un hilo es un respaldo por si la tira se
@@ -154,6 +154,7 @@ def _ubicar(controlador, termino, usuario, sesion):
             led_encendido = _encender_led(controlador, indicador.indiceLed, indicador.colorHex)
             if led_encendido:
                 indicador.encendido = True  # el Planificador lo apaga al vencer tiempoLimite
+                indicador.fechaEncendido = configuracion.ahora()
             else:
                 avisos.append(TEXTO_LED_NO_DISPONIBLE)
 

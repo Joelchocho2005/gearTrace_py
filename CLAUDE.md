@@ -112,7 +112,8 @@ Cada módulo escribe solo en su esquema. En el ORM: `__tablename__ = "articulo"`
 ```
 geartrace/                         (raíz del repositorio)
 ├── CLAUDE.md
-├── PENDIENTES.md                  (dudas y desviaciones; lo mantienes tú)
+├── PENDIENTES.md                  (lo que falta: cambios de diagramas, documentos y tareas; lo mantienes tú)
+├── DECISIONES.md                  (historial de decisiones y desviaciones, citado por el código)
 ├── DESPLIEGUE.md                  (pasos completos: Supabase, GitHub Actions, Railway, Raspberry, Vercel, Alexa)
 ├── docs/                          (contexto: NO editar salvo que se pida)
 │   └── pantallas/                 (PNG exportados de Penpot, uno por estado)
@@ -170,7 +171,7 @@ Así cada flecha "Controlador → Vista" de los diagramas de secuencia existe en
 - Orden de trabajo: código `OT-YYYY-NNN` correlativo por año; estado inicial «En Diagnóstico»; estados activos: «En Diagnóstico», «En Proceso», «En Espera de Repuestos»; final «Concluido».
 - Pedido de reposición: cantidad entero > 0; artículo repetido suma cantidad; sin líneas no se emite ("Debe ingresar al menos un artículo para poder generar el pedido"); estado inicial «Generado»; error de BD → "Error al guardar el pedido. Intente nuevamente" sin perder datos en pantalla; PDF imprimible en ≤ 3 s.
 - Factura interna: solo OT «Concluido» ("La OT debe estar en estado Concluido"); cargo por servicio siempre; cargo por repuesto solo si hubo repuestos; comprobante en «Pendiente de Cobro»; solo Contador y Gerente facturan; el Cliente solo ve sus comprobantes; emisión, pago y anulación quedan en auditoría.
-- Facturas: las emite el propio taller. `InBoundFacturacionElectronica` y `OutBoundFacturacionElectronica` existen como clases de diseño, pero **no se conectan a ningún servicio externo** (ver `PENDIENTES.md` inicial).
+- Facturas: las emite el propio taller. `InBoundFacturacionElectronica` y `OutBoundFacturacionElectronica` existen como clases de diseño, pero **no se conectan a ningún servicio externo** (ver `DECISIONES.md`, decisión 2).
 
 ## 9. Forma de trabajar
 

@@ -3,7 +3,7 @@
   "titulo": "Auditoría inalterable",
   "criterio": "100 % de emisiones, pagos y anulaciones en auditoría inalterable",
   "metodo": "20 facturas internas emitidas (Contador y Gerente alternados), más 2 intentos rechazados; se busca en `seg.registro_auditoria` una entrada con el número de cada comprobante y su usuario. Luego se intenta UPDATE y DELETE sobre la tabla en PostgreSQL (trigger PL/pgSQL). Pagos y anulaciones están pendientes (sus controladores no están implementados).",
-  "resultado": "20 de 20 emisiones en auditoría (20 con usuario); UPDATE rechazado, DELETE rechazado en PostgreSQL",
-  "cumple": "parcial",
+  "resultado": "20 de 20 emisiones en auditoría (20 con usuario); trigger no probado (sin DATABASE_URL_PRUEBAS)",
+  "cumple": false,
   "prueba": "tests/rnf/test_rnf_seguridad.py::test_rnf_sec_03_*"
 }

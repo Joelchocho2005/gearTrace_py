@@ -14,7 +14,7 @@ class InBoundFacturacionElectronica:
         self.estadoAutorizacion = None
         self.fechaAutorizacion = None
 
-    # Frontera local sin red (PENDIENTES.md, decisión 2): no hay servicio externo que notifique.
+    # Frontera local sin red (DECISIONES.md, decisión 2): no hay servicio externo que notifique.
     # Solo guarda lo recibido; procesarAutorizacion del controlador es de la fase 8.
 
     def recibirNotificacionAutorizacion(self, numeroComprobante, estado):

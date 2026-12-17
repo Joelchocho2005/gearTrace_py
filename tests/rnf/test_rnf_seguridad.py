@@ -14,8 +14,9 @@ from geartrace.ser.Modelo.OrdenDeTrabajo import OrdenDeTrabajo
 
 ROLES = ["Gerente", "Mecánico", "Bodeguero", "Contador", "Cliente", "Proveedor"]
 AUTORIZADOS = {"Contador", "Gerente"}
-# Las 8 operaciones de FIN = las 8 Vistas/Controladores del módulo. Solo CU-FIN-01 está implementado:
-# Emitir factura interna y los dos cargos que genera; las otras 5 siguen en NotImplementedError.
+# Las 8 operaciones de FIN = las 8 Vistas/Controladores del módulo. Implementadas: CU-FIN-01 (Emitir factura
+# interna y los dos cargos que genera) y Consultar comprobantes (el Cliente solo ve los suyos); las otras 4
+# siguen en NotImplementedError.
 OPERACIONES = {
     "Emitir factura interna": "ControladorEmitirFacturaInterna",
     "Generar cargo por servicio": "ControladorGenerarCargoServicio",
@@ -28,8 +29,7 @@ OPERACIONES = {
 }
 PENDIENTES = {"Consultar cargos": "ControladorConsultarCargos", "Registrar pago": "ControladorRegistrarPago",
               "Consultar transacciones": "ControladorConsultarTransacciones",
-              "Anular comprobante": "ControladorAnularComprobante",
-              "Consultar comprobantes": "ControladorConsultarComprobantes"}
+              "Anular comprobante": "ControladorAnularComprobante"}
 RESULTADOS_SEC_02: dict[tuple[str, str], str] = {}
 RESULTADOS_SEC_03: dict[str, object] = {}
 
@@ -49,7 +49,15 @@ def test_rnf_sec_02_operacion_por_rol(cliente, como, sesion_bd, rol, operacion):
     cabeceras = como(rol)
     r = _emitir(cliente, cabeceras, "OT-2026-001")  # OT «Concluido» con repuestos: genera los dos cargos
     permitido = rol in AUTORIZADOS
-    if operacion == "Emitir factura interna":
+    if operacion == "Consultar comprobantes":
+        _emitir(cliente, como("Contador"), "OT-2026-001")  # comprobante de María (cliente de ABC-1234)
+        listado = cliente.get("/fin/comprobantes", headers=cabeceras)
+        if rol == "Cliente":  # solo lo suyo: el Usuario «cliente» es María
+            assert listado.status_code == 200
+            assert {c["cedulaCliente"] for c in listado.json()["tablaComprobantes"]} == {"0102030405"}
+        else:
+            assert listado.status_code == (200 if permitido else 403)
+    elif operacion == "Emitir factura interna":
         assert r.status_code == (200 if permitido else 403)
         assert r.json()["vista"] == ("mostrarComprobanteEmitido" if permitido else "mostrarMensaje")
         listado = cliente.get("/fin/ordenes-pendientes", headers=cabeceras)
@@ -59,6 +67,23 @@ def test_rnf_sec_02_operacion_por_rol(cliente, como, sesion_bd, rol, operacion):
         cargos = sesion_bd.scalar(select(func.count()).select_from(Cargo).where(Cargo.tipo == tipo))
         assert cargos == (1 if permitido else 0), f"{rol}: {cargos} cargos de {tipo}"
     RESULTADOS_SEC_02[clave] = "ok"
+
+
+def test_rnf_sec_02_el_cliente_solo_ve_sus_comprobantes(cliente, como, sesion_bd):
+    contador = como("Contador")
+    propio = _emitir(cliente, contador, "OT-2026-001").json()["numeroComprobante"]   # María
+    ajeno = _emitir(cliente, contador, "OT-2026-002").json()["numeroComprobante"]    # otro cliente
+    del_cliente = cliente.get("/fin/comprobantes", headers=como("Cliente")).json()["tablaComprobantes"]
+    assert [c["numeroComprobante"] for c in del_cliente] == [propio]
+    assert cliente.get(f"/fin/comprobantes/{propio}", headers=como("Cliente")).json()["vista"] == \
+        "mostrarListadoComprobantes"
+    assert cliente.get(f"/fin/comprobantes/{ajeno}", headers=como("Cliente")).json()["vista"] == "mostrarMensaje"
+    todos = cliente.get("/fin/comprobantes", headers=contador).json()["tablaComprobantes"]
+    assert {c["numeroComprobante"] for c in todos} == {propio, ajeno}
+    filtrado = cliente.get("/fin/comprobantes", params={"txtFiltroClienteOEstado": "0102030405"},
+                           headers=contador).json()["tablaComprobantes"]
+    assert [c["numeroComprobante"] for c in filtrado] == [propio]
+    assert cliente.get("/fin/comprobantes", headers=como("Mecánico")).status_code == 403
 
 
 def _ordenes_concluidas(sesion, cantidad: int) -> list[str]:

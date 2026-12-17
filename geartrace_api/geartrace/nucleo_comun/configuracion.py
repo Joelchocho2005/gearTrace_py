@@ -63,7 +63,7 @@ def es_desarrollo() -> bool:
 
 # Hora del taller: Ecuador continental (UTC-5, sin horario de verano). Todas las fechas se
 # guardan como hora local sin zona; en PostgreSQL cada conexión usa SET TIME ZONE con
-# ZONA_HORARIA_BD, así timestamptz las interpreta igual (PENDIENTES.md, fase 3).
+# ZONA_HORARIA_BD, así timestamptz las interpreta igual (DECISIONES.md, fase 3).
 ZONA_HORARIA = timezone(timedelta(hours=-5), "America/Guayaquil")
 ZONA_HORARIA_BD = "America/Guayaquil"
 
@@ -100,5 +100,5 @@ def led_espera_llamada_seg() -> float:
 
 
 def tarifa_hora_mano_obra() -> Decimal:
-    """Tarifa por hora de mano de obra (PENDIENTES.md, decisión 10)."""
+    """Tarifa por hora de mano de obra (DECISIONES.md, decisión 10)."""
     return Decimal(leer("TARIFA_HORA_MANO_OBRA", "15.00"))

@@ -3,7 +3,7 @@
 Sistema web de gestión logística para talleres mecánicos, con una maqueta Pick-to-Light
 (Raspberry Pi 4 + tira WS2812B). Proyecto de Ingeniería de Software, Universidad de Cuenca.
 
-Contexto y reglas del proyecto: [`CLAUDE.md`](CLAUDE.md). Dudas y desviaciones: [`PENDIENTES.md`](PENDIENTES.md).
+Contexto y reglas del proyecto: [`CLAUDE.md`](CLAUDE.md). Lo que falta corregir: [`PENDIENTES.md`](PENDIENTES.md); historial de decisiones: [`DECISIONES.md`](DECISIONES.md).
 
 **Despliegue paso a paso (Supabase, Railway, Raspberry Pi, Vercel y Alexa): [`DESPLIEGUE.md`](DESPLIEGUE.md).**
 
@@ -108,7 +108,7 @@ permiso → 403; ambos con `"vista": "mostrarMensaje"`. Documentación interacti
 | `POST /aba/pedidos` | `VistaCrearPedidoReposicion.onSeleccionarProveedorClick()` | `ControladorCrearPedidoReposicion.seleccionarProveedor()` | `mostrarCatalogo` · `mostrarAlertaPedido` |
 | `POST /aba/pedidos/{codigoPedido}/lineas` | `VistaCrearPedidoReposicion.onAgregarArticuloClick()` | `ControladorCrearPedidoReposicion.agregarArticulo()` | `mostrarCatalogo` · `mostrarAlertaPedido` |
 | `POST /aba/pedidos/{codigoPedido}/emitir` | `VistaCrearPedidoReposicion.onConfirmarEmitirPedidoClick()` | `ControladorCrearPedidoReposicion.confirmarEmitirPedido()` | `mostrarResumenPedido` · `mostrarAlertaPedido` |
-| `GET /aba/pedidos/{codigoPedido}/pdf` | botón «Imprimir PDF» del resumen | infraestructura `aba/documento_pdf.py` (sin operación en el diagrama) | PDF · 404 `mostrarAlertaPedido` |
+| `GET /aba/pedidos/{codigoPedido}/pdf` | botón «Imprimir PDF» del resumen | `ControladorCrearPedidoReposicion.generarPdf(pedido)` | PDF · 404 `mostrarAlertaPedido` |
 | `GET /fin/ordenes-pendientes` | `VistaEmitirFacturaInterna.onSolicitarOrdenesPendientesClick()` | `ControladorEmitirFacturaInterna.solicitarOrdenesPendientes()` | `mostrarOrdenesPendientes` |
 | `POST /fin/ordenes-pendientes/seleccion` | `VistaEmitirFacturaInterna.onSeleccionarOrdenClick()` | `ControladorEmitirFacturaInterna.seleccionarOrden()` | `mostrarOrdenesPendientes` (con `ordenSeleccionada`) · `mostrarAlertaFacturacion` |
 | `POST /fin/comprobantes` | `VistaEmitirFacturaInterna.onEmitirComprobanteClick()` | `ControladorEmitirFacturaInterna.emitirComprobante()` | `mostrarComprobanteEmitido` · `mostrarAlertaFacturacion` |

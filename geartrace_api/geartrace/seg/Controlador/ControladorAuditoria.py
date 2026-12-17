@@ -24,7 +24,7 @@ class ControladorAuditoria:
     def filtrarAuditoria(self, datos, sesion):
         """Registros de auditoría filtrados por usuario, texto de la acción y rango de fechas.
 
-        Sin ruta todavía: la pantalla de auditoría es de la fase 8 (PENDIENTES.md, fase 3).
+        Sin ruta todavía: la pantalla de auditoría es de la fase 8 (DECISIONES.md, fase 3).
         """
         from geartrace.seg.Modelo.RegistroAuditoria import RegistroAuditoria
 

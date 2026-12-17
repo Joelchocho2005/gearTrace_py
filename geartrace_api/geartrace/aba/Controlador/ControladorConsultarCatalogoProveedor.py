@@ -32,12 +32,11 @@ class ControladorConsultarCatalogoProveedor:
     def seleccionarProveedor(self, datos, sesion):
         """Proveedores activos para elegir (cmbProveedor / cmbProveedorDestinatario) y, si `datos`
         trae uno (cmbProveedor = RUC), su catálogo. Lo usa CU-ABA-05 para llenar la lista de
-        proveedores (PENDIENTES.md, fase 4). Permiso: el de crear pedidos hasta que la fase 8
-        defina el de consultar catálogos.
+        proveedores. Permiso propio: consultar_catalogo_proveedor (Gerente y Bodeguero).
         """
         from geartrace.aba.Modelo.Proveedor import Proveedor
 
-        self.validarRol.validarRol(datos.usuario, permisos.CREAR_PEDIDO_REPOSICION)
+        self.validarRol.validarRol(datos.usuario, permisos.CONSULTAR_CATALOGO_PROVEEDOR)
         activos = sesion.scalars(select(Proveedor).where(Proveedor.activo.is_(True))
                                  .order_by(Proveedor.razonSocial)).all()
         respuesta = {"vista": "mostrarCatalogoProveedor",

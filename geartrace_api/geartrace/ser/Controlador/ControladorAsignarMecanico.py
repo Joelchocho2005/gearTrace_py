@@ -26,7 +26,7 @@ class ControladorAsignarMecanico:
 
     def asignarMecanicoDisponible(self, codigoOrden, sesion):
         """Asigna a la OT el mecánico de self.mecanico (el que eligió el gerente) o, si no hay,
-        el primero disponible. No cambia Mecanico.disponible (PENDIENTES.md, decisión 15).
+        el primero disponible. No cambia Mecanico.disponible (DECISIONES.md, decisión 15).
         No confirma la transacción: lo hace quien orquesta (confirmarOrden)."""
         from geartrace.ser.Modelo.Mecanico import Mecanico
         from geartrace.ser.Modelo.OrdenDeTrabajo import OrdenDeTrabajo

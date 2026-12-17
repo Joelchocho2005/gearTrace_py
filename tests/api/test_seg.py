@@ -12,7 +12,7 @@ def test_iniciar_sesion_entrega_token_rol_y_permisos(cliente, sesion_bd):
     r = cliente.post("/seg/sesion", json={"nombreUsuario": "contador", "contrasena": "Contador#2026"})
     cuerpo = r.json()
     assert r.status_code == 200 and cuerpo["vista"] is None and cuerpo["token"]
-    assert cuerpo["usuario"]["rol"] == "Contador" and cuerpo["permisos"] == ["emitir_factura"]
+    assert cuerpo["usuario"]["rol"] == "Contador" and sorted(cuerpo["permisos"]) == ["consultar_comprobantes", "emitir_factura"]
     assert "Inicio de sesión" in _acciones(sesion_bd)
 
 

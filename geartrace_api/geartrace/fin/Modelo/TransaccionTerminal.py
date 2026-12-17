@@ -15,7 +15,7 @@ class TransaccionTerminal(Base):
     Módulo: Gestión de Facturación y Contabilidad (FIN)
     Subpaquete: Modelo
     Estereotipo: sin estereotipo
-    El diagrama no da identificador: se usa `id` autoincremental (PENDIENTES.md).
+    El diagrama no da identificador: se usa `id` autoincremental (DECISIONES.md).
     """
 
     __tablename__ = "transaccion_terminal"

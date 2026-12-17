@@ -1,7 +1,7 @@
 """código del pedido en cascada: el borrador cambia BOR-... por PED-YYYY-NNN al emitirse
 
 Las FK que apuntan a aba.pedido_reposicion."codigoPedido" pasan a ON UPDATE CASCADE
-(PENDIENTES.md, fase 3).
+(DECISIONES.md, fase 3).
 
 Revisión: 0004
 Anterior: 0003

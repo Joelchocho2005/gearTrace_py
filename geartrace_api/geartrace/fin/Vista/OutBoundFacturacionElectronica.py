@@ -14,7 +14,7 @@ class OutBoundFacturacionElectronica:
         self.firmaElectronica = None
         self.motivoAnulacion = None
 
-    # Frontera local sin red (PENDIENTES.md, decisión 2): el comprobante lo emite el propio taller
+    # Frontera local sin red (DECISIONES.md, decisión 2): el comprobante lo emite el propio taller
     # y no se conecta a ningún servicio tributario. No se usa en el flujo de CU-FIN-01.
 
     def enviarComprobanteElectronico(self, comprobante):

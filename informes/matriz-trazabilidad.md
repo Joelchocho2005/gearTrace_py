@@ -18,7 +18,7 @@ Generada por `herramientas/matriz_trazabilidad.py` (no editar a mano): las clase
 | ALT 3.2 | RF-INV-08 | Stock ≤ mínimo: aviso de inventario crítico | `test_cu_ext_01_alexa.py::test_alexa_stock_bajo_avisa_inventario_critico`<br>`test_cu_inv_07.py::test_cu_inv_07_alt_3_2_stock_bajo` | `test_gui_inv_07.py::test_inv_3_alt_3_2_stock_bajo` |
 | EX 4.1 | RF-INV-09 | LED sin respuesta en 2 s: aviso y la búsqueda sigue | `test_cu_inv_07.py::test_cu_inv_07_ex_4_1_led_con_error`<br>`test_cu_inv_07.py::test_cu_inv_07_ex_4_1_led_sin_respuesta_a_tiempo`<br>`test_cu_inv_07.py::test_cu_inv_07_ex_4_1_servicio_led_apagado_rnf_dis_01` | `test_gui_inv_07.py::test_inv_4_ex_4_1_luz_sin_respuesta` |
 
-Otras pruebas del CU (roles, robustez, apagado del LED): `test_cu_inv_07.py::test_cu_inv_07_roles_sin_permiso`, `test_cu_inv_07_apagado.py::test_localizar_marca_el_indicador_encendido`, `test_cu_inv_07_apagado.py::test_led_sin_confirmar_no_marca_encendido`, `test_cu_inv_07_apagado.py::test_confirmar_retiro_apaga`, `test_cu_inv_07_apagado.py::test_confirmar_retiro_led_caido_avisa_y_sigue_encendido`, `test_cu_inv_07_apagado.py::test_confirmar_retiro_indice_inexistente`, `test_cu_inv_07_apagado.py::test_confirmar_retiro_requiere_sesion`, `test_cu_inv_07_apagado.py::test_planificador_apaga_al_vencer_tiempo_limite`, `test_cu_inv_07_apagado.py::test_planificador_reintenta_si_el_led_no_responde`, `test_cu_inv_07_apagado.py::test_planificador_olvida_el_led_apagado_por_el_usuario`, `test_cu_inv_07_apagado.py::test_lifespan_arranca_y_detiene_el_planificador`, `test_cu_inv_07_extremo_a_extremo.py::test_rnf_per_01_50_busquedas_percentil_95`, `test_robustez_cu.py::test_cu_inv_07_articulo_sin_caja_avisa_sin_led`, `test_robustez_cu.py::test_cu_inv_07_caja_sin_indicador_avisa_sin_led`
+Otras pruebas del CU (roles, robustez, apagado del LED): `test_cu_inv_07.py::test_cu_inv_07_roles_sin_permiso`, `test_cu_inv_07_apagado.py::test_localizar_marca_el_indicador_encendido`, `test_cu_inv_07_apagado.py::test_led_sin_confirmar_no_marca_encendido`, `test_cu_inv_07_apagado.py::test_confirmar_retiro_apaga`, `test_cu_inv_07_apagado.py::test_confirmar_retiro_solo_gerente_y_bodeguero`, `test_cu_inv_07_apagado.py::test_confirmar_retiro_led_caido_avisa_y_sigue_encendido`, `test_cu_inv_07_apagado.py::test_confirmar_retiro_indice_inexistente`, `test_cu_inv_07_apagado.py::test_confirmar_retiro_requiere_sesion`, `test_cu_inv_07_apagado.py::test_planificador_apaga_al_vencer_tiempo_limite`, `test_cu_inv_07_apagado.py::test_planificador_cuenta_desde_el_encendido_aunque_la_api_se_reinicie`, `test_cu_inv_07_apagado.py::test_planificador_reintenta_si_el_led_no_responde`, `test_cu_inv_07_apagado.py::test_planificador_sin_fecha_cuenta_desde_que_lo_ve`, `test_cu_inv_07_apagado.py::test_planificador_olvida_el_led_apagado_por_el_usuario`, `test_cu_inv_07_apagado.py::test_lifespan_arranca_y_detiene_el_planificador`, `test_cu_inv_07_extremo_a_extremo.py::test_rnf_per_01_50_busquedas_percentil_95`, `test_robustez_cu.py::test_cu_inv_07_articulo_sin_caja_avisa_sin_led`, `test_robustez_cu.py::test_cu_inv_07_caja_sin_indicador_avisa_sin_led`
 
 | Clase del diagrama | Subpaquete | Archivo |
 |---|---|---|
@@ -36,7 +36,7 @@ Otras pruebas del CU (roles, robustez, apagado del LED): `test_cu_inv_07.py::tes
 
 | RNF | Resultado medido | Estado |
 |---|---|---|
-| RNF-PER-01 | p95 21 ms (mediana 15 ms, máximo 25 ms); 50 de 50 en ≤ 2 s; 50 encendidos confirmados en led_local.db | ✅ |
+| RNF-PER-01 | p95 21 ms (mediana 14 ms, máximo 42 ms); 50 de 50 en ≤ 2 s; 50 encendidos confirmados en led_local.db | ✅ |
 | RNF-DIS-01 | 60 de 60 completas (100%), 60 con aviso, 60 de 60 en ≤ 2 s | ✅ |
 | RNF-USA-01 | 6 de 6 pantallas sin scroll horizontal a 320 px | ✅ |
 
@@ -121,7 +121,7 @@ Otras pruebas del CU (roles, robustez, apagado del LED): `test_cu_aba_05.py::tes
 
 | RNF | Resultado medido | Estado |
 |---|---|---|
-| RNF-COM-01 | máximo 69 ms (mediana 56 ms) | ✅ |
+| RNF-COM-01 | máximo 69 ms (mediana 58 ms) | ✅ |
 | RNF-PER-04 | consulta catalogo p95 229 ms; localizar articulo p95 321 ms; emitir pedido p95 319 ms | ✅ |
 | RNF-USA-01 | 6 de 6 pantallas sin scroll horizontal a 320 px | ✅ |
 
@@ -151,7 +151,7 @@ Otras pruebas del CU (roles, robustez, apagado del LED): `test_cu_fin_01.py::tes
 
 | RNF | Resultado medido | Estado |
 |---|---|---|
-| RNF-SEC-02 | 18 de 48 verificadas, 30 pendientes (5 operaciones sin implementar), 0 fallas | 🟡 |
+| RNF-SEC-02 | 24 de 48 verificadas, 24 pendientes (5 operaciones sin implementar), 0 fallas | 🟡 |
 | RNF-SEC-03 | 20 de 20 emisiones en auditoría (20 con usuario); UPDATE rechazado, DELETE rechazado en PostgreSQL | 🟡 |
-| RNF-COM-01 | máximo 69 ms (mediana 56 ms) | ✅ |
+| RNF-COM-01 | máximo 69 ms (mediana 58 ms) | ✅ |
 | RNF-USA-01 | 6 de 6 pantallas sin scroll horizontal a 320 px | ✅ |

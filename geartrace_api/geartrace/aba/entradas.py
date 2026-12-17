@@ -23,6 +23,10 @@ class EntradaConfirmarEmitirPedido(EntradaConUsuario):
     codigoPedido: str = ""
 
 
+class EntradaGenerarPdf(EntradaConUsuario):
+    """Solo el usuario autenticado: ControladorCrearPedidoReposicion.generarPdf(pedido) valida su rol."""
+
+
 class EntradaSeleccionarProveedorCatalogo(EntradaConUsuario):
     """VistaConsultarCatalogoProveedor.cmbProveedor (RUC; vacío = solo la lista de proveedores)."""
 

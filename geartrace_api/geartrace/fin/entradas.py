@@ -16,3 +16,9 @@ class EntradaOrdenSeleccionada(EntradaConUsuario):
 
 class EntradaGenerarPdf(EntradaConUsuario):
     pass
+
+
+class EntradaConsultarComprobantes(EntradaConUsuario):
+    """VistaConsultarComprobantes.txtFiltroClienteOEstado (cédula/RUC o estado; vacío = todos)."""
+
+    txtFiltroClienteOEstado: str = ""

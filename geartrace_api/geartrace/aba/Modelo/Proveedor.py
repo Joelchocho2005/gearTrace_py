@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from geartrace.inv.Modelo.Articulo import Articulo
 
 # Tabla de asociación (sin clase propia) que implementa la asociación navegable
-# Proveedor → Articulo: el catálogo del proveedor (PENDIENTES.md, decisión 8).
+# Proveedor → Articulo: el catálogo del proveedor (DECISIONES.md, decisión 8).
 proveedor_articulo = Table(
     "proveedor_articulo",
     Base.metadata,

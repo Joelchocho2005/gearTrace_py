@@ -31,7 +31,7 @@ class ControladorGenerarCargoRepuesto:
 
     def calcularCargoRepuesto(self, sesion):
         """Repuestos de la OT de self.cargo: Σ cantidadRepuesto × Articulo.precioUnitario
-        (PENDIENTES.md, decisión 11)."""
+        (DECISIONES.md, decisión 11)."""
         orden = sesion.get(OrdenDeTrabajo, self.cargo.codigoOrden)
         usados = [a for a in (orden.actividadesServicio if orden else [])
                   if a.codigoRepuesto and (a.cantidadRepuesto or 0) > 0]

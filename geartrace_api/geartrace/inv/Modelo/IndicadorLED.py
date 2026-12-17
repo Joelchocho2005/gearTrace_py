@@ -1,6 +1,7 @@
 """IndicadorLED: clase del diagrama «INV - Inventario y Almacén». Entidad ORM (tabla inv.indicador_led)."""
 from __future__ import annotations
 
+from datetime import datetime
 from typing import TYPE_CHECKING
 
 from sqlalchemy import ForeignKey, select
@@ -17,7 +18,9 @@ class IndicadorLED(Base):
     Módulo: Gestión de Inventario y Almacén (INV)
     Subpaquete: Modelo
     Estereotipo: sin estereotipo
-    Relaciones: parte de Caja (composición). tiempoLimite en segundos (PENDIENTES.md, 16).
+    Relaciones: parte de Caja (composición). tiempoLimite en segundos.
+    fechaEncendido: hora local del taller en que la Raspberry confirmó el encendido (None si está
+    apagado); el Planificador cuenta tiempoLimite desde ahí (cambio D2 del diagrama, PENDIENTES.md).
     """
 
     __tablename__ = "indicador_led"
@@ -28,6 +31,7 @@ class IndicadorLED(Base):
     colorHex: Mapped[str] = mapped_column(default="#FFFFFF")
     encendido: Mapped[bool] = mapped_column(default=False)
     tiempoLimite: Mapped[int] = mapped_column(default=30)
+    fechaEncendido: Mapped[datetime | None]
 
     # FK de la composición Caja → IndicadorLED
     codigoCaja: Mapped[str] = mapped_column(ForeignKey("inv.caja.codigoCaja"))

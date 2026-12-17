@@ -1,7 +1,7 @@
 """Navegación por rol (REQ-IU-03): el menú solo muestra lo que el rol puede usar.
 
-Infraestructura del front. El grupo implementa únicamente sus 4 casos de uso, así que el menú tiene
-solo esas pantallas; cada una se muestra según el permiso que exige su Controlador en la API
+Infraestructura del front. El menú tiene las pantallas de los 4 casos de uso del grupo y «Consultar
+comprobantes» (RNF-SEC-02: el Cliente ve los suyos); cada una se muestra según el permiso que exige su Controlador en la API
 (seg/permisos.py), que llega al iniciar sesión. Las demás Vistas del diagrama existen como clases
 (lo exige test_nombres_diagrama.py) pero no tienen pantalla.
 """
@@ -32,6 +32,7 @@ MODULOS: dict[str, tuple[str, list[Opcion]]] = {
     ]),
     "fin": ("Facturación y Contabilidad", [
         Opcion("Emitir factura interna", "/fin/emitir-factura-interna", "emitir_factura"),
+        Opcion("Consultar comprobantes", "/fin/consultar-comprobantes", "consultar_comprobantes"),
     ]),
     "cli": ("Clientes", []),
     "seg": ("Usuarios y Seguridad", []),

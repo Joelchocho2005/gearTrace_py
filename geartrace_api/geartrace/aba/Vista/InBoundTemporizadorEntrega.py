@@ -13,5 +13,12 @@ class InBoundTemporizadorEntrega:
         self.fechaVerificacion = None
         self.pedidosVencidosDetectados = None
 
-    def recibirEventoVerificacionPlazo(self, fecha):
-        raise NotImplementedError("Fase 8")
+    def recibirEventoVerificacionPlazo(self, fecha, sesion):
+        """Lo dispara el Planificador de Agentes Tiempo una vez al día."""
+        from geartrace.aba.Controlador.ControladorNotificarRetrasoEntrega import ControladorNotificarRetrasoEntrega
+        from geartrace.aba.Vista.OutBoundNotificacionRetraso import OutBoundNotificacionRetraso
+
+        self.fechaVerificacion = fecha
+        controlador = ControladorNotificarRetrasoEntrega(notificacionRetraso=OutBoundNotificacionRetraso())
+        self.pedidosVencidosDetectados = controlador.verificarPlazos(fecha, sesion)
+        return self.pedidosVencidosDetectados

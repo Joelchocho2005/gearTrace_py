@@ -86,7 +86,8 @@ python3 -c "import secrets; print(secrets.token_urlsafe(48))"
 ### 1.3 Crear esquemas, tablas, RLS y usuarios (desde tu PC)
 Las migraciones de Alembic crean los 6 esquemas y las 35 tablas (`0001`, `0002`), el trigger que hace
 inalterable `seg.registro_auditoria` (`0003`), las FK en cascada del pedido (`0004`) y **RLS en todas las
-tablas** (`0005`). `datos_demo.py` carga roles, permisos, un usuario por rol y los datos de demostración.
+tablas** (`0005`), y la fecha de encendido del indicador LED (`0006`). `datos_demo.py` carga roles, permisos,
+un usuario por rol y los datos de demostración; si la base ya existía, solo agrega los permisos que falten.
 
 Con `GEARTRACE_ENTORNO=produccion` **no** se usan las contraseñas de demostración del repositorio: cada
 usuario recibe la que pongas en `CLAVE_INICIAL_<USUARIO>` o una aleatoria, que se muestra **una sola vez**.
@@ -100,7 +101,7 @@ export GEARTRACE_ENTORNO=produccion
 export CLAVE_INICIAL_GERENTE='...'  CLAVE_INICIAL_MECANICO='...'  CLAVE_INICIAL_BODEGUERO='...'  CLAVE_INICIAL_CONTADOR='...'
 herramientas/iniciar_bd.sh
 ```
-Salida esperada: `Running upgrade ... -> 0005`, la lista «Usuarios creados (anote estas contraseñas...)» y
+Salida esperada: `Running upgrade ... -> 0006`, la lista «Usuarios creados (anote estas contraseñas...)» y
 `Datos de demostración listos en postgresql+psycopg://postgres.<ref>:***@...`. **Copia las contraseñas
 ahora** a la hoja de valores. Luego cierra la terminal (o `unset DATABASE_URL GEARTRACE_ENTORNO`) para que
 tu PC vuelva a usar la base local del `.env`.
@@ -113,7 +114,7 @@ SELECT schemaname, tablename, rowsecurity FROM pg_tables
 WHERE schemaname IN ('seg','cli','inv','ser','aba','fin') ORDER BY 1, 2;
 
 SELECT count(*) FROM seg.usuario;          -- 6
-SELECT version_num FROM public.alembic_version;   -- 0005
+SELECT version_num FROM public.alembic_version;   -- 0006
 ```
 En **Project Settings → Data API → Exposed schemas** deja solo `public` (no agregues `seg`, `inv`...):
 GearTrace no usa la API REST de Supabase; solo la API de Railway se conecta, como `postgres`.
@@ -198,7 +199,7 @@ mientras tanto: mientras no existan, la búsqueda funciona y avisa «El indicado
 
 ### 3.4 Verificar
 - **Deployments**: el último debe quedar *Active*. En los registros del *pre-deploy* aparecen las migraciones
-  de Alembic (o nada si ya estaba en 0005) y en *Deploy Logs*: `Uvicorn running on http://0.0.0.0:...`.
+  de Alembic (o nada si ya estaba en 0006) y en *Deploy Logs*: `Uvicorn running on http://0.0.0.0:...`.
 - Desde tu PC:
 ```bash
 curl https://<app>.up.railway.app/salud
@@ -467,6 +468,15 @@ Amazon autentica cada petición con su firma, la API la verifica, y la búsqueda
 | 10 | Echo: «Alexa, pregunta a gear trace dónde está el filtro de aceite» | Respuesta hablada y LED encendido |
 | 11 | GitHub → Actions → *Respaldo diario* → Run workflow | Artefacto `.dump` |
 | 12 | Desconectar y reconectar la Raspberry de la corriente | En ≤ 2 min vuelven LED y túnel solos (prueba 2 otra vez) |
+
+### Medir los tiempos en producción (RNF-PER-01)
+Con todo encendido, desde tu PC (enciende el LED de verdad y lo apaga al final):
+```bash
+python herramientas/medir_produccion.py --api https://<tu-api>.up.railway.app --usuario bodeguero --contrasena '<clave>'
+```
+Debe terminar con `RNF-PER-01: CUMPLE` (Localizar + LED en ≤ 2 s) y deja `informes/datos/RNF-PER-01-produccion.json`.
+Las alertas diarias de inventario crítico y de entregas retrasadas aparecen en *Deploy Logs* de Railway con
+el texto `Inventario crítico:` o `Entrega retrasada:`.
 
 ### Problemas frecuentes
 

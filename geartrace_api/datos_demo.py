@@ -54,6 +54,10 @@ ROLES = [
     ("Proveedor", "Responde órdenes de compra e informa entregas", "proveedor", "Proveedor#2026"),
 ]
 
+# El Usuario «cliente» es la cuenta de María Fernanda Ortiz: el mismo correo que su Cliente, que es como
+# ControladorConsultarComprobantes sabe qué comprobantes son suyos (RNF-SEC-02).
+CORREO_USUARIO = {"cliente": "mfortiz@correo.ec"}
+
 CAJAS = [  # (codigoCaja, estante, descripción, indiceLed)
     ("CAJA-A", "A", "Estante A · filtros", 0),
     ("CAJA-B", "B", "Estante B · frenos", 1),
@@ -159,7 +163,8 @@ def cargar(sesion: Session, mostrar_contrasenas: bool = False, produccion: bool 
             if produccion:
                 contrasena = _contrasena_produccion(nombre_usuario)
             creados.append((nombre_rol, nombre_usuario, contrasena))
-            sesion.add(clase(nombreUsuario=nombre_usuario, correo=f"{nombre_usuario}@geartrace.local",
+            correo = CORREO_USUARIO.get(nombre_usuario, f"{nombre_usuario}@geartrace.local")
+            sesion.add(clase(nombreUsuario=nombre_usuario, correo=correo,
                              contrasenaCifrada=_cifrar(contrasena), activo=True, idRol=rol.idRol, **extra))
             sesion.flush()
         for nombre_permiso in PERMISOS_POR_ROL.get(nombre_rol, []):

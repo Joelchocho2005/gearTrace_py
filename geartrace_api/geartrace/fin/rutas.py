@@ -7,10 +7,12 @@ from sqlalchemy.orm import Session
 
 from geartrace.cli.Controlador.ControladorGestionarClientes import ControladorGestionarClientes
 from geartrace.cli.Controlador.ControladorNotificacionesServicio import ControladorNotificacionesServicio
+from geartrace.fin.Controlador.ControladorConsultarComprobantes import ControladorConsultarComprobantes
 from geartrace.fin.Controlador.ControladorEmitirFacturaInterna import ControladorEmitirFacturaInterna
 from geartrace.fin.Controlador.ControladorGenerarCargoRepuesto import ControladorGenerarCargoRepuesto
 from geartrace.fin.Controlador.ControladorGenerarCargoServicio import ControladorGenerarCargoServicio
-from geartrace.fin.entradas import EntradaGenerarPdf, EntradaOrdenSeleccionada, EntradaSolicitarOrdenesPendientes
+from geartrace.fin.entradas import (EntradaConsultarComprobantes, EntradaGenerarPdf, EntradaOrdenSeleccionada,
+                                    EntradaSolicitarOrdenesPendientes)
 from geartrace.fin.Vista.OutBoundFacturacionElectronica import OutBoundFacturacionElectronica
 from geartrace.nucleo_comun.base_datos import obtenerSesion
 from geartrace.seg.Controlador.ControladorAuditoria import ControladorAuditoria
@@ -74,3 +76,29 @@ def ruta_generar_pdf(numeroComprobante: str, usuario=Depends(usuario_actual), se
                             status_code=404)
     return Response(pdf, media_type="application/pdf",
                     headers={"Content-Disposition": f'inline; filename="{numeroComprobante}.pdf"'})
+
+
+def crear_controlador_consultar_comprobantes() -> ControladorConsultarComprobantes:
+    return ControladorConsultarComprobantes(
+        gestionarClientes=ControladorGestionarClientes(validarRol=ControladorValidarRol()),
+        validarRol=ControladorValidarRol())
+
+
+@router.get("/comprobantes")
+def ruta_consultar_comprobantes(txtFiltroClienteOEstado: str = "", usuario=Depends(usuario_actual),
+                                sesion: Session = Depends(obtenerSesion),
+                                controlador: ControladorConsultarComprobantes = Depends(
+                                    crear_controlador_consultar_comprobantes)):
+    """VistaConsultarComprobantes.onConsultarComprobantesClick() → consultarComprobantes()."""
+    datos = EntradaConsultarComprobantes(txtFiltroClienteOEstado=txtFiltroClienteOEstado)
+    datos.usuario = usuario
+    return controlador.consultarComprobantes(datos, sesion)
+
+
+@router.get("/comprobantes/{numeroComprobante}")
+def ruta_obtener_comprobante(numeroComprobante: str, usuario=Depends(usuario_actual),
+                             sesion: Session = Depends(obtenerSesion),
+                             controlador: ControladorConsultarComprobantes = Depends(
+                                 crear_controlador_consultar_comprobantes)):
+    """Detalle de un comprobante → ControladorConsultarComprobantes.obtenerComprobante(numero)."""
+    return controlador.obtenerComprobante(numeroComprobante, EntradaConsultarComprobantes(usuario=usuario), sesion)

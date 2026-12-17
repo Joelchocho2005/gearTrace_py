@@ -30,4 +30,4 @@ def crear_controlador_localizar_articulo(tiraLed=None) -> ControladorLocalizarAr
 
 
 def crear_controlador_apagar_indicador(tiraLed=None) -> ControladorApagarIndicadorLed:
-    return ControladorApagarIndicadorLed(tiraLed=tiraLed or crear_tira_led())
+    return ControladorApagarIndicadorLed(tiraLed=tiraLed or crear_tira_led(), validarRol=ControladorValidarRol())

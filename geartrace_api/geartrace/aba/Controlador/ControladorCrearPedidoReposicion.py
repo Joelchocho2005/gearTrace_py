@@ -2,12 +2,17 @@
 from __future__ import annotations
 
 import secrets
+from datetime import timedelta
 from decimal import Decimal
 from typing import TYPE_CHECKING
+
+from sqlalchemy import or_, select
 
 from geartrace.aba.Modelo.LineaPedido import LineaPedido
 from geartrace.aba.Modelo.PedidoReposicion import ESTADO_BORRADOR, PedidoReposicion
 from geartrace.aba.Modelo.Proveedor import Proveedor
+from geartrace.nucleo_comun import configuracion
+from geartrace.nucleo_comun.documentos_pdf import generar_pdf, html_documento
 from geartrace.seg import permisos
 
 if TYPE_CHECKING:
@@ -98,15 +103,39 @@ class ControladorCrearPedidoReposicion:
         self.proveedor = sesion.get(Proveedor, (datos.cmbProveedorDestinatario or "").strip())
         if self.proveedor is None or not self.proveedor.activo:
             return {"vista": "mostrarAlertaPedido", "texto": TEXTO_PROVEEDOR_INVALIDO}
-        # 3. «create» PedidoReposicion (borrador con código provisional, PENDIENTES.md fase 3)
+        _borrar_borradores_abandonados(sesion)
+        # 3. «create» PedidoReposicion: borrador con código provisional BOR-…; fechaEmision guarda cuándo se
+        # creó el borrador hasta que emitir() le pone la fecha de emisión real.
         self.pedidoReposicion = PedidoReposicion(
             codigoPedido=f"BOR-{secrets.token_hex(4).upper()}", ruc=self.proveedor.ruc,
-            estado=ESTADO_BORRADOR, total=Decimal("0.00"))
+            estado=ESTADO_BORRADOR, total=Decimal("0.00"), fechaEmision=configuracion.ahora())
         sesion.add(self.pedidoReposicion)
         sesion.commit()
         catalogo = self.consultarCatalogoProveedor.obtenerCatalogo(self.proveedor)
         # 4. mostrarCatalogo()
         return _respuesta("mostrarCatalogo", self.pedidoReposicion, catalogo=[_articulo(a) for a in catalogo])
+
+    def generarPdf(self, pedido, datos, sesion):
+        """PDF imprimible del pedido emitido (RNF-COM-01: ≤ 3 s, legible sin instalar nada). `pedido` es
+        el código o el PedidoReposicion. Devuelve los bytes, o None si no existe o sigue en borrador.
+        Operación nueva (cambio D3 del diagrama, PENDIENTES.md)."""
+        self.validarRol.validarRol(datos.usuario, permisos.CREAR_PEDIDO_REPOSICION)
+        if not isinstance(pedido, PedidoReposicion):
+            pedido = sesion.get(PedidoReposicion, (pedido or "").strip())
+        if pedido is None or pedido.estado == ESTADO_BORRADOR:
+            return None
+        self.pedidoReposicion = pedido
+        fecha = pedido.fechaEmision.strftime("%d/%m/%Y %H:%M") if pedido.fechaEmision else ""
+        html = html_documento(
+            titulo=f"Pedido de reposición {pedido.codigoPedido}",
+            datos=[("Proveedor", f"{pedido.proveedor.razonSocial} (RUC {pedido.proveedor.ruc})"),
+                   ("Fecha de emisión", fecha), ("Estado", pedido.estado or "")],
+            columnas=["Código", "Artículo", "Cantidad", "Precio unitario", "Subtotal"],
+            filas=[[l.codigoArticulo, l.articulo.nombre if l.articulo else "", str(l.cantidad),
+                    f"$ {l.precioUnitario}", f"$ {l.subtotal}"] for l in pedido.lineasPedido],
+            total=f"$ {pedido.total}",
+        )
+        return generar_pdf(html)
 
     def validarCantidad(self, cantidad):
         """ALT 3.1: True solo si es un entero positivo (rechaza vacío, cero, negativos y decimales)."""
@@ -125,6 +154,22 @@ TEXTO_FUERA_DE_CATALOGO = "El artículo no pertenece al catálogo del proveedor.
 TEXTO_CANTIDAD_SUMADA = "{nombre} ya estaba en el pedido: se sumó la cantidad."
 TEXTO_SIN_LINEAS = "Debe ingresar al menos un artículo para poder generar el pedido"
 TEXTO_ERROR_GUARDAR = "Error al guardar el pedido. Intente nuevamente"
+
+
+HORAS_BORRADOR_ABANDONADO = 24
+
+
+def _borrar_borradores_abandonados(sesion) -> None:
+    """Borra los borradores (BOR-…) de hace más de HORAS_BORRADOR_ABANDONADO: pedidos que alguien empezó y
+    nunca emitió. Se hace al crear un borrador nuevo, así no hace falta otra tarea del Planificador."""
+    limite = configuracion.ahora() - timedelta(hours=HORAS_BORRADOR_ABANDONADO)
+    viejos = sesion.scalars(select(PedidoReposicion).where(
+        PedidoReposicion.estado == ESTADO_BORRADOR,
+        or_(PedidoReposicion.fechaEmision.is_(None), PedidoReposicion.fechaEmision < limite))).all()
+    for pedido in viejos:
+        sesion.delete(pedido)  # sus líneas se borran en cascada (delete-orphan)
+    if viejos:
+        sesion.commit()
 
 
 def _cargar_borrador(controlador, codigoPedido, sesion):

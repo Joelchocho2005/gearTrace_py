@@ -9,6 +9,7 @@ PANTALLAS = {  # pantalla implementada → roles que la ven (permisos de la API)
     "/ser/registrar-orden-trabajo": {"Gerente"},
     "/aba/crear-pedido-reposicion": {"Gerente", "Bodeguero"},
     "/fin/emitir-factura-interna": {"Gerente", "Contador"},
+    "/fin/consultar-comprobantes": {"Gerente", "Contador", "Cliente"},
 }
 NO_IMPLEMENTADAS = ("/inv/configurar-indicador-led", "/ser/registrar-vehiculo", "/seg/perfil-contrasena")
 
@@ -25,15 +26,39 @@ def test_cada_rol_solo_ve_lo_suyo(abrir, rol):
         else:
             assert respuesta.status == 403, f"{rol} no debería ver {ruta}"
             expect(pagina.locator(f"#barraLateral a[href='{ruta}']")).to_have_count(0)
-    # Solo los 4 CU tienen pantalla: el menú no ofrece nada más y esas direcciones no existen
+    # Solo esas pantallas existen: el menú no ofrece nada más y las otras direcciones no existen
     assert pagina.locator("#barraLateral .gt-nav a").count() == sum(rol in r for r in PANTALLAS.values())
     for ruta in NO_IMPLEMENTADAS:
         assert pagina.goto(ruta).status == 404
 
 
-def test_cliente_no_tiene_pantallas_en_la_web_del_taller(abrir):
-    pagina = abrir("Cliente", "/")
+def test_proveedor_no_tiene_pantallas(abrir):
+    pagina = abrir("Proveedor", "/")
     expect(pagina.locator("main")).to_contain_text("no tiene pantallas en esta versión")
+
+
+def test_cliente_ve_solo_sus_comprobantes(abrir, entorno_gui):
+    from decimal import Decimal
+
+    from geartrace.fin.Modelo.Comprobante import Comprobante
+    from geartrace.nucleo_comun import configuracion
+
+    with entorno_gui.sesion_bd() as s:  # uno de María (el Usuario «cliente») y uno de otro cliente
+        for numero, cedula in (("FAC-1999-901", "0102030405"), ("FAC-1999-902", "0106070809")):
+            if s.get(Comprobante, numero) is None:
+                s.add(Comprobante(numeroComprobante=numero, cedulaCliente=cedula, estado="Pendiente de Cobro",
+                                  total=Decimal("10.00"), fechaEmision=configuracion.ahora()))
+        s.commit()
+    pagina = abrir("Cliente", "/")
+    assert pagina.url.endswith("/fin/consultar-comprobantes")
+    expect(pagina.locator("#tablaComprobantes")).to_contain_text("FAC-1999-901")
+    expect(pagina.locator("#tablaComprobantes")).not_to_contain_text("FAC-1999-902")
+    expect(pagina.locator("#txtFiltroClienteOEstado")).to_have_count(0)  # el Cliente no filtra por otros
+    gerente = abrir("Gerente", "/fin/consultar-comprobantes")
+    expect(gerente.locator("#tablaComprobantes")).to_contain_text("FAC-1999-902")
+    gerente.fill("#txtFiltroClienteOEstado", "0102030405")
+    gerente.click("#onConsultarComprobantesClick")
+    expect(gerente.locator("#tablaComprobantes")).not_to_contain_text("FAC-1999-902")
 
 
 def test_contador_entra_a_emitir_factura_en_la_web_del_taller(abrir):

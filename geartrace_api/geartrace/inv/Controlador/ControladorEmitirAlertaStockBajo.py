@@ -19,11 +19,27 @@ class ControladorEmitirAlertaStockBajo:
         self.articulo: Articulo | None = None
         self.alertaStock = alertaStock
 
-    def verificarStockMinimo(self):
-        raise NotImplementedError("Fase 8")
+    def verificarStockMinimo(self, sesion):
+        """Artículos con stockActual ≤ stockMinimo (Articulo.esStockBajo), ordenados por código."""
+        from sqlalchemy import select
 
-    def procesarVerificacionStock(self, fecha):
-        raise NotImplementedError("Fase 8")
+        from geartrace.inv.Modelo.Articulo import Articulo
+
+        articulos = sesion.scalars(select(Articulo).where(Articulo.stockActual <= Articulo.stockMinimo)
+                                   .order_by(Articulo.codigo)).all()
+        return [a for a in articulos if a.esStockBajo()]
+
+    def procesarVerificacionStock(self, fecha, sesion):
+        """Agente Tiempo (InBoundTemporizadorStock), una vez al día: alerta por cada artículo crítico.
+        Devuelve los códigos alertados."""
+        alertados = []
+        for articulo in self.verificarStockMinimo(sesion):
+            self.articulo = articulo
+            self.emitirAlerta(articulo.codigo)
+            alertados.append(articulo.codigo)
+        return alertados
 
     def emitirAlerta(self, codigoArticulo):
-        raise NotImplementedError("Fase 8")
+        """OutBoundAlertaStock.notificarStockCritico(codigo, stock) con el artículo en curso."""
+        stock = self.articulo.stockActual if self.articulo is not None and self.articulo.codigo == codigoArticulo else None
+        return self.alertaStock.notificarStockCritico(codigoArticulo, stock)

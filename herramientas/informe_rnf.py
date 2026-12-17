@@ -17,7 +17,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 DATOS = RAIZ / "informes" / "datos"
 INFORME = RAIZ / "informes" / "rnf.md"
 
-ORDEN = ["RNF-PER-01", "RNF-DIS-01", "RNF-PER-04", "RNF-PER-04-humo", "RNF-COM-01", "RNF-SEC-02", "RNF-SEC-03",
+ORDEN = ["RNF-PER-01", "RNF-PER-01-produccion", "RNF-DIS-01", "RNF-PER-04", "RNF-PER-04-humo", "RNF-COM-01", "RNF-SEC-02", "RNF-SEC-03",
          "RNF-USA-01"]
 
 # RNF que no se pueden medir en el PC: dónde y cómo se verifican
@@ -75,8 +75,8 @@ def generar() -> Path:
         f"Generado por `herramientas/informe_rnf.py` el {datetime.now():%d/%m/%Y %H:%M} a partir de "
         "`informes/datos/*.json` (no editar a mano).",
         f"Equipo: {platform.system()} {platform.release()}, Python {platform.python_version()}. "
-        "API y servicio LED simulado en el mismo PC; con la Raspberry real se suma la latencia de la red "
-        "local (PC → Raspberry), que no se incluye aquí.",
+        "API y servicio LED simulado en el mismo PC. La latencia real (Railway → ngrok → Raspberry) la mide "
+        "`herramientas/medir_produccion.py` y aparece como «RNF-PER-01 (producción)» cuando ya se corrió.",
         "",
         "## Resumen",
         "",

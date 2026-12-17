@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from ask_sdk_core.dispatch_components import AbstractExceptionHandler, AbstractRequestHandler
 from ask_sdk_core.skill_builder import SkillBuilder
-from ask_sdk_core.utils import get_slot_value, is_intent_name, is_request_type
+from ask_sdk_core.utils import get_slot, is_intent_name, is_request_type
 
 from geartrace.nucleo_comun import configuracion
 
@@ -51,7 +51,8 @@ class LocalizarArticulo(AbstractRequestHandler):
         return is_intent_name(INTENT_LOCALIZAR)(handler_input)
 
     def handle(self, handler_input):
-        termino = get_slot_value(handler_input, SLOT_PIEZA) or ""
+        slot = get_slot(handler_input, SLOT_PIEZA)
+        termino = (slot.value if slot is not None else None) or ""
         if not termino.strip():  # CU-EXT-01 EX 2.1
             return handler_input.response_builder.speak(TEXTO_REPETIR).ask(TEXTO_REPETIR).response
         mensaje = _localizar(termino, self.sesion)

@@ -4,6 +4,8 @@ from __future__ import annotations
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse, Response
 
+from fin.Vista.VistaConsultarComprobantes import PLANTILLA as PLANTILLA_COMPROBANTES
+from fin.Vista.VistaConsultarComprobantes import VistaConsultarComprobantes
 from fin.Vista.VistaEmitirFacturaInterna import PLANTILLA as PLANTILLA_FACTURA
 from fin.Vista.VistaEmitirFacturaInterna import VistaEmitirFacturaInterna
 from nucleo_web import cliente_api, sesion_web
@@ -11,6 +13,7 @@ from nucleo_web.plantillas import pagina
 
 router = APIRouter(prefix="/fin")
 RUTA_FACTURA = "/fin/emitir-factura-interna"
+RUTA_COMPROBANTES = "/fin/consultar-comprobantes"
 
 
 @router.get("/emitir-factura-interna", response_class=HTMLResponse)
@@ -56,3 +59,18 @@ def pdf_comprobante(request: Request, numeroComprobante: str):
                             status_code=502 if r is None else r.status_code)
     return Response(r.content, media_type="application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="{numeroComprobante}.pdf"'})
+
+
+@router.get("/consultar-comprobantes", response_class=HTMLResponse)
+def pagina_consultar_comprobantes(request: Request):
+    """La tabla se llena al cargar con onConsultarComprobantesClick() (hx-trigger «load» del formulario)."""
+    sesion_web.exigir_opcion(request, RUTA_COMPROBANTES)
+    return pagina(request, PLANTILLA_COMPROBANTES, titulo="Consultar comprobantes", vista=VistaConsultarComprobantes())
+
+
+@router.post("/consultar-comprobantes/consultar", response_class=HTMLResponse)
+def consultar_comprobantes(request: Request, txtFiltroClienteOEstado: str = Form("")):
+    sesion_web.exigir_opcion(request, RUTA_COMPROBANTES)
+    vista = VistaConsultarComprobantes()
+    vista.txtFiltroClienteOEstado = txtFiltroClienteOEstado.strip()
+    return vista.onConsultarComprobantesClick()

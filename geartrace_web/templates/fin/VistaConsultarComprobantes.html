@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{# VistaConsultarComprobantes (FIN). id y name de cada control = atributo u operación de la Vista. #}
+
+{% block contenido %}
+<section class="gt-panel" aria-labelledby="tituloFiltro">
+  <form class="gt-campos" hx-post="/fin/consultar-comprobantes/consultar" hx-swap="none" hx-trigger="submit, load"
+        hx-disabled-elt="find button[type='submit']" novalidate>
+    <h2 class="gt-titulo-panel" id="tituloFiltro">Buscar comprobantes</h2>
+    {% if usuario and usuario.rol != "Cliente" %}
+    <div class="gt-campo">
+      <label class="gt-etiqueta" for="txtFiltroClienteOEstado">Cédula/RUC del cliente o estado</label>
+      <input class="gt-entrada" id="txtFiltroClienteOEstado" name="txtFiltroClienteOEstado" autocomplete="off"
+             placeholder="Ej. 0102030405 o Pendiente de Cobro" value="{{ vista.txtFiltroClienteOEstado or '' }}">
+    </div>
+    {% else %}
+    <p class="gt-ayuda">Se muestran solo los comprobantes emitidos a su nombre.</p>
+    {% endif %}
+    <div class="gt-panel__pie">
+      <button type="submit" id="onConsultarComprobantesClick" class="gt-boton gt-boton--principal">Buscar</button>
+    </div>
+  </form>
+</section>
+
+{% block mensajes %}
+<div id="mensajes" class="gt-mensajes" aria-live="polite"{% if oob %} hx-swap-oob="true"{% endif %}>{% if texto %}<p class="gt-aviso" role="alert">{{ texto }}</p>{% endif %}</div>
+{% endblock %}
+
+{% block panelComprobantes %}
+<section id="panelComprobantes" class="gt-panel gt-separacion-6" aria-labelledby="tituloComprobantes"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <h2 class="gt-titulo-panel" id="tituloComprobantes">Comprobantes</h2>
+  <div class="gt-tabla-contenedor">
+    <table id="tablaComprobantes" class="gt-tabla">
+      <thead><tr><th scope="col">Número</th><th scope="col">Fecha</th><th scope="col">Orden</th>
+        <th scope="col">Cliente</th><th scope="col">Estado</th><th scope="col" class="gt-num">Total</th></tr></thead>
+      <tbody>
+        {% for c in vista.tablaComprobantes or [] %}
+        <tr><td class="gt-codigo">{{ c.numeroComprobante }}</td><td>{{ c.fechaEmision | fecha(false) }}</td>
+          <td class="gt-codigo">{{ c.codigoOrden or "—" }}</td><td>{{ c.cedulaCliente or "—" }}</td>
+          <td>{{ c.estado }}</td><td class="gt-num">{{ c.total | moneda }}</td></tr>
+        {% else %}
+        <tr class="gt-vacio"><td colspan="6">No hay comprobantes.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% endblock %}

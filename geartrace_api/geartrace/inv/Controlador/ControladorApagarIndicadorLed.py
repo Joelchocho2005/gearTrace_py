@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from geartrace.inv.Modelo.IndicadorLED import IndicadorLED
     from geartrace.inv.Vista.OutBoundTiraLed import OutBoundTiraLed
+    from geartrace.seg.Controlador.ControladorValidarRol import ControladorValidarRol
 
 
 class ControladorApagarIndicadorLed:
@@ -15,12 +16,18 @@ class ControladorApagarIndicadorLed:
     Estereotipo: sin estereotipo
     """
 
-    def __init__(self, tiraLed: OutBoundTiraLed | None = None) -> None:
+    def __init__(self, tiraLed: OutBoundTiraLed | None = None,
+                 validarRol: ControladorValidarRol | None = None) -> None:
         self.indicadorLED: IndicadorLED | None = None
         self.tiraLed = tiraLed
+        self.validarRol = validarRol  # dependencia hacia ControladorValidarRol (cambio D1 del diagrama, PENDIENTES.md)
 
     def confirmarRetiro(self, datos, sesion):
-        """VistaApagarIndicadorLed.onConfirmarRetiroClick(): el usuario ya retiró el artículo."""
+        """VistaApagarIndicadorLed.onConfirmarRetiroClick(): el usuario ya retiró el artículo.
+        Solo Gerente y Bodeguero (permiso apagar_indicador_led)."""
+        from geartrace.seg import permisos
+
+        self.validarRol.validarRol(datos.usuario, permisos.APAGAR_INDICADOR_LED)
         apagado = self.apagarIndicador(datos.indiceLed, sesion)
         if self.indicadorLED is None:
             return {"vista": "mostrarMensaje", "texto": TEXTO_NO_EXISTE.format(indice=datos.indiceLed)}
@@ -48,6 +55,7 @@ class ControladorApagarIndicadorLed:
         if not getattr(respuesta, "confirmado", False):
             return False
         self.indicadorLED.encendido = False
+        self.indicadorLED.fechaEncendido = None
         sesion.commit()
         return True
 

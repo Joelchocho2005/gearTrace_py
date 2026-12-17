@@ -7,9 +7,8 @@ from sqlalchemy.orm import Session
 
 from geartrace.aba.Controlador.ControladorConsultarCatalogoProveedor import ControladorConsultarCatalogoProveedor
 from geartrace.aba.Controlador.ControladorCrearPedidoReposicion import ControladorCrearPedidoReposicion
-from geartrace.aba.documento_pdf import pdf_pedido
-from geartrace.aba.entradas import (EntradaAgregarArticulo, EntradaConfirmarEmitirPedido, EntradaSeleccionarProveedor,
-                                    EntradaSeleccionarProveedorCatalogo)
+from geartrace.aba.entradas import (EntradaAgregarArticulo, EntradaConfirmarEmitirPedido, EntradaGenerarPdf,
+                                    EntradaSeleccionarProveedor, EntradaSeleccionarProveedorCatalogo)
 from geartrace.inv.Controlador.ControladorConsultarInventario import ControladorConsultarInventario
 from geartrace.nucleo_comun.base_datos import obtenerSesion
 from geartrace.seg.Controlador.ControladorValidarRol import ControladorValidarRol
@@ -73,9 +72,10 @@ def ruta_confirmar_emitir_pedido(codigoPedido: str, usuario=Depends(usuario_actu
 
 
 @router.get("/pedidos/{codigoPedido}/pdf")
-def ruta_pdf_pedido(codigoPedido: str, usuario=Depends(usuario_actual), sesion: Session = Depends(obtenerSesion)):
-    """PDF imprimible del pedido emitido (RNF-COM-01). Infraestructura: ver aba/documento_pdf.py."""
-    pdf = pdf_pedido(codigoPedido, usuario, sesion)
+def ruta_pdf_pedido(codigoPedido: str, usuario=Depends(usuario_actual), sesion: Session = Depends(obtenerSesion),
+                    controlador: ControladorCrearPedidoReposicion = Depends(crear_controlador_crear_pedido)):
+    """Botón «Imprimir PDF» del resumen → ControladorCrearPedidoReposicion.generarPdf(pedido)."""
+    pdf = controlador.generarPdf(codigoPedido, EntradaGenerarPdf(usuario=usuario), sesion)
     if pdf is None:
         return JSONResponse({"vista": "mostrarAlertaPedido", "texto": "El pedido no existe o no ha sido emitido."},
                             status_code=404)
