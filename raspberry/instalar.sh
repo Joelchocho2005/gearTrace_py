@@ -6,9 +6,15 @@
 #   sudo NGROK_AUTHTOKEN=<token> NGROK_DOMINIO=<dominio>.ngrok-free.app raspberry/instalar.sh
 # NGROK_AUTHTOKEN y NGROK_DOMINIO solo hacen falta la primera vez (quedan en /opt/geartrace_led).
 # PYTHON=/ruta/a/python3.13 elige otro intérprete (por defecto python3.13 o python3 si ya es 3.13).
+#
+# Modo local (demostración sin Railway, DESPLIEGUE.md sección 8): sin ngrok, el servicio LED escucha en la
+# red local (0.0.0.0:8100) y la API del PC lo llama directo. No pide authtoken ni dominio:
+#   sudo MODO_LOCAL=1 raspberry/instalar.sh
+# Para volver a producción basta correrlo otra vez sin MODO_LOCAL (con NGROK_* si nunca se pusieron).
 set -euo pipefail
 [[ $EUID -eq 0 ]] || { echo "Ejecútelo con sudo: sudo raspberry/instalar.sh"; exit 1; }
 
+MODO_LOCAL="${MODO_LOCAL:-0}"
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DESTINO=/opt/geartrace_led
 CONFIG_ARRANQUE=/boot/firmware/config.txt
@@ -72,8 +78,31 @@ if [[ -n "${NGROK_DOMINIO:-}" ]]; then
         echo "NGROK_DOMINIO=$DOMINIO" >> "$DESTINO/.env"
     fi
 fi
-sed -i 's|^LED_HOST=.*|LED_HOST=127.0.0.1|' "$DESTINO/.env"   # nunca expuesto en la red local
+if [[ "$MODO_LOCAL" == "1" ]]; then
+    sed -i 's|^LED_HOST=.*|LED_HOST=0.0.0.0|' "$DESTINO/.env"     # la API del PC llega por la red local
+else
+    sed -i 's|^LED_HOST=.*|LED_HOST=127.0.0.1|' "$DESTINO/.env"   # producción: solo por el túnel de ngrok
+fi
 chmod 600 "$DESTINO/.env"
+
+if [[ "$MODO_LOCAL" == "1" ]]; then
+    echo "6/7 Modo local: sin ngrok (se detiene el túnel si estaba instalado)..."
+    systemctl disable --now geartrace-ngrok-vigia.timer geartrace-ngrok.service >/dev/null 2>&1 || true
+    echo "7/7 Servicio LED en systemd (arranca solo al encender)..."
+    cp "$RAIZ"/raspberry/geartrace-led.service /etc/systemd/system/
+    systemctl daemon-reload
+    systemctl enable geartrace-led.service >/dev/null
+    systemctl restart geartrace-led.service
+    sleep 3
+    IP="$(hostname -I | awk '{print $1}')"
+    echo
+    echo "Listo (modo local). Variables para el .env del PC:"
+    echo "  LED_URL=http://$IP:8100"
+    echo "  $(grep '^LED_CLAVE=' "$DESTINO/.env")"
+    echo "Prueba desde el PC: curl http://$IP:8100/salud"
+    echo "Registros: journalctl -u geartrace-led -f"
+    exit 0
+fi
 grep -qE '^NGROK_DOMINIO=.+' "$DESTINO/.env" || { echo "ERROR: falta NGROK_DOMINIO (vea el uso al inicio)."; exit 1; }
 
 echo "6/7 Agente ngrok..."

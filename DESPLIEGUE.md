@@ -25,7 +25,7 @@ GitHub Actions ──pg_dump diario──> artefacto de 7 días
 | 5 | Vercel | Web del taller `https://<proyecto>.vercel.app` | 10 min |
 | 6 | Alexa | Skill «gear trace» en modo desarrollo | 20 min |
 | 7 | Todo | Prueba de punta a punta | 10 min |
-| 8 | PC + Raspberry + Echo | Demostración local, sin Railway ni Vercel (opcional) | 15 min |
+| 8 | PC + Raspberry + Echo | Modo autónomo, sin Railway, Vercel ni Supabase (independiente de 1-7) | 1 h la primera vez; 5 min después |
 
 Anota cada valor en la **hoja de valores** del final a medida que lo obtengas. **Nunca** subas esos
 valores al repositorio: solo van en los paneles de cada servicio (y en `.env`, que está en `.gitignore`).
@@ -493,71 +493,122 @@ el texto `Inventario crítico:` o `Entrega retrasada:`.
 
 ---
 
-## 8. Demostración local (sin Railway ni Vercel)
+## 8. Modo autónomo: PC + Raspberry + Echo (sin Railway, Vercel ni Supabase)
 
-Para la presentación en vivo con tu PC, la Raspberry (maqueta de las 5 cajas) y el Echo. No se sube
-nada: solo cambian variables de entorno, el código es el mismo.
+Para la presentación en vivo o para montarlo rápido en cualquier lugar. **No depende de las secciones 1 a 5**:
+el PC hace de servidor (API, web y base de datos), la Raspberry solo mueve la tira y el Echo habla con la API
+del PC a través de ngrok. El código es el mismo; solo cambian variables de entorno.
 
 ```
-Navegador ──> PC: geartrace_web :3000 ──> PC: geartrace_api :8000 ──> PostgreSQL local (o Supabase)
-                                             ▲            │ HTTP + X-Clave-Led (red local)
-Echo ─> Alexa Cloud ─HTTPS─> ngrok (en el PC)┘            ▼
-                                             Raspberry: geartrace_led.py (0.0.0.0:8100) ──GPIO 18──> tira
+Navegador (PC o celular) ──> PC: geartrace_web :3000 ──> PC: geartrace_api :8000 ──> PC: PostgreSQL local :5434
+                                                            ▲            │ HTTP + X-Clave-Led (misma red)
+Echo ─> Alexa Cloud ─HTTPS─> ngrok (en el PC) ──────────────┘            ▼
+                                                     Raspberry: geartrace_led.py (0.0.0.0:8100) ──GPIO 18──> tira
 ```
 
-La dirección es **PC → Raspberry**: la API del PC llama a `POST /led` y la Raspberry enciende la caja en la
-tira real (`LED_SIMULADO=0`). La Raspberry no envía nada por su cuenta. `LED_SIMULADO=1` solo se usa cuando
-no hay Raspberry (registra en consola y en `led_local.db`).
+| # | Dónde | Qué | Primera vez | Las siguientes |
+|---|---|---|---|---|
+| 8.1 | Red | Hotspot del celular | 2 min | 1 min |
+| 8.2 | Raspberry | Servicio LED en modo local | 25 min | 0 (arranca sola) |
+| 8.3 | PC | API, web y base local con `./levantar.sh` | 10 min | 1 min |
+| 8.4 | PC | ngrok para Alexa | 5 min | 1 min |
+| 8.5 | Alexa | Skill apuntando al PC | 15 min | 0 (o 1 min si cambió el endpoint) |
 
-**Red:** conecta el PC, la Raspberry y el Echo al **hotspot de tu celular**. El wifi de la universidad suele
-aislar los equipos entre sí (el PC no vería a la Raspberry). Alexa necesita Internet igual.
+**¿Y la base en Supabase?** No hace falta. `levantar.sh` crea un PostgreSQL local en el PC (sin sudo ni
+Docker), aplica las migraciones y carga los datos de demostración en segundos, y no depende del Internet del
+lugar. Supabase pide crear el proyecto, copiar la cadena del pooler y migrar en remoto (unos 15 min, sección 1).
+Si ya lo tienes hecho y prefieres usarlo, pon su `DATABASE_URL` en el `.env` del PC y todo lo demás es igual.
 
-### 8.1 Raspberry
-```bash
-# ngrok de la Raspberry fuera: el dominio fijo gratuito lo va a usar el PC (primero el vigía, que lo revive)
-sudo systemctl stop geartrace-ngrok-vigia.timer geartrace-ngrok.service
+### 8.1 Red
+Conecta el PC, la Raspberry y el Echo al **hotspot de tu celular** (con datos: Alexa necesita Internet). El
+wifi de la universidad suele aislar los equipos entre sí y el PC no vería a la Raspberry.
 
-# Escuchar en la red local (ver raspberry/.env.demo.ejemplo)
-sudo cp /opt/geartrace_led/.env /opt/geartrace_led/.env.respaldo
-sudo sed -i 's|^LED_HOST=.*|LED_HOST=0.0.0.0|' /opt/geartrace_led/.env
-grep -E '^LED_(HOST|SIMULADO|CLAVE)=' /opt/geartrace_led/.env   # LED_HOST=0.0.0.0, LED_SIMULADO=0; copia LED_CLAVE
-sudo systemctl restart geartrace-led
-hostname -I                                                     # IP para LED_URL en el PC
-```
-Si la Raspberry se reinicia durante la demo, el túnel vuelve solo: repite el primer `systemctl stop`.
-
-### 8.2 PC
-1. `.env`: `cp .env .env.respaldo && cp .env.demo.ejemplo .env` y completa `LED_URL=http://<IP>:8100`,
-   `LED_CLAVE` (la de la Raspberry) y `ALEXA_SKILL_ID`.
-2. Comprueba la tira: `curl http://<IP>:8100/salud` → `{"estado":"ok","simulado":false}`.
-3. `./levantar.sh`: PostgreSQL local, migraciones, datos de demostración, API :8000 y web :3000. Como
-   `LED_URL` no es `127.0.0.1`, no levanta el LED simulado y muestra «Raspberry Pi: … responde».
-4. ngrok en el PC (la primera vez: instalar ngrok y `ngrok config add-authtoken <TOKEN>`, la misma cuenta):
+### 8.2 Raspberry (solo el servicio LED)
+1. **Sistema y cableado:** como en 4.1 (Raspberry Pi OS 64 bits «Trixie», con el wifi del **hotspot** y SSH)
+   y 4.2 (tira al pin 2, 6 y 12). Si la Raspberry ya estaba instalada, solo agrégale el wifi del hotspot:
+   `sudo nmcli dev wifi connect '<hotspot>' password '<clave>'` (los dos wifi quedan guardados).
+2. **Código** (desde el PC, en la carpeta del proyecto):
    ```bash
-   ngrok http 8000 --url=https://<dominio>.ngrok-free.app
-   curl -H 'ngrok-skip-browser-warning: 1' https://<dominio>.ngrok-free.app/salud   # {"estado":"ok"}
+   ssh <usuario>@geartrace.local 'mkdir -p ~/gearTrace_py'
+   scp -r geartrace_led raspberry <usuario>@geartrace.local:~/gearTrace_py/
    ```
-5. Alexa Developer Console → *Build → Endpoint* → `https://<dominio>.ngrok-free.app/alexa`, el mismo tipo de
-   certificado del paso 6.3 (*wildcard*) → **Save**. Deja `ALEXA_VERIFICAR_FIRMA=1`: el Echo firma de verdad.
+3. **Instalar en modo local** (no pide cuenta de ngrok):
+   ```bash
+   ssh <usuario>@geartrace.local
+   cd ~/gearTrace_py && sudo MODO_LOCAL=1 raspberry/instalar.sh
+   ```
+   Instala el servicio `geartrace-led` (arranca solo al encender), lo pone a escuchar en la red local
+   (`LED_HOST=0.0.0.0`, `LED_SIMULADO=0`) y, si existía, detiene el túnel de ngrok de la Raspberry. Al final
+   muestra lo que va en el `.env` del PC:
+   ```
+   LED_URL=http://<IP>:8100
+   LED_CLAVE=<clave>
+   ```
+   Si dijo «REINICIE al terminar»: `sudo reboot`.
 
-### 8.3 Guion de la demo
+La IP la asigna el hotspot y puede cambiar de un día a otro: si `levantar.sh` avisa que la Raspberry no
+responde, mírala con `ssh <usuario>@geartrace.local hostname -I` y corrige `LED_URL`.
+
+### 8.3 PC: API, web y base de datos
+Requisitos, una sola vez: Python 3.13 y PostgreSQL (solo los binarios; no hace falta activar el servicio
+del sistema).
+```bash
+sudo pacman -S python postgresql          # CachyOS/Arch (Ubuntu/Debian: sudo apt install python3.13 python3.13-venv postgresql)
+```
+Luego:
+```bash
+[ -f .env ] && cp .env .env.respaldo      # guarda tu .env de desarrollo, si tenías uno
+cp .env.demo.ejemplo .env                 # completa LED_URL y LED_CLAVE con lo que mostró instalar.sh
+curl http://<IP>:8100/salud               # {"estado":"ok","simulado":false}
+./levantar.sh
+```
+`levantar.sh` crea `.venv` e instala dependencias (la primera vez, unos minutos), genera `JWT_SECRETO`,
+arranca PostgreSQL local en `127.0.0.1:5434`, migra, carga los datos de demostración y levanta la API
+(`:8000`) y la web (`:3000`). Como `LED_URL` no es `127.0.0.1`, no levanta el LED simulado: comprueba la
+Raspberry y muestra «Raspberry Pi: … responde». Usuarios: `gerente / Gerente#2026`, `mecanico / Mecanico#2026`,
+`bodeguero / Bodeguero#2026`, `contador / Contador#2026`, `cliente / Cliente#2026`.
+
+**Sin Raspberry** (plan B): deja `LED_URL=http://127.0.0.1:8100` y `levantar.sh` arranca el LED simulado
+(registra en consola en vez de encender la tira).
+
+### 8.4 PC: ngrok para Alexa
+Alexa solo llama a URL HTTPS públicas, por eso la API del PC se expone con ngrok (cuenta gratis, el mismo
+dominio fijo de 4.3; si la Raspberry de producción lo está usando, `MODO_LOCAL=1` ya lo liberó).
+```bash
+# Una sola vez: instalar (CachyOS: paru -S ngrok, o el .tgz de https://ngrok.com/download) y el authtoken
+ngrok config add-authtoken <AUTHTOKEN>
+
+# Cada vez, en otra terminal:
+ngrok http 8000 --url=https://<dominio>.ngrok-free.app
+curl -H 'ngrok-skip-browser-warning: 1' https://<dominio>.ngrok-free.app/salud   # {"estado":"ok"}
+```
+
+### 8.5 Alexa
+- **Si la skill no existe:** haz 6.1 y 6.2 (crearla y pegar el modelo de interacción).
+- *Build → Endpoint* → **HTTPS** → `https://<dominio>.ngrok-free.app/alexa`, certificado **«… sub-domain of a
+  domain that has a wildcard certificate …»** → **Save**. Como el dominio es fijo, esto se hace una vez.
+- **Copy Skill ID** → en el `.env` del PC, `ALEXA_SKILL_ID=amzn1.ask.skill.…`; deja `ALEXA_VERIFICAR_FIRMA=1`
+  (el Echo firma de verdad). Si cambiaste el `.env` con `levantar.sh` corriendo, Ctrl+C y `./levantar.sh`.
+- **Build Skill** → pestaña **Test** → *Development*. El Echo: misma cuenta de Amazon e idioma **Español
+  (Estados Unidos)** (6.5, paso 4).
+
+### 8.6 Guion de la demo
 | # | Acción | Se ve |
 |---|---|---|
-| 1 | Web `http://localhost:3000` → `mecanico` → *Localizar artículo* → «filtro de aceite» | Estante y caja A, «Raspberry conectada», **LED 0 encendido**; a los 30 s se apaga |
+| 1 | Web `http://localhost:3000` → `mecanico` → *Localizar artículo* → «filtro de aceite» | Estante y caja A, **LED 0 encendido**; a los 30 s se apaga |
 | 2 | Igual con «pastillas» | Aviso «Inventario crítico» |
 | 3 | «turbo» | «No encontrado», sin LED |
-| 4 | Desenchufar la Raspberry de la red o `sudo systemctl stop geartrace-led` y buscar | Ubicación + «El indicador LED no respondió» en ≤ 2 s |
+| 4 | `sudo systemctl stop geartrace-led` en la Raspberry (o desconectarla) y buscar | Ubicación + «El indicador LED no respondió» en ≤ 2 s |
 | 5 | «Alexa, pregunta a gear trace dónde está el filtro de aceite» | Respuesta hablada y LED encendido |
 | 6 | OT, pedido de reposición (PDF) y factura interna | Como en la prueba de punta a punta (sección 7) |
 
-Si Alexa falla, la búsqueda desde la web enciende el LED igual (núcleo del CU-INV-07).
+Antes de empezar, `./levantar.sh --reiniciar-demo` deja la base local como recién creada. Si Alexa falla, la
+búsqueda desde la web enciende el LED igual (núcleo del CU-INV-07).
 
-### 8.4 Volver a producción
+### 8.7 Volver a producción (solo si ya tenías las secciones 1 a 6)
 ```bash
-# Raspberry
-sudo cp /opt/geartrace_led/.env.respaldo /opt/geartrace_led/.env
-sudo systemctl restart geartrace-led
-sudo systemctl start geartrace-ngrok.service geartrace-ngrok-vigia.timer
+# Raspberry: vuelve a 127.0.0.1 y reactiva el túnel (el authtoken y el dominio quedaron guardados)
+cd ~/gearTrace_py && sudo raspberry/instalar.sh
 # PC: Ctrl+C en levantar.sh y en ngrok; luego
 cp .env.respaldo .env
 ```
