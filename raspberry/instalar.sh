@@ -7,7 +7,7 @@
 # NGROK_AUTHTOKEN y NGROK_DOMINIO solo hacen falta la primera vez (quedan en /opt/geartrace_led).
 # PYTHON=/ruta/a/python3.13 elige otro intérprete (por defecto python3.13 o python3 si ya es 3.13).
 #
-# Modo local (demostración sin Railway, DESPLIEGUE.md sección 8): sin ngrok, el servicio LED escucha en la
+# Modo local (demostración sin Railway, DESPLIEGUE.md sección 8.7): sin ngrok, el servicio LED escucha en la
 # red local (0.0.0.0:8100) y la API del PC lo llama directo. No pide authtoken ni dominio:
 #   sudo MODO_LOCAL=1 raspberry/instalar.sh
 # Para volver a producción basta correrlo otra vez sin MODO_LOCAL (con NGROK_* si nunca se pusieron).
