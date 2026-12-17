@@ -10,7 +10,7 @@ Pasos:
      - LED: si LED_URL apunta a este equipo (127.0.0.1/localhost) se levanta el simulado; si apunta a la
        Raspberry (p. ej. http://192.168.1.50:8100) no se levanta nada y solo se comprueba que responda.
      Muestra su salida con prefijo [api] [web] [led]. Ctrl+C los detiene todos.
-  Alexa no se prueba aquí: necesita la API en Railway (DESPLIEGUE.md).
+  Alexa: necesita la API expuesta por HTTPS (Railway, o ngrok en este PC: DESPLIEGUE.md, sección 8).
 
 Uso:  python herramientas/levantar_desarrollo.py [--sin-bd] [--sin-demo] [--sin-navegador] [--instalar]
                                                   [--reiniciar-demo]

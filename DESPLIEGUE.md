@@ -25,6 +25,7 @@ GitHub Actions ──pg_dump diario──> artefacto de 7 días
 | 5 | Vercel | Web del taller `https://<proyecto>.vercel.app` | 10 min |
 | 6 | Alexa | Skill «gear trace» en modo desarrollo | 20 min |
 | 7 | Todo | Prueba de punta a punta | 10 min |
+| 8 | PC + Raspberry + Echo | Demostración local, sin Railway ni Vercel (opcional) | 15 min |
 
 Anota cada valor en la **hoja de valores** del final a medida que lo obtengas. **Nunca** subas esos
 valores al repositorio: solo van en los paneles de cada servicio (y en `.env`, que está en `.gitignore`).
@@ -489,6 +490,78 @@ el texto `Inventario crítico:` o `Entrega retrasada:`.
 | La tira no enciende pero `/led` confirma | Cableado (DIN al pin 12, GND común) o audio sin apagar | Revisa 4.2 y reinicia |
 | Alexa: «Hubo un problema con la respuesta de la skill» | Endpoint mal escrito, `ALEXA_SKILL_ID` de otra skill o API dormida | *Deploy Logs* de Railway: «Petición de Alexa rechazada» |
 | La web pide iniciar sesión a cada rato | Cambió `JWT_SECRETO` o expiró la sesión (`JWT_HORAS_SESION`) | Normal tras cambiar el secreto: volver a entrar |
+
+---
+
+## 8. Demostración local (sin Railway ni Vercel)
+
+Para la presentación en vivo con tu PC, la Raspberry (maqueta de las 5 cajas) y el Echo. No se sube
+nada: solo cambian variables de entorno, el código es el mismo.
+
+```
+Navegador ──> PC: geartrace_web :3000 ──> PC: geartrace_api :8000 ──> PostgreSQL local (o Supabase)
+                                             ▲            │ HTTP + X-Clave-Led (red local)
+Echo ─> Alexa Cloud ─HTTPS─> ngrok (en el PC)┘            ▼
+                                             Raspberry: geartrace_led.py (0.0.0.0:8100) ──GPIO 18──> tira
+```
+
+La dirección es **PC → Raspberry**: la API del PC llama a `POST /led` y la Raspberry enciende la caja en la
+tira real (`LED_SIMULADO=0`). La Raspberry no envía nada por su cuenta. `LED_SIMULADO=1` solo se usa cuando
+no hay Raspberry (registra en consola y en `led_local.db`).
+
+**Red:** conecta el PC, la Raspberry y el Echo al **hotspot de tu celular**. El wifi de la universidad suele
+aislar los equipos entre sí (el PC no vería a la Raspberry). Alexa necesita Internet igual.
+
+### 8.1 Raspberry
+```bash
+# ngrok de la Raspberry fuera: el dominio fijo gratuito lo va a usar el PC (primero el vigía, que lo revive)
+sudo systemctl stop geartrace-ngrok-vigia.timer geartrace-ngrok.service
+
+# Escuchar en la red local (ver raspberry/.env.demo.ejemplo)
+sudo cp /opt/geartrace_led/.env /opt/geartrace_led/.env.respaldo
+sudo sed -i 's|^LED_HOST=.*|LED_HOST=0.0.0.0|' /opt/geartrace_led/.env
+grep -E '^LED_(HOST|SIMULADO|CLAVE)=' /opt/geartrace_led/.env   # LED_HOST=0.0.0.0, LED_SIMULADO=0; copia LED_CLAVE
+sudo systemctl restart geartrace-led
+hostname -I                                                     # IP para LED_URL en el PC
+```
+Si la Raspberry se reinicia durante la demo, el túnel vuelve solo: repite el primer `systemctl stop`.
+
+### 8.2 PC
+1. `.env`: `cp .env .env.respaldo && cp .env.demo.ejemplo .env` y completa `LED_URL=http://<IP>:8100`,
+   `LED_CLAVE` (la de la Raspberry) y `ALEXA_SKILL_ID`.
+2. Comprueba la tira: `curl http://<IP>:8100/salud` → `{"estado":"ok","simulado":false}`.
+3. `./levantar.sh`: PostgreSQL local, migraciones, datos de demostración, API :8000 y web :3000. Como
+   `LED_URL` no es `127.0.0.1`, no levanta el LED simulado y muestra «Raspberry Pi: … responde».
+4. ngrok en el PC (la primera vez: instalar ngrok y `ngrok config add-authtoken <TOKEN>`, la misma cuenta):
+   ```bash
+   ngrok http 8000 --url=https://<dominio>.ngrok-free.app
+   curl -H 'ngrok-skip-browser-warning: 1' https://<dominio>.ngrok-free.app/salud   # {"estado":"ok"}
+   ```
+5. Alexa Developer Console → *Build → Endpoint* → `https://<dominio>.ngrok-free.app/alexa`, el mismo tipo de
+   certificado del paso 6.3 (*wildcard*) → **Save**. Deja `ALEXA_VERIFICAR_FIRMA=1`: el Echo firma de verdad.
+
+### 8.3 Guion de la demo
+| # | Acción | Se ve |
+|---|---|---|
+| 1 | Web `http://localhost:3000` → `mecanico` → *Localizar artículo* → «filtro de aceite» | Estante y caja A, «Raspberry conectada», **LED 0 encendido**; a los 30 s se apaga |
+| 2 | Igual con «pastillas» | Aviso «Inventario crítico» |
+| 3 | «turbo» | «No encontrado», sin LED |
+| 4 | Desenchufar la Raspberry de la red o `sudo systemctl stop geartrace-led` y buscar | Ubicación + «El indicador LED no respondió» en ≤ 2 s |
+| 5 | «Alexa, pregunta a gear trace dónde está el filtro de aceite» | Respuesta hablada y LED encendido |
+| 6 | OT, pedido de reposición (PDF) y factura interna | Como en la prueba de punta a punta (sección 7) |
+
+Si Alexa falla, la búsqueda desde la web enciende el LED igual (núcleo del CU-INV-07).
+
+### 8.4 Volver a producción
+```bash
+# Raspberry
+sudo cp /opt/geartrace_led/.env.respaldo /opt/geartrace_led/.env
+sudo systemctl restart geartrace-led
+sudo systemctl start geartrace-ngrok.service geartrace-ngrok-vigia.timer
+# PC: Ctrl+C en levantar.sh y en ngrok; luego
+cp .env.respaldo .env
+```
+Alexa Console → endpoint otra vez a `https://<app>.up.railway.app/alexa` → **Save**.
 
 ---
 
