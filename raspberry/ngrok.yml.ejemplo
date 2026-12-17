@@ -1,0 +1,7 @@
+# Configuración del agente ngrok v3 en la Raspberry (/opt/geartrace_led/ngrok.yml, permisos 600).
+# No se versiona el archivo real (.gitignore). instalar.sh lo crea con:
+#   ngrok config add-authtoken <TOKEN> --config /opt/geartrace_led/ngrok.yml
+# El túnel (dominio y puerto) lo define iniciar_ngrok.sh con NGROK_DOMINIO del .env.
+version: "3"
+agent:
+  authtoken: <PEGAR_AQUI_EL_AUTHTOKEN_DE_dashboard.ngrok.com>

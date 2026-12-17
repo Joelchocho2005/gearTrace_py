@@ -2,9 +2,10 @@
 
 Infraestructura, no es una clase del diagrama.
 - crear_token / leer_token: firma y verificación del JWT (HS256, JWT_SECRETO, con el rol).
-- usuario_actual: dependencia que lee `Authorization: Bearer <token>`, comprueba la firma, que la
-  Sesion siga vigente (no cerrada ni expirada) y que el usuario esté activo; entrega el Usuario.
-  Si algo falla responde 401 con "vista": "mostrarMensaje".
+- token_actual: dependencia que lee `Authorization: Bearer <token>` (401 si falta).
+- no_autorizado: el 401 con "vista": "mostrarMensaje" que usan las dependencias de sesión.
+No importa ningún módulo: el Núcleo Común solo requiere IBaseDatos. La dependencia que entrega el
+Usuario de la sesión (usuario_actual) vive en seg/sesion_actual.py.
 La autorización por rol NO se hace aquí: la hace cada Controlador con ControladorValidarRol.
 """
 from __future__ import annotations
@@ -15,11 +16,8 @@ from datetime import timedelta
 import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy import select
-from sqlalchemy.orm import Session
 
 from geartrace.nucleo_comun import configuracion
-from geartrace.nucleo_comun.base_datos import obtenerSesion
 
 ALGORITMO = "HS256"
 TEXTO_SESION_INVALIDA = "Sesión no válida o expirada. Inicie sesión nuevamente."
@@ -44,7 +42,7 @@ def leer_token(token: str) -> dict:
     return jwt.decode(token, configuracion.jwt_secreto(), algorithms=[ALGORITMO])
 
 
-def _no_autorizado() -> HTTPException:
+def no_autorizado() -> HTTPException:
     return HTTPException(status.HTTP_401_UNAUTHORIZED,
                          detail={"vista": "mostrarMensaje", "texto": TEXTO_SESION_INVALIDA},
                          headers={"WWW-Authenticate": "Bearer"})
@@ -52,22 +50,5 @@ def _no_autorizado() -> HTTPException:
 
 def token_actual(credenciales: HTTPAuthorizationCredentials | None = Depends(_portador)) -> str:
     if credenciales is None or credenciales.scheme.lower() != "bearer":
-        raise _no_autorizado()
+        raise no_autorizado()
     return credenciales.credentials
-
-
-def usuario_actual(token: str = Depends(token_actual), sesion: Session = Depends(obtenerSesion)):
-    from geartrace.seg.Modelo.Sesion import Sesion
-    from geartrace.seg.Modelo.Usuario import Usuario
-
-    try:
-        carga = leer_token(token)
-    except jwt.PyJWTError:
-        raise _no_autorizado() from None
-    vigente = sesion.scalars(
-        select(Sesion).where(Sesion.token == token, Sesion.fechaExpiracion > configuracion.ahora())
-    ).first()
-    usuario = sesion.get(Usuario, int(carga["sub"])) if vigente else None
-    if usuario is None or not usuario.activo or vigente.idUsuario != usuario.idUsuario:
-        raise _no_autorizado()
-    return usuario

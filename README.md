@@ -5,17 +5,20 @@ Sistema web de gestión logística para talleres mecánicos, con una maqueta Pic
 
 Contexto y reglas del proyecto: [`CLAUDE.md`](CLAUDE.md). Dudas y desviaciones: [`PENDIENTES.md`](PENDIENTES.md).
 
-**Cómo probarlo con el PC, la Raspberry Pi y Alexa (sin nube): [`PRUEBA-LOCAL.md`](PRUEBA-LOCAL.md).**
+**Despliegue paso a paso (Supabase, Railway, Raspberry Pi, Vercel y Alexa): [`DESPLIEGUE.md`](DESPLIEGUE.md).**
 
 ## Artefactos
 
-| Carpeta | Qué es | Dónde corre | Puerto local |
+| Carpeta | Qué es | Producción | Puerto local |
 |---|---|---|---|
-| `geartrace_api/` | API REST (Controladores, Modelo, InBound/OutBound) | PC del taller (Alexa entra por ngrok) | 8000 |
-| `geartrace_web/` | Front del taller (FastAPI + Jinja2 + HTMX, clases VistaX de todos los módulos) | PC del taller | 3000 |
-| `geartrace_movil/` | PWA del cliente: `crear_app(["cli", "seg"])` + manifiesto, service worker e iconos | PC del taller | 3001 |
-| `geartrace_escritorio/` | App del contador: `crear_app(["fin", "seg"])` en una ventana de pywebview | PC del taller | puerto libre |
-| `geartrace_led/` | Controlador de Tira LED | Raspberry Pi (root, `raspberry/instalar.sh`) | 8100 |
+| `geartrace_api/` | API REST (Controladores, Modelo, InBound/OutBound, Intérprete de Voz, Planificador) | Railway (`railway.toml`) | 8000 |
+| `geartrace_web/` | Web del taller, **único cliente**: clases VistaX de los 6 módulos (FastAPI + Jinja2 + HTMX) | Vercel (Root Directory `geartrace_web`) | 3000 |
+| `geartrace_led/` | Controlador de Tira LED | Raspberry Pi (root, `raspberry/instalar.sh`, túnel de ngrok) | 8100 |
+| `raspberry/` | systemd (LED, ngrok, vigía) e instalador de la Raspberry | Raspberry Pi | — |
+| `.github/workflows/respaldo.yml` | `pg_dump` diario de Supabase (7 días) | GitHub Actions | — |
+
+No hay app móvil, PWA ni app de escritorio: el grupo decidió (2026-12-16) que todo se usa desde la web,
+que es responsive desde 320 px.
 
 Las pantallas son las de los 4 casos de uso (Localizar artículo, Registrar orden de trabajo, Crear pedido
 de reposición y Emitir factura interna); el resto de Vistas del diagrama existen como clases, sin pantalla.
@@ -48,7 +51,6 @@ simulado (:8100). Abre el navegador en http://localhost:3000. **Ctrl+C detiene t
 |---|---|
 | Linux / macOS | `./levantar.sh` |
 | Windows | doble clic en `levantar.bat` (o `levantar.bat` en una terminal) |
-| Windows, como `.exe` | una vez: `herramientas\construir_exe.bat` → luego doble clic en `levantar_geartrace.exe` |
 | VS Code | `Ctrl+Shift+P` → **Tasks: Run Task** → **Levantar todo (lanzador...)** |
 
 Opciones: `--sin-bd` (no toca PostgreSQL ni migraciones), `--sin-demo`, `--sin-navegador`,
@@ -63,10 +65,6 @@ Requisitos que el lanzador no instala:
   que traiga el instalador. Si `DATABASE_URL` apunta a Supabase, no arranca nada local.
 - **PDF en Windows:** WeasyPrint necesita las bibliotecas de GTK/Pango (ver la guía de instalación de
   WeasyPrint para Windows). Sin ellas todo funciona menos la descarga de PDF.
-
-El `.exe` se construye en Windows con PyInstaller (`herramientas\construir_exe.bat`) a partir de
-`herramientas/levantar_desarrollo.py`, queda en la raiz del repositorio y no se sube a Git. Debe
-estar dentro de la carpeta del proyecto: usa el `.venv` y los archivos del repositorio.
 
 ## Base de datos
 
@@ -87,7 +85,8 @@ las URL que muestra). También tiene `detener`, `estado` y `url`. Crea las bases
 
 En desarrollo, `iniciar_bd.sh` muestra los usuarios de demostración, uno por rol (`gerente`,
 `mecanico`, `bodeguero`, `contador`, `cliente`, `proveedor`), con contraseña `<Rol>#2026`, p. ej.
-`Gerente#2026`. Para una migración nueva:
+`Gerente#2026`. Con `GEARTRACE_ENTORNO=produccion` (Supabase) esas contraseñas **no** se usan: cada
+usuario recibe `CLAVE_INICIAL_<USUARIO>` o una aleatoria (DESPLIEGUE.md, paso 1.3). Para una migración nueva:
 `cd geartrace_api && alembic revision --autogenerate -m "..."`.
 
 ## API REST (fases 3 y 5)
@@ -131,7 +130,7 @@ Servicio LED (`geartrace_led/geartrace_led.py`, puerto 8100): `POST /led` exige 
 `LED_SIMULADO=1` (PC) solo registra; en la Raspberry usa la tira por GPIO 18.
 
 La configuración de la skill, Railway, ngrok y la Raspberry (todo lo que no es código) está en
-[`ALEXA.md`](ALEXA.md).
+[`DESPLIEGUE.md`](DESPLIEGUE.md).
 
 ## Arrancar los servicios a mano (alternativa al lanzador)
 
@@ -159,15 +158,7 @@ Usuarios de demostración (solo desarrollo): `gerente` / `Gerente#2026`, `mecani
 | Localizar artículo (CU-INV-07) | `http://localhost:3000/inv/localizar-articulo` | Gerente, Mecánico, Bodeguero |
 | Registrar orden de trabajo (CU-SER-04) | `http://localhost:3000/ser/registrar-orden-trabajo` | Gerente |
 | Crear pedido de reposición (CU-ABA-05) | `http://localhost:3000/aba/crear-pedido-reposicion` | Gerente, Bodeguero |
-| Emitir factura interna (CU-FIN-01) | app de escritorio (o `uvicorn` de abajo) | Gerente, Contador |
-
-```bash
-# PWA del cliente (desde la raíz del repositorio); en Chrome: menú ⋮ → «Instalar GearTrace»
-API_URL=http://localhost:8000 uvicorn geartrace_movil.app:app --port 3001
-# App del contador: abre la ventana de pywebview (necesita pip install -r geartrace_escritorio/requirements.txt)
-API_URL=http://localhost:8000 python geartrace_escritorio/escritorio.py
-# Ejecutable de Windows (en Windows): pyinstaller geartrace_escritorio/geartrace_escritorio.spec --noconfirm
-```
+| Emitir factura interna (CU-FIN-01) | `http://localhost:3000/fin/emitir-factura-interna` | Gerente, Contador |
 
 Cómo reproducir a mano cada estado de `docs/pantallas.md` (datos de demostración):
 - **INV:** «filtro de aceite» (ubicación), «pastillas» (stock bajo), con el servicio LED apagado (LED sin respuesta), «Bujía iridio XZ-900» (no encontrado), vacío (consulta vacía).
@@ -175,16 +166,14 @@ Cómo reproducir a mano cada estado de `docs/pantallas.md` (datos de demostraci�
 - **ABA:** proveedor «Frenos y Suspensiones Cuenca S.A.»; cantidad `-2` (no válida); el mismo artículo dos veces (duplicado); «Confirmar» sin líneas (sin artículos).
 - **FIN:** `OT-2026-001` (con repuestos), `OT-2026-002` (sin repuestos), escribir `OT-2026-003` (no concluida).
 
-**Vercel** (fase 7): `geartrace_web` → Root Directory `geartrace_web` (FastAPI sin configuración, `app.py`,
-`.python-version` 3.13). `geartrace_movil` → Root Directory = raíz del repositorio; `pyproject.toml` indica
-`geartrace_movil.app:app` y `.vercelignore` deja fuera la API y la Raspberry. Así la PWA usa las mismas
-Vistas de `geartrace_web` sin copiarlas. Variable `API_URL` en ambos proyectos.
+**Vercel:** un solo proyecto, Root Directory `geartrace_web` (FastAPI sin configuración, `app.py`,
+`.python-version` 3.13) y variables `API_URL` y `GEARTRACE_ENTORNO=produccion` (DESPLIEGUE.md, paso 5).
 
 ## Pruebas
 
 ```bash
 pytest -q              # todo; las marcadas «postgres» se saltan si no hay DATABASE_URL_PRUEBAS
-pytest -q -m postgres  # solo migraciones, trigger de auditoría y secuencias (PostgreSQL real)
+pytest -q -m postgres  # solo migraciones, RLS, trigger de auditoría y secuencias (PostgreSQL real)
 pytest -q tests/gui    # GUI con Playwright (antes, una vez: python -m playwright install chromium)
 herramientas/pruebas.sh               # TODO: levanta PostgreSQL local, pytest con cobertura, carga RNF-PER-04 (1 min) e informes
 herramientas/pruebas.sh --minutos 10  # igual, con la carga completa de RNF-PER-04
@@ -202,7 +191,7 @@ herramientas/pruebas.sh --minutos 10  # igual, con la carga completa de RNF-PER-
 `tests/test_dependencias.py` vigila la regla 8 de `CLAUDE.md` (Modelo sin Controlador ni Vista, Vistas sin
 Modelo, dependencias entre módulos permitidas y sin ciclos).
 
-Las pruebas de `tests/gui/` levantan la API y los tres fronts en hilos (SQLite con datos de
+Las pruebas de `tests/gui/` levantan la API y la web del taller en hilos (SQLite con datos de
 demostración) y guardan una captura por estado en `tests/gui/capturas/`, con el mismo nombre que
 el PNG de Penpot en `docs/pantallas/`.
 

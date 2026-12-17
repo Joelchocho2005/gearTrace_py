@@ -4,8 +4,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 PALETA = {"#020617", "#0F172A", "#64748B", "#94A3B8", "#CBD5E1", "#E2E8F0", "#FFFFFF", "#F97316", "#C2410C", "#9A3412"}
-ARCHIVOS = [RAIZ / "geartrace_web/static/css/geartrace.css", *sorted((RAIZ / "geartrace_web/templates").rglob("*.html")),
-            RAIZ / "geartrace_movil/manifest.webmanifest"]
+ARCHIVOS = [RAIZ / "geartrace_web/static/css/geartrace.css", *sorted((RAIZ / "geartrace_web/templates").rglob("*.html"))]
 
 
 def test_solo_colores_de_la_paleta():

@@ -19,7 +19,7 @@ def salud() -> dict:
 def inicio(request: Request):
     """Lleva a la primera pantalla que el rol puede usar; si no tiene ninguna en esta app, lo explica."""
     datos = sesion_web.exigir(request)
-    destino = menu.primera_ruta(request.app.state.modulos, datos, request.app.state.pwa)
+    destino = menu.primera_ruta(request.app.state.modulos, datos)
     if destino:
         return RedirectResponse(destino, status_code=303)
     return pagina(request, "inicio.html", titulo="Inicio")

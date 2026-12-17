@@ -12,12 +12,12 @@ from geartrace.fin.Controlador.ControladorGenerarCargoRepuesto import Controlado
 from geartrace.fin.Controlador.ControladorGenerarCargoServicio import ControladorGenerarCargoServicio
 from geartrace.fin.entradas import EntradaGenerarPdf, EntradaOrdenSeleccionada, EntradaSolicitarOrdenesPendientes
 from geartrace.fin.Vista.OutBoundFacturacionElectronica import OutBoundFacturacionElectronica
-from geartrace.nucleo_comun.autenticacion import usuario_actual
 from geartrace.nucleo_comun.base_datos import obtenerSesion
 from geartrace.seg.Controlador.ControladorAuditoria import ControladorAuditoria
 from geartrace.seg.Controlador.ControladorValidarRol import ControladorValidarRol
 from geartrace.ser.Controlador.ControladorConsultarAvanceServicio import ControladorConsultarAvanceServicio
 from geartrace.ser.Controlador.ControladorConsultarHistorialVehiculo import ControladorConsultarHistorialVehiculo
+from geartrace.seg.sesion_actual import usuario_actual
 
 router = APIRouter(prefix="/fin", tags=["FIN · Facturación y Contabilidad"])
 

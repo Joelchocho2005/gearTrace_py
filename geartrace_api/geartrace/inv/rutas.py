@@ -9,8 +9,8 @@ from geartrace.inv.Controlador.ControladorApagarIndicadorLed import ControladorA
 from geartrace.inv.Controlador.ControladorLocalizarArticulo import ControladorLocalizarArticulo
 from geartrace.inv.entradas import EntradaConfirmarRetiro, EntradaLocalizarArticulo
 from geartrace.inv.Vista.OutBoundTiraLed import OutBoundTiraLed
-from geartrace.nucleo_comun.autenticacion import usuario_actual
 from geartrace.nucleo_comun.base_datos import obtenerSesion
+from geartrace.seg.sesion_actual import usuario_actual
 
 router = APIRouter(prefix="/inv", tags=["INV · Inventario y Almacén"])
 

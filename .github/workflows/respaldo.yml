@@ -1,0 +1,41 @@
+# Respaldo diario de la base de Supabase (RNF-STO-01): pg_dump de los 6 esquemas, artefacto de 7 días.
+# Secreto del repositorio (Settings → Secrets and variables → Actions):
+#   SUPABASE_DB_URL = URI del Session pooler SIN «+psycopg», con ?sslmode=require
+#   (postgresql://postgres.<ref>:<clave>@aws-0-<región>.pooler.supabase.com:5432/postgres?sslmode=require)
+# Restaurar: pg_restore --clean --if-exists --no-owner -d "<URI>" geartrace-AAAA-MM-DD.dump
+name: Respaldo diario de Supabase
+
+on:
+  schedule:
+    - cron: "0 8 * * *"      # 03:00 en Ecuador (UTC-5)
+  workflow_dispatch:          # también a mano: Actions → Respaldo diario de Supabase → Run workflow
+
+permissions:
+  contents: read
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Cliente de PostgreSQL 17 (igual o más nuevo que el servidor de Supabase)
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
+      - name: pg_dump de los esquemas seg, cli, inv, ser, aba y fin
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          test -n "$SUPABASE_DB_URL" || { echo "Falta el secreto SUPABASE_DB_URL"; exit 1; }
+          ARCHIVO="geartrace-$(date -u +%F).dump"
+          /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" --format=custom --no-owner --no-privileges \
+            -n seg -n cli -n inv -n ser -n aba -n fin -f "$ARCHIVO"
+          ls -lh "$ARCHIVO"
+          echo "ARCHIVO=$ARCHIVO" >> "$GITHUB_ENV"
+      - name: Guardar como artefacto (7 días)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARCHIVO }}
+          path: ${{ env.ARCHIVO }}
+          retention-days: 7
+          if-no-files-found: error

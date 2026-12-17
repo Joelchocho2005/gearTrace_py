@@ -1,5 +1,5 @@
-"""CU-FIN-01 · VistaEmitirFacturaInterna: los 5 estados de docs/pantallas.md, en el front del escritorio
-del contador (crear_app(["fin", "seg"]), 1280×800).
+"""CU-FIN-01 · VistaEmitirFacturaInterna: los 5 estados de docs/pantallas.md, en la web del taller
+(geartrace_web, 1280×800), igual que los otros 3 casos de uso.
 
 Demo: OT-2026-001 concluida con repuestos, OT-2026-002 concluida sin repuestos, OT-2026-003 en proceso.
 El orden importa: el estado 3 factura OT-2026-001 y el 5 OT-2026-002.
@@ -13,7 +13,7 @@ NOMBRE = "VistaEmitirFacturaInterna · {}"
 
 
 def _abrir(abrir):
-    return abrir("Contador", RUTA, app="escritorio")
+    return abrir("Contador", RUTA)
 
 
 def test_fin_1_ordenes_pendientes(abrir):

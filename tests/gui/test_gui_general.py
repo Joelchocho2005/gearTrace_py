@@ -1,4 +1,4 @@
-"""Fase 4: sesión, menú por rol (REQ-IU-03), PWA del cliente, front del escritorio y 320 px sin scroll horizontal."""
+"""Fase 4: sesión, menú por rol (REQ-IU-03) y 320 px sin scroll horizontal."""
 import pytest
 from playwright.sync_api import expect
 
@@ -8,6 +8,7 @@ PANTALLAS = {  # pantalla implementada → roles que la ven (permisos de la API)
     "/inv/localizar-articulo": {"Gerente", "Mecánico", "Bodeguero"},
     "/ser/registrar-orden-trabajo": {"Gerente"},
     "/aba/crear-pedido-reposicion": {"Gerente", "Bodeguero"},
+    "/fin/emitir-factura-interna": {"Gerente", "Contador"},
 }
 NO_IMPLEMENTADAS = ("/inv/configurar-indicador-led", "/ser/registrar-vehiculo", "/seg/perfil-contrasena")
 
@@ -30,10 +31,15 @@ def test_cada_rol_solo_ve_lo_suyo(abrir, rol):
         assert pagina.goto(ruta).status == 404
 
 
-def test_contador_y_cliente_no_tienen_pantallas_en_la_web_del_taller(abrir):
-    for rol, texto in (("Contador", "aplicación de escritorio"), ("Cliente", "no tiene pantallas en esta versión")):
-        pagina = abrir(rol, "/")
-        expect(pagina.locator("main")).to_contain_text(texto)
+def test_cliente_no_tiene_pantallas_en_la_web_del_taller(abrir):
+    pagina = abrir("Cliente", "/")
+    expect(pagina.locator("main")).to_contain_text("no tiene pantallas en esta versión")
+
+
+def test_contador_entra_a_emitir_factura_en_la_web_del_taller(abrir):
+    pagina = abrir("Contador", "/")
+    assert pagina.url.endswith("/fin/emitir-factura-interna")
+    expect(pagina.locator("#tablaOrdenesPendientes")).to_be_visible()
 
 
 def test_inicio_de_sesion_con_contrasena_incorrecta(abrir):
@@ -72,35 +78,11 @@ def test_cerrar_sesion(browser, entorno_gui):
     contexto.close()
 
 
-def test_pwa_del_cliente_solo_cli_y_seg(abrir, entorno_gui):
-    pagina = abrir("Cliente", "/", app="movil", viewport={"width": 390, "height": 844})
-    expect(pagina.locator("link[rel='manifest']")).to_have_attribute("href", "/manifest.webmanifest")
-    expect(pagina.locator("main")).to_contain_text("no tiene pantallas en esta versión")  # CLI no está entre los 4 CU
-    assert pagina.locator("#barraLateral .gt-nav a").count() == 0
-    for ruta in ("/inv/localizar-articulo", "/fin/emitir-factura-interna", "/cli/solicitar-cita"):
-        assert pagina.goto(ruta).status == 404
-    manifiesto = pagina.request.get("/manifest.webmanifest").json()
-    assert manifiesto["display"] == "standalone" and {i["sizes"] for i in manifiesto["icons"]} >= {"192x192", "512x512"}
-    sw = pagina.request.get("/sw.js")
-    assert sw.status == 200 and "javascript" in sw.headers["content-type"]
-    assert pagina.request.get("/pwa/iconos/icono-512.png").status == 200
-    # El service worker se registra (instalable desde el navegador)
-    pagina.goto("/")
-    pagina.wait_for_function("navigator.serviceWorker.getRegistration().then(r => !!r)")
-
-
-def test_escritorio_solo_fin_y_seg(abrir):
-    pagina = abrir("Gerente", "/fin/emitir-factura-interna", app="escritorio")
-    expect(pagina.locator("#tablaOrdenesPendientes")).to_be_visible()
-    assert pagina.goto("/inv/localizar-articulo").status == 404
-
-
 @pytest.mark.parametrize("app,rol,ruta", [
     ("web", "Gerente", "/inv/localizar-articulo"),
     ("web", "Gerente", "/ser/registrar-orden-trabajo"),
     ("web", "Gerente", "/aba/crear-pedido-reposicion"),
-    ("escritorio", "Contador", "/fin/emitir-factura-interna"),
-    ("movil", "Cliente", "/"),
+    ("web", "Contador", "/fin/emitir-factura-interna"),
     ("web", None, "/seg/iniciar-sesion"),
 ])
 def test_320_px_sin_scroll_horizontal(abrir, app, rol, ruta):
@@ -139,7 +121,7 @@ PANTALLAS_320: dict[tuple[str, str], bool] = {}
 def informe_usa_01():
     """RNF-USA-01 para informes/rnf.md: deja el resultado de las pruebas a 320 px."""
     yield
-    if len(PANTALLAS_320) < 7:
+    if len(PANTALLAS_320) < 6:
         return
     import json
     from pathlib import Path
@@ -151,7 +133,7 @@ def informe_usa_01():
         "rnf": "RNF-USA-01", "titulo": "Uso desde el celular sin scroll lateral",
         "criterio": "Uso desde celular sin scroll lateral (mecánico)",
         "metodo": "Playwright con Chromium a 320 × 700 px: se compara el ancho del documento con el de la ventana en "
-                  "cada pantalla de los 4 CU, la PWA y el inicio de sesión, con el menú cerrado y abierto, y en ABA "
+                  "cada pantalla de los 4 CU y el inicio de sesión, con el menú cerrado y abierto, y en ABA "
                   "con una tabla con datos.",
         "resultado": f"{ok} de {len(PANTALLAS_320)} pantallas sin scroll horizontal a 320 px",
         "cumple": ok == len(PANTALLAS_320),

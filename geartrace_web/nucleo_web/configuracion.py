@@ -31,7 +31,7 @@ def leer(clave: str, defecto: str = "") -> str:
 
 
 def api_url() -> str:
-    """Se lee en cada llamada: las pruebas y el escritorio pueden cambiarla en tiempo de ejecución."""
+    """Se lee en cada llamada: las pruebas la cambian en tiempo de ejecución."""
     return leer("API_URL", "http://localhost:8000").rstrip("/")
 
 

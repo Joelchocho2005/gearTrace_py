@@ -36,9 +36,9 @@ Otras pruebas del CU (roles, robustez, apagado del LED): `test_cu_inv_07.py::tes
 
 | RNF | Resultado medido | Estado |
 |---|---|---|
-| RNF-PER-01 | p95 27 ms (mediana 19 ms, máximo 27 ms); 50 de 50 en ≤ 2 s; 50 encendidos confirmados en led_local.db | ✅ |
+| RNF-PER-01 | p95 21 ms (mediana 15 ms, máximo 25 ms); 50 de 50 en ≤ 2 s; 50 encendidos confirmados en led_local.db | ✅ |
 | RNF-DIS-01 | 60 de 60 completas (100%), 60 con aviso, 60 de 60 en ≤ 2 s | ✅ |
-| RNF-USA-01 | 7 de 7 pantallas sin scroll horizontal a 320 px | ✅ |
+| RNF-USA-01 | 6 de 6 pantallas sin scroll horizontal a 320 px | ✅ |
 
 ### CU-EXT-01 Interacción por comandos de voz (invoca CU-INV-07) · RF-INV-07, RF-INV-08, RF-INV-09
 
@@ -93,7 +93,7 @@ Otras pruebas del CU (roles, robustez, apagado del LED): `test_cu_ser_04.py::tes
 
 | RNF | Resultado medido | Estado |
 |---|---|---|
-| RNF-USA-01 | 7 de 7 pantallas sin scroll horizontal a 320 px | ✅ |
+| RNF-USA-01 | 6 de 6 pantallas sin scroll horizontal a 320 px | ✅ |
 
 ## Josué Ordóñez
 
@@ -121,9 +121,9 @@ Otras pruebas del CU (roles, robustez, apagado del LED): `test_cu_aba_05.py::tes
 
 | RNF | Resultado medido | Estado |
 |---|---|---|
-| RNF-COM-01 | máximo 79 ms (mediana 71 ms) | ✅ |
+| RNF-COM-01 | máximo 69 ms (mediana 56 ms) | ✅ |
 | RNF-PER-04 | consulta catalogo p95 229 ms; localizar articulo p95 321 ms; emitir pedido p95 319 ms | ✅ |
-| RNF-USA-01 | 7 de 7 pantallas sin scroll horizontal a 320 px | ✅ |
+| RNF-USA-01 | 6 de 6 pantallas sin scroll horizontal a 320 px | ✅ |
 
 ## Diego Añazco
 
@@ -153,5 +153,5 @@ Otras pruebas del CU (roles, robustez, apagado del LED): `test_cu_fin_01.py::tes
 |---|---|---|
 | RNF-SEC-02 | 18 de 48 verificadas, 30 pendientes (5 operaciones sin implementar), 0 fallas | 🟡 |
 | RNF-SEC-03 | 20 de 20 emisiones en auditoría (20 con usuario); UPDATE rechazado, DELETE rechazado en PostgreSQL | 🟡 |
-| RNF-COM-01 | máximo 79 ms (mediana 71 ms) | ✅ |
-| RNF-USA-01 | 7 de 7 pantallas sin scroll horizontal a 320 px | ✅ |
+| RNF-COM-01 | máximo 69 ms (mediana 56 ms) | ✅ |
+| RNF-USA-01 | 6 de 6 pantallas sin scroll horizontal a 320 px | ✅ |

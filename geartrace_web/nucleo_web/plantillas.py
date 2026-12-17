@@ -89,10 +89,9 @@ def contexto_comun(request: Request) -> dict:
     modulos = request.app.state.modulos
     return {
         "usuario": datos,
-        "menu": menu.secciones(modulos, datos, request.url.path, request.app.state.pwa),
+        "menu": menu.secciones(modulos, datos, request.url.path),
         "ruta_actual": request.url.path,
         "app_nombre": request.app.state.nombre,
-        "pwa": request.app.state.pwa,
     }
 
 

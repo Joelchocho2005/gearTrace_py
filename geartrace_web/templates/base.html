@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"{% if pwa %} data-pwa{% endif %}>
+<html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,10 +7,6 @@
   <title>{{ titulo | default("GearTrace") }} · {{ app_nombre | default("GearTrace") }}</title>
   <link rel="preload" href="/static/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/geartrace.css">
-  {% if pwa %}
-  <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="apple-touch-icon" href="/pwa/iconos/icono-192.png">
-  {% endif %}
   <script src="/static/js/htmx.min.js" defer></script>
   <script src="/static/js/geartrace.js" defer></script>
 </head>

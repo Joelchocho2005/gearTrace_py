@@ -4,13 +4,13 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from geartrace.nucleo_comun.autenticacion import usuario_actual
 from geartrace.nucleo_comun.base_datos import obtenerSesion
 from geartrace.seg.Controlador.ControladorValidarRol import ControladorValidarRol
 from geartrace.ser.Controlador.ControladorAsignarMecanico import ControladorAsignarMecanico
 from geartrace.ser.Controlador.ControladorRegistrarOrdenTrabajo import ControladorRegistrarOrdenTrabajo
 from geartrace.ser.Controlador.ControladorRegistrarVehiculo import ControladorRegistrarVehiculo
 from geartrace.ser.entradas import EntradaBuscarPlaca, EntradaConfirmarOrden
+from geartrace.seg.sesion_actual import usuario_actual
 
 router = APIRouter(prefix="/ser", tags=["SER · Vehículos y Servicio Técnico"])
 

@@ -4,7 +4,7 @@ Lee este archivo completo antes de tocar código. Responde y escribe comentarios
 
 ## 1. Qué es el proyecto
 
-GearTrace es un sistema de gestión logística (web del taller, PWA del cliente y aplicación de escritorio del contador, todos sobre la misma API) para talleres mecánicos, proyecto de Ingeniería de Software (Universidad de Cuenca). Incluye una maqueta Pick-to-Light: una Raspberry Pi 4 con una tira LED WS2812B de 5 posiciones (una por caja) que se enciende al localizar un repuesto, y de forma opcional un comando de voz por Alexa.
+GearTrace es un sistema de gestión logística (una web del taller sobre una API REST; decisión del 16-dic-2026: no hay app móvil, PWA ni app de escritorio) para talleres mecánicos, proyecto de Ingeniería de Software (Universidad de Cuenca). Incluye una maqueta Pick-to-Light: una Raspberry Pi 4 con una tira LED WS2812B de 5 posiciones (una por caja) que se enciende al localizar un repuesto, y de forma opcional un comando de voz por Alexa.
 
 Equipo y módulos con responsable:
 
@@ -50,7 +50,7 @@ Despliegue vigente desde el 10-dic-2026 (decisión del grupo, por indicación de
 | API (backend REST) | FastAPI 0.165 + Uvicorn 0.55 en **Railway** (plan Free, URL HTTPS pública `*.up.railway.app`, escucha en `$PORT`) |
 | DataTypes y validación | Pydantic 2.14 |
 | Base de datos | **PostgreSQL en Supabase** (plan Free, 500 MB). Un esquema real por módulo (`seg`, `cli`, `inv`, `ser`, `aba`, `fin`). SQLAlchemy 2.1 + Alembic 1.20 + **psycopg 3** (`postgresql+psycopg://`). Conexión por el *Session pooler* de Supabase (IPv4) con `sslmode=require` |
-| Clientes (los tres consumen la misma API) | **geartrace_web**: web del taller en Vercel (Vistas INV, SER, ABA, CLI, SEG). **geartrace_movil**: PWA instalable en el celular del cliente, publicada en Vercel (Vistas CLI, SEG). **geartrace_escritorio**: aplicación de escritorio del contador (Vistas FIN, SEG) con pywebview, empaquetada con PyInstaller |
+| Cliente (único) | **geartrace_web**: web del taller en Vercel con las Vistas de los 6 módulos, responsive desde 320 px. Las apps móvil y tablet del diagrama «Despliegue hecho en clases» son solo de diseño y no se implementan (decisión del 16-dic-2026) |
 | Front | FastAPI + Jinja2 3.1 + HTMX 2.0 + CSS propio responsive (desde 320 px). Sin base de datos; llama a la API por httpx usando `API_URL` |
 | Tiempo real (avance de OT, RNF-PER-03) | Server-Sent Events con HTMX |
 | Autenticación | PyJWT 2.15 + bcrypt 5.1; un rol por cuenta; token en cookie httpOnly del front, enviado a la API como `Authorization: Bearer` |
@@ -65,7 +65,7 @@ Despliegue vigente desde el 10-dic-2026 (decisión del grupo, por indicación de
 
 Librerías externas por artefacto (las que aparecen como «library» en el diagrama de despliegue; FastAPI, Uvicorn y Pydantic no se dibujan):
 - geartrace_api: SQLAlchemy, Alembic, PyJWT, bcrypt, WeasyPrint, httpx, ask-sdk-core, ask-sdk-webservice-support (psycopg se instala igual, pero el grupo decidió no dibujarlo).
-- geartrace_web: Jinja2, httpx, HTMX. geartrace_movil: HTMX. geartrace_escritorio: pywebview, Jinja2, httpx, PyInstaller.
+- geartrace_web: Jinja2, httpx, HTMX.
 - geartrace_led.py: rpi_ws281x.
 
 Versiones: son las que fijó el DDS el 6-dic-2026. Si alguna no existe en PyPI, usa la estable más reciente y anótalo en `PENDIENTES.md`.
@@ -74,13 +74,11 @@ Prohibido: Docker o contenedores, React u otro framework JS, proxy inverso propi
 
 ## 4. Arquitectura (vista de componentes y despliegue)
 
-Pestaña «Despliegue hecho en clases» del draw.io (v3). Las conexiones solo llevan etiquetas simples. El diagrama no dibuja ngrok, la tira LED ni el equipo del taller, y el Amazon Echo va directo a la API (conexión «Skill Amazon Alexa Console Developer "GearTrace"»); en el código el túnel de ngrok y la tira siguen existiendo. Cada cliente lista una Vista por caso de uso: web del taller (INV, SER, ABA, CLI de gerente, SEG), móvil del cliente (VistaSolicitarCita, VistaConsultarAvanceServicio, VistaRegistrarCuentaCliente, VistaRegistrarSolicitudReclamo, VistaNotificacionesServicio, inicio/cierre de sesión y perfil) y escritorio del contador (las 8 Vistas FIN e inicio/cierre de sesión y perfil).
+Pestaña «Despliegue hecho en clases» del draw.io (v3). Las conexiones solo llevan etiquetas simples. El diagrama no dibuja ngrok, la tira LED ni el equipo del taller, y el Amazon Echo va directo a la API (conexión «Skill Amazon Alexa Console Developer "GearTrace"»); en el código el túnel de ngrok y la tira siguen existiendo. El diagrama de componentes nuevo («Componentes y Despliegue») pone las Vistas de los 6 módulos dentro de `geartrace_web`, que es el único cliente.
 
 ```
-Equipo del taller (navegador) ──Internet (HTTPS)──> Vercel: geartrace_web (Vistas INV, SER, ABA, CLI, SEG)
-Celular del cliente: geartrace_movil (PWA, Vistas CLI, SEG) ─────┐
-PC del contador: geartrace_escritorio (pywebview, Vistas FIN, SEG)┤
-Vercel (geartrace_web) ──────────────────────────────────────────┤ Internet (HTTPS), API_URL
+Navegador (PC o celular) ──Internet (HTTPS)──> Vercel: geartrace_web (Vistas de los 6 módulos)
+Vercel (geartrace_web) ──────────────────────────────────────────┐ Internet (HTTPS), API_URL
 Amazon Echo ─> Alexa Cloud ──── Internet (HTTPS) → /alexa ───────┤
                                                                  ▼
                          Railway: geartrace_api (6 módulos, Intérprete de Voz, Planificador, Núcleo Común)
@@ -93,7 +91,7 @@ Amazon Echo ─> Alexa Cloud ──── Internet (HTTPS) → /alexa ───�
                                                                                        └─ instalar.sh, iniciar_ngrok.sh, vigilar_ngrok.sh, .env / ngrok.yml
 ```
 
-Componentes de la API (nombres del diagrama de componentes): uno por módulo (interfaces `IInventario`, `IServicioTecnico`, `IAbastecimiento`, `IFacturacion`, `IClientes`, `ISeguridad`), más `Intérprete de Voz` (`IVoz`, `POST /alexa`), `Planificador de Agentes Tiempo` (`ITemporizador`), `Núcleo Común` (`IPersistencia`, `IBaseDatos`) y, fuera de la API, `Controlador de Tira LED` (`ITiraLed`, `POST /led`; `IGpio`). Interfaces de los clientes: `IPaginasWeb` (web), `IPantallasMovil` (PWA), `IVentanasEscritorio` (escritorio).
+Componentes de la API (nombres del diagrama de componentes): uno por módulo (interfaces `IInventario`, `IServicioTecnico`, `IAbastecimiento`, `IFacturacion`, `IClientes`, `ISeguridad`), más `Intérprete de Voz` (`IVoz`, `POST /alexa`), `Planificador de Agentes Tiempo` (`ITemporizador`), `Núcleo Común` (`IPersistencia`, `IBaseDatos`) y, fuera de la API, `Controlador de Tira LED` (`ITiraLed`, `POST /led`; `IGpio`). Interfaz del cliente: `IPaginasWeb` (web). Las interfaces I... no existen como clases en el código (decisión del 16-dic-2026): cada módulo usa directamente los Controladores y Modelos de los módulos que requiere, según la regla 8.
 
 ### Esquemas de datos (PostgreSQL en Supabase, un esquema real por módulo)
 
@@ -107,7 +105,7 @@ Componentes de la API (nombres del diagrama de componentes): uno por módulo (in
 | DatosFacturacion | `fin` | comprobante, cargo, pago, transaccion_terminal |
 | led_local.db (SQLite, en la Raspberry) | — | estado_led, comando_led, configuracion |
 
-Cada módulo escribe solo en su esquema. En el ORM: `__tablename__ = "articulo"` y `__table_args__ = {"schema": "inv"}`; las FK van calificadas (`inv.caja.codigoCaja`). `seg.registro_auditoria` es de solo inserción: trigger PL/pgSQL `BEFORE UPDATE OR DELETE` que lanza error. Los nombres de tabla no se repiten entre esquemas, así las pruebas rápidas pueden correr en SQLite en memoria con `schema_translate_map` (ver sección 9).
+Cada módulo escribe solo en su esquema. En el ORM: `__tablename__ = "articulo"` y `__table_args__ = {"schema": "inv"}`; las FK van calificadas (`inv.caja.codigoCaja`). `seg.registro_auditoria` es de solo inserción: trigger PL/pgSQL `BEFORE UPDATE OR DELETE` que lanza error. Todas las tablas tienen RLS activo sin políticas (migración 0005): solo la API, conectada como dueña de las tablas, las lee y escribe. Los nombres de tabla no se repiten entre esquemas, así las pruebas rápidas pueden correr en SQLite en memoria con `schema_translate_map` (ver sección 9).
 
 ## 5. Estructura de carpetas
 
@@ -115,11 +113,13 @@ Cada módulo escribe solo en su esquema. En el ORM: `__tablename__ = "articulo"`
 geartrace/                         (raíz del repositorio)
 ├── CLAUDE.md
 ├── PENDIENTES.md                  (dudas y desviaciones; lo mantienes tú)
+├── DESPLIEGUE.md                  (pasos completos: Supabase, GitHub Actions, Railway, Raspberry, Vercel, Alexa)
 ├── docs/                          (contexto: NO editar salvo que se pida)
 │   └── pantallas/                 (PNG exportados de Penpot, uno por estado)
 ├── geartrace_api/                 «artifact» geartrace_api (Railway)
 │   ├── main.py                    app FastAPI, /salud, monta rutas y /alexa
 │   ├── .python-version            3.13 (lo lee Railway)
+│   ├── railway.toml, railpack.json  arranque, migraciones antes de desplegar, chequeo /salud y Pango para WeasyPrint
 │   ├── alembic.ini, alembic/
 │   ├── requirements.txt
 │   └── geartrace/
@@ -133,13 +133,11 @@ geartrace/                         (raíz del repositorio)
 │       ├── interprete_voz/        componente Intérprete de Voz (handler ASK que usa inv/Vista/InBoundInterpreteVoz)
 │       └── planificador_agentes_tiempo/   tareas asyncio que disparan las InBoundTemporizadorX
 ├── geartrace_web/                 «artifact» geartrace_web (Vercel, taller) y código común de las Vistas
-│   ├── app.py                     crear_app(modulos) + app del taller: inv, ser, aba, cli, seg
+│   ├── app.py                     crear_app(modulos) + app del taller: los 6 módulos
 │   ├── inv/Vista/VistaLocalizarArticulo.py ...   (clases VistaX: atributos = campos, on...Click = acciones, mostrar... = render)
 │   ├── ser/Vista/ ...  aba/Vista/ ...  fin/Vista/ ...  cli/Vista/ ...  seg/Vista/ ...
 │   ├── templates/                 base.html, barra lateral, y una plantilla por Vista: templates/inv/VistaLocalizarArticulo.html
 │   └── static/css/geartrace.css
-├── geartrace_movil/               «artifact» geartrace_movil (PWA del cliente, Vercel): app.py = crear_app(["cli", "seg"]), manifest.webmanifest, sw.js, iconos
-├── geartrace_escritorio/          «artifact» geartrace_escritorio (contador): escritorio.py (pywebview + crear_app(["fin", "seg"]) en 127.0.0.1), geartrace_escritorio.spec (PyInstaller)
 ├── geartrace_led/                 «artifact» geartrace_led.py (Controlador de Tira LED, Raspberry Pi)
 │   └── geartrace_led.py
 ├── raspberry/                     solo lo básico: systemd (led, ngrok, vigía) y scripts (instalar.sh, iniciar_ngrok.sh, vigilar_ngrok.sh, ngrok.yml.ejemplo, .env.ejemplo)
@@ -148,7 +146,7 @@ geartrace/                         (raíz del repositorio)
 └── tests/
 ```
 
-Notas de nombres: la carpeta de cada módulo usa la sigla (`inv`, `ser`...) porque el nombre del paquete del diagrama tiene espacios y tildes; los subpaquetes se llaman `Vista`, `Controlador` y `Modelo` como en el diagrama. En el diagrama las InBound/OutBound están dentro del subpaquete Vista, por eso viven en `geartrace_api/geartrace/<mod>/Vista/`. Las clases VistaX (pantallas) existen **una sola vez**, en `geartrace_web/<mod>/Vista/`; geartrace_movil y geartrace_escritorio solo montan las de sus módulos con `crear_app(modulos)`.
+Notas de nombres: la carpeta de cada módulo usa la sigla (`inv`, `ser`...) porque el nombre del paquete del diagrama tiene espacios y tildes; los subpaquetes se llaman `Vista`, `Controlador` y `Modelo` como en el diagrama. En el diagrama las InBound/OutBound están dentro del subpaquete Vista, por eso viven en `geartrace_api/geartrace/<mod>/Vista/`. Las clases VistaX (pantallas) existen **una sola vez**, en `geartrace_web/<mod>/Vista/`.
 
 ## 6. Cómo se conecta Vista → Controlador a través de la red
 

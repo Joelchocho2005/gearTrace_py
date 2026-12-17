@@ -1,7 +1,7 @@
 """Base de los DataTypes de entrada (`datos`, regla 4 de CLAUDE.md). Infraestructura.
 
 La ruta siempre sobrescribe `usuario` con el Usuario autenticado por el token
-(nucleo_comun.autenticacion.usuario_actual); lo que mande el cliente en ese campo se ignora.
+(seg/sesion_actual.py, usuario_actual); lo que mande el cliente en ese campo se ignora.
 """
 from __future__ import annotations
 

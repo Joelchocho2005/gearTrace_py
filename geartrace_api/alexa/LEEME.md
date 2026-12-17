@@ -1,7 +1,7 @@
 # Skill de Alexa «GearTrace» (parte técnica)
 
 La guía paso a paso para crear la skill y configurar Railway, ngrok y la Raspberry está en
-[`ALEXA.md`](../../ALEXA.md), en la raíz del repositorio. Aquí solo va lo que toca el código.
+[`DESPLIEGUE.md`](../../DESPLIEGUE.md) (sección 6), en la raíz del repositorio. Aquí solo va lo que toca el código.
 
 ## Archivos
 

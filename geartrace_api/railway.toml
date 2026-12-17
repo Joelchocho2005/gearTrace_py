@@ -1,0 +1,19 @@
+# Railway: servicio de la API (geartrace_api). Infraestructura de despliegue.
+# En Railway: Settings → Source → Root Directory = /geartrace_api
+#             Settings → Config-as-code → Railway Config File = /geartrace_api/railway.toml
+# Python 3.13 sale de .python-version; las dependencias de requirements.txt; Pango (WeasyPrint) de railpack.json.
+# PORT lo define Railway: no se declara como variable.
+
+[build]
+builder = "RAILPACK"
+
+[deploy]
+# Migraciones de Alembic contra DATABASE_URL (Supabase) antes de cada despliegue; si fallan, no se publica.
+preDeployCommand = ["python -m alembic upgrade head"]
+startCommand = "uvicorn main:app --host 0.0.0.0 --port $PORT"
+healthcheckPath = "/salud"
+healthcheckTimeout = 120
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 5
+# Una sola réplica: el Planificador de Agentes Tiempo corre dentro del proceso de la API.
+numReplicas = 1

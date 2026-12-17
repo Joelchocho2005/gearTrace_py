@@ -41,7 +41,7 @@ Cambios que el grupo debe hacer en el draw.io (y luego regenerar `docs/clases.js
 | 3 | ABA, clases | Operación para el PDF del pedido, p. ej. `generarPdf(pedido)` en `ControladorCrearPedidoReposicion` | El CU pide PDF imprimible y el diagrama no tiene operación | Infraestructura `aba/documento_pdf.py` |
 | 4 | Vistas (todas) | Operación «al abrir la pantalla» si el grupo la quiere | Cargar la lista inicial (proveedores en ABA, órdenes en FIN) | La ruta de la página llama a la API directamente |
 | 5 | INV, clases e interfaces | Unificar la firma de `OutBoundTiraLed` (decisión 1) | El diagrama usa `(indice, color)` y la interfaz LED usa `SolicitudLed` | Firma del diagrama; por dentro arma `SolicitudLed` |
-| 6 | Despliegue | Dibujar el montaje sin nube: nodo «PC del taller» con geartrace_api, geartrace_web, geartrace_movil, geartrace_escritorio, PostgreSQL y el agente de ngrok; Alexa Cloud → ngrok (PC) → `/alexa`; API → Raspberry por la red local (HTTP + `X-Clave-Led`); la Raspberry sin ngrok | Decisión del grupo (10-dic-2026): no se despliega en la nube | El código funciona igual en los dos montajes; solo cambian `.env` y dónde corre ngrok |
+| 6 | Despliegue | ~~Superado el 2026-12-16: se vuelve a la nube (ver la última sección).~~ Dibujar el montaje sin nube: nodo «PC del taller» con geartrace_api, geartrace_web, geartrace_movil, geartrace_escritorio, PostgreSQL y el agente de ngrok; Alexa Cloud → ngrok (PC) → `/alexa`; API → Raspberry por la red local (HTTP + `X-Clave-Led`); la Raspberry sin ngrok | Decisión del grupo (10-dic-2026): no se despliega en la nube | El código funciona igual en los dos montajes; solo cambian `.env` y dónde corre ngrok |
 | 7 | Vistas (todas las de fuera de los 4 CU) | Ninguno, solo saberlo: siguen en el diagrama y en el código como clases, pero no tienen pantalla ni opción de menú | El grupo implementa únicamente sus 4 CU | `nucleo_web/menu.py` lista solo las 4 pantallas |
 
 ---
@@ -309,6 +309,8 @@ Resueltas con la decisión por defecto.
   - **ABA, clics rápidos en «Agregar al pedido»:** la respuesta de cada línea redibujaba el combo del artículo. Si el usuario ya había elegido el artículo siguiente, la elección volvía al anterior y la cantidad se sumaba a otra línea. Con la red lenta de Railway era probable que pasara. Ahora `mostrarCatalogo()` solo redibuja el combo al elegir proveedor (cuando `cmbArticuloCatalogo` está vacío), y todos los botones de acción de las 4 pantallas quedan deshabilitados mientras su petición está en curso (`hx-disabled-elt`), lo que también evita los envíos dobles. Prueba nueva: `test_aba_clics_rapidos_no_cambian_el_articulo`.
 
 ## Montaje final sin nube y menú de los 4 CU (2026-12-10)
+> **Superado el 2026-12-16** en lo que toca al despliegue (se vuelve a Railway, Supabase, Vercel y ngrok en la Raspberry). El menú de los 4 CU sigue vigente.
+
 Decisión del grupo: el sistema no se despliega en la nube. Corre en el PC del taller, con la Raspberry Pi para la tira y un Echo para la voz. Guía: `PRUEBA-LOCAL.md`.
 - ❗ **Cambia `CLAUDE.md` §3-4** (Railway, Vercel y Supabase): el grupo debe actualizarlo junto con el diagrama de despliegue (fila 6 de «Cambios en documentos-diagramas»). El código no cambió de forma: Railway, Vercel y Supabase siguen siendo posibles solo con el `.env`.
 - **Red:**
@@ -331,4 +333,59 @@ Decisión del grupo: el sistema no se despliega en la nube. Corre en el PC del t
 - **ALT 2.1 de SER:** se quitó el enlace a «Registrar vehículo», porque esa pantalla no se implementa. El aviso dice que el vehículo no está registrado y que hay que registrarlo para crear la orden.
 - **Probado en el PC** con la Raspberry simulada en la red local (`geartrace_led.py` en 192.168.3.96:8100): el lanzador la detecta, la búsqueda enciende el LED por la red en 0,15 s y el planificador lo apaga a los 31 s. `/alexa` sin firma → 400.
 - **Falta probar:** la tira real, el túnel de ngrok con tu dominio y la skill con el Echo.
+
+
+## Los 4 CU en la web del taller (2026-12-12)
+El diagrama de componentes nuevo (pestaña «Componentes y Despliegue» de `Despliegue.xml`) pone las Vistas de los 6 módulos dentro de `geartrace_web`. La app móvil y la de tablet (React Native) de «Despliegue hecho en clases» son solo de diseño: no se implementan.
+- `MODULOS_TALLER` ahora incluye `fin`: el Contador y el Gerente emiten la factura interna desde la web (`/fin/emitir-factura-interna`). Al iniciar sesión, el Contador entra directo a esa pantalla.
+- `geartrace_escritorio/` y `geartrace_movil/` se conservan (no estorban), pero ya no son necesarios para la demostración y no están en el diagrama nuevo. ❗ El grupo decide si se borran.
+- Pruebas: `test_gui_fin_01.py` corre ahora contra la web del taller; el menú por rol incluye FIN y se agregó 320 px para FIN en la web.
+- ❗ **Railway y Supabase:** el diagrama «Despliegue hecho en clases» los dibuja, pero el montaje vigente (2026-12-10) es local. Queda por decidir con el grupo; el código ya funciona con ambos cambiando solo el `.env`.
+- ❗ `docs/` y `CLAUDE.md` §3-5 todavía describen el escritorio del contador y la PWA; el grupo debe actualizarlos.
+
+
+## Auditoría y despliegue en la nube, solo web (2026-12-16)
+Auditoría de conformidad contra el diagrama de componentes y despliegue, y preparación del despliegue. Pasos completos en `DESPLIEGUE.md`.
+
+**Decisiones**
+- **Nube otra vez (decisión del grupo):** API en Railway, base en Supabase, web en Vercel y túnel de ngrok en la Raspberry hacia el servicio LED. Queda así lo que ya decía `CLAUDE.md` §3-4; se descartan el montaje local y el túnel de ngrok del PC hacia la API.
+- **Solo web.** La web del taller es el único cliente de la API.
+  - Se borraron `geartrace_movil/` (PWA), `geartrace_escritorio/` (pywebview), `pyproject.toml` y `.vercelignore` de la raíz (solo servían a la PWA en Vercel), y `herramientas/construir_exe.bat`.
+  - Se quitó el modo PWA de `geartrace_web`: el parámetro `pwa`, el manifiesto en `base.html` y el registro del service worker.
+  - Las apps móvil y tablet (React Native) del diagrama «Despliegue hecho en clases» son solo de diseño. Además, `CLAUDE.md` §3 prohíbe React.
+  - ❗ El grupo debe quitar del diagrama los nodos móvil, tablet, PWA y escritorio, o marcarlos como «no implementado».
+- **Interfaces `IInventario`, `ISeguridad`... sin clase en el código.** Siguen siendo nombres del diagrama de componentes, como antes. Crearlas como `Protocol` serían clases nuevas fuera de `docs/clases.json`. Las dependencias entre módulos siguen la regla 8 y `tests/test_dependencias.py` las vigila.
+  - ❗ Si el ingeniero las exige como clases, hay que agregarlas primero al diagrama.
+- **Voz:** solo existe `LocalizarArticuloIntent`, que ya enciende el LED de la caja.
+  - ❗ Una orden aparte «enciende la caja N» necesita una operación nueva en el diagrama. No se agregó.
+- **Alexa sin vinculación de cuentas:** Amazon firma cada petición y la API la verifica (`ALEXA_VERIFICAR_FIRMA=1`, `ALEXA_SKILL_ID`). La skill sigue en modo desarrollo.
+
+**Correcciones**
+- **Núcleo Común sin dependencias de módulos.** `usuario_actual` pasó de `nucleo_comun/autenticacion.py` a `seg/sesion_actual.py`; antes importaba `seg.Modelo.Sesion` y `Usuario`, un ciclo oculto seg → núcleo → seg. El Núcleo Común conserva `crear_token`, `leer_token`, `token_actual` y `no_autorizado`, y solo requiere IBaseDatos. Las rutas de los 5 módulos importan `usuario_actual` desde `seg`; el diagrama ya dice que todos requieren ISeguridad.
+- **Railway:**
+  - `geartrace_api/.python-version` (3.13);
+  - `railway.toml`: Railpack; `alembic upgrade head` antes de desplegar; arranque `uvicorn main:app --host 0.0.0.0 --port $PORT`; chequeo `/salud`; una réplica porque el Planificador vive en el proceso;
+  - `railpack.json`: Pango, HarfBuzz y DejaVu para WeasyPrint.
+  - CORS no hace falta: el navegador solo habla con Vercel, y Vercel llama a la API desde el servidor.
+- **Supabase:** migración `0005_rls_en_todas_las_tablas` activa RLS sin políticas en las 35 tablas. `anon` y `authenticated` no ven nada; la API entra como dueña de las tablas. Prueba nueva: `test_rls_activo_en_todas_las_tablas` (postgres).
+- **Contraseñas de demostración:** con `GEARTRACE_ENTORNO=produccion`, `datos_demo.py` ya no crea usuarios con las contraseñas del repositorio. Usa `CLAVE_INICIAL_<USUARIO>` o una aleatoria, y las muestra una vez. En desarrollo no cambia nada. Prueba nueva: `test_datos_demo_en_produccion_no_usan_contrasenas_publicas`.
+- **Raspberry:**
+  - Vuelven `geartrace-ngrok.service`, `geartrace-ngrok-vigia.service`/`.timer` (cada 2 min), `iniciar_ngrok.sh`, `vigilar_ngrok.sh` y `ngrok.yml.ejemplo`.
+  - `LED_HOST=127.0.0.1`: el servicio ya no queda abierto en la red local.
+  - `instalar.sh` comprueba Python 3.13 (Raspberry Pi OS Trixie, o uv), apaga el audio analógico (comparte el PWM con el GPIO 18), instala ngrok desde su repositorio oficial con el authtoken y habilita los 3 servicios.
+- **Respaldo (RNF-STO-01):** `.github/workflows/respaldo.yml`, con `pg_dump` 17 de los 6 esquemas a las 03:00 de Ecuador y artefacto de 7 días. Secreto `SUPABASE_DB_URL`.
+- **Limpieza:**
+  - Se borró la carpeta vacía `geartrace_api/geartrace/inv ser aba fin cli seg/`, resto de una creación de carpetas que falló.
+  - El lanzador de desarrollo ya no abre ngrok ni la PWA.
+  - `ALEXA.md` y `PRUEBA-LOCAL.md` quedan reemplazados por `DESPLIEGUE.md`.
+  - `.env.ejemplo`, `README.md`, `CLAUDE.md` y el informe de RNF no locales quedan alineados con la nube.
+
+**Queda pendiente (no se puede hacer desde el código)**
+- Ejecutar `DESPLIEGUE.md`: crear los proyectos, cargar las variables y conectar la Raspberry.
+- Medir en producción:
+  - la latencia Railway → ngrok → Raspberry, que debe caber en los 2 s de RNF-PER-01;
+  - la respuesta de voz en ≤ 3 s (RNF-PER-02);
+  - que la red del laboratorio deje salir el túnel de ngrok (punto 21).
+- `ControladorApagarIndicadorLed` sin `validarRol` (fila 1 de «Cambios en documentos-diagramas») y el Planificador con stock y entregas apagados siguen igual.
+- ❗ `docs/` (no se edita) aún describe la PWA y el escritorio.
 

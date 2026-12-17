@@ -16,7 +16,7 @@ class Opcion:
     ruta: str
     permiso: str                            # permiso de la API que exige el Controlador
 
-    def visible_para(self, usuario: dict | None, pwa: bool | None = None) -> bool:
+    def visible_para(self, usuario: dict | None) -> bool:
         return bool(usuario) and self.permiso in usuario.get("permisos", [])
 
 
@@ -38,12 +38,12 @@ MODULOS: dict[str, tuple[str, list[Opcion]]] = {
 }
 
 
-def secciones(modulos: list[str], usuario: dict | None, ruta_actual: str = "", pwa: bool = False) -> list[dict]:
+def secciones(modulos: list[str], usuario: dict | None, ruta_actual: str = "") -> list[dict]:
     """Secciones del menú visibles para el usuario, en el orden de `modulos` (todas desplegadas)."""
     resultado = []
     for modulo in modulos:
         titulo, opciones = MODULOS[modulo]
-        visibles = [o for o in opciones if o.visible_para(usuario, pwa)]
+        visibles = [o for o in opciones if o.visible_para(usuario)]
         if visibles:
             resultado.append({"modulo": modulo, "titulo": titulo, "opciones": visibles, "desplegada": True})
     return resultado
@@ -57,7 +57,7 @@ def buscar(ruta: str) -> tuple[str, Opcion] | None:
     return None
 
 
-def primera_ruta(modulos: list[str], usuario: dict | None, pwa: bool = False) -> str | None:
-    """Pantalla de inicio del rol: la primera que puede usar en esta app, o None si no tiene ninguna."""
-    visibles = [o for s in secciones(modulos, usuario, pwa=pwa) for o in s["opciones"]]
+def primera_ruta(modulos: list[str], usuario: dict | None) -> str | None:
+    """Pantalla de inicio del rol: la primera que puede usar, o None si no tiene ninguna."""
+    visibles = [o for s in secciones(modulos, usuario) for o in s["opciones"]]
     return visibles[0].ruta if visibles else None

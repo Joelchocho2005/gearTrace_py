@@ -1,0 +1,7 @@
+# Una pasada del vigía del túnel (la dispara geartrace-ngrok-vigia.timer).
+[Unit]
+Description=GearTrace - Vigía del túnel ngrok y del servicio LED
+
+[Service]
+Type=oneshot
+ExecStart=/opt/geartrace_led/vigilar_ngrok.sh

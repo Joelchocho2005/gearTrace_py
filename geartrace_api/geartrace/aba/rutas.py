@@ -11,9 +11,9 @@ from geartrace.aba.documento_pdf import pdf_pedido
 from geartrace.aba.entradas import (EntradaAgregarArticulo, EntradaConfirmarEmitirPedido, EntradaSeleccionarProveedor,
                                     EntradaSeleccionarProveedorCatalogo)
 from geartrace.inv.Controlador.ControladorConsultarInventario import ControladorConsultarInventario
-from geartrace.nucleo_comun.autenticacion import usuario_actual
 from geartrace.nucleo_comun.base_datos import obtenerSesion
 from geartrace.seg.Controlador.ControladorValidarRol import ControladorValidarRol
+from geartrace.seg.sesion_actual import usuario_actual
 
 router = APIRouter(prefix="/aba", tags=["ABA · Proveedores y Abastecimiento"])
 

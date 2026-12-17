@@ -1,0 +1,10 @@
+# Revisa el túnel y el servicio LED cada 2 minutos (empieza 2 min después de encender).
+[Unit]
+Description=GearTrace - Vigía periódico del túnel ngrok
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=2min
+
+[Install]
+WantedBy=timers.target

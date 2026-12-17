@@ -42,9 +42,4 @@
   });
   document.addEventListener("htmx:afterSettle", marcarFilaSeleccionada);
   document.addEventListener("DOMContentLoaded", marcarFilaSeleccionada);
-
-  // PWA (geartrace_movil): el service worker solo cachea estáticos
-  if (document.documentElement.hasAttribute("data-pwa") && "serviceWorker" in navigator) {
-    window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js"); });
-  }
 })();

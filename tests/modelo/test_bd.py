@@ -48,6 +48,17 @@ def test_upgrade_head_crea_los_esquemas_y_sus_tablas(motor_postgres):
 
 
 @pytest.mark.postgres
+def test_rls_activo_en_todas_las_tablas(motor_postgres):
+    """Migración 0005: RLS en las 35 tablas (Supabase no las expone por su API de datos)."""
+    with motor_postgres.connect() as conexion:
+        sin_rls = conexion.execute(text(
+            "SELECT n.nspname || '.' || c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
+            "WHERE c.relkind = 'r' AND n.nspname = ANY(:esquemas) AND NOT c.relrowsecurity"),
+            {"esquemas": list(TABLAS_POR_ESQUEMA)}).scalars().all()
+    assert sin_rls == []
+
+
+@pytest.mark.postgres
 @pytest.mark.parametrize("sentencia", [
     "UPDATE seg.registro_auditoria SET accion = 'alterada'",
     "DELETE FROM seg.registro_auditoria",
@@ -91,3 +102,19 @@ def test_secuencias_sincronizadas_tras_la_demo(motor_postgres):
         s.add(nuevo)
         s.commit()
         assert nuevo.idMecanico == 4
+
+
+def test_datos_demo_en_produccion_no_usan_contrasenas_publicas(sesion, monkeypatch, capsys):
+    """En producción (Supabase) nadie entra con las contraseñas de demostración del repositorio."""
+    import bcrypt
+    import datos_demo
+
+    monkeypatch.setenv("CLAVE_INICIAL_GERENTE", "Clave-del-gerente-2026")
+    datos_demo.cargar(sesion, produccion=True)
+    salida = capsys.readouterr().out
+    for _rol, _descripcion, nombre_usuario, contrasena_demo in datos_demo.ROLES:
+        usuario = sesion.scalars(select(Usuario).where(Usuario.nombreUsuario == nombre_usuario)).one()
+        assert not bcrypt.checkpw(contrasena_demo.encode(), usuario.contrasenaCifrada.encode()), nombre_usuario
+        assert contrasena_demo not in salida
+    gerente = sesion.scalars(select(Usuario).where(Usuario.nombreUsuario == "gerente")).one()
+    assert bcrypt.checkpw(b"Clave-del-gerente-2026", gerente.contrasenaCifrada.encode())

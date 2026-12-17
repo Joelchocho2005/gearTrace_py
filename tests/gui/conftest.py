@@ -3,7 +3,7 @@
 Levanta en hilos, una sola vez por sesión de pytest:
 - la API (geartrace_api/main.py) sobre SQLite en un archivo temporal con los datos de demostración,
   con un doble de la tira LED (DobleTiraLed) y del estado de la Raspberry;
-- tres fronts: la web del taller (inv, ser, aba, cli, seg), el del escritorio (fin, seg) y la PWA (cli, seg).
+- la web del taller (los 6 módulos), único cliente de la API.
 
 Cada prueba abre su propio contexto del navegador con la sesión del rol ya iniciada.
 Las capturas se guardan en tests/gui/capturas/ con el mismo nombre que el PNG de Penpot.
@@ -46,8 +46,6 @@ def _arrancar(app) -> tuple[str, object, threading.Thread]:
 class EntornoGui:
     api: str
     web: str          # web del taller
-    escritorio: str   # front del contador
-    movil: str        # PWA del cliente
     motor: object
     tira: DobleTiraLed
 
@@ -63,7 +61,6 @@ def entorno_gui(tmp_path_factory):
     from geartrace.nucleo_comun import configuracion
     from geartrace.nucleo_comun.base_datos import crear_motor, obtenerSesion
     from geartrace.nucleo_comun.registro_modelos import metadata
-    from geartrace_movil.app import crear_app_movil
     from main import app as api
 
     parches = pytest.MonkeyPatch()
@@ -94,16 +91,12 @@ def entorno_gui(tmp_path_factory):
     url_api, *resto = _arrancar(api)
     servidores.append(resto)
     parches.setenv("API_URL", url_api)
-    urls = []
-    for front in (crear_app(MODULOS_TALLER), crear_app(["fin", "seg"], nombre="GearTrace · Contador"),
-                  crear_app_movil()):
-        url, *resto = _arrancar(front)
-        urls.append(url)
-        servidores.append(resto)
+    url_web, *resto = _arrancar(crear_app(MODULOS_TALLER))
+    servidores.append(resto)
 
     CAPTURAS.mkdir(exist_ok=True)
     _estados_sesion.clear()
-    yield EntornoGui(url_api, *urls, motor=motor, tira=tira)
+    yield EntornoGui(url_api, url_web, motor=motor, tira=tira)
 
     for servidor, hilo in servidores:
         servidor.should_exit = True

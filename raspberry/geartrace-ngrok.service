@@ -1,0 +1,16 @@
+# Túnel de ngrok (dominio fijo) hacia el servicio LED: así la API de Railway llega a POST /led.
+[Unit]
+Description=GearTrace - Túnel ngrok hacia el servicio LED
+After=network-online.target geartrace-led.service
+Wants=network-online.target
+Requires=geartrace-led.service
+
+[Service]
+Type=simple
+User=root
+ExecStart=/opt/geartrace_led/iniciar_ngrok.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

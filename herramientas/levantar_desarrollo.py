@@ -6,18 +6,17 @@ Pasos:
   3. PostgreSQL local: si DATABASE_URL apunta a 127.0.0.1/localhost y no responde, crea y arranca el
      clúster propio (mismo que herramientas/pg_local.sh: usuario geartrace, puerto de la URL, sin sudo).
   4. Base: alembic upgrade head y datos de demostración (ambos idempotentes).
-  5. Servicios: API :8000, front web :3000, PWA del cliente :3001 y servicio LED :8100, con recarga automática.
+  5. Servicios: API :8000, front web :3000 y servicio LED :8100, con recarga automática.
      - LED: si LED_URL apunta a este equipo (127.0.0.1/localhost) se levanta el simulado; si apunta a la
        Raspberry (p. ej. http://192.168.1.50:8100) no se levanta nada y solo se comprueba que responda.
-     - Alexa: si NGROK_DOMINIO tiene valor y ngrok está instalado, abre el túnel https://NGROK_DOMINIO → API.
-     Muestra su salida con prefijo [api] [web] [movil] [led] [ngrok]. Ctrl+C los detiene todos.
+     Muestra su salida con prefijo [api] [web] [led]. Ctrl+C los detiene todos.
+  Alexa no se prueba aquí: necesita la API en Railway (DESPLIEGUE.md).
 
 Uso:  python herramientas/levantar_desarrollo.py [--sin-bd] [--sin-demo] [--sin-navegador] [--instalar]
                                                   [--reiniciar-demo]
-(normalmente con ./levantar.sh, levantar.bat o levantar_geartrace.exe).
+(normalmente con ./levantar.sh o levantar.bat).
 
-Solo usa la biblioteca estándar: corre antes de que exista el .venv y se puede empaquetar con
-PyInstaller (herramientas/construir_exe.bat).
+Solo usa la biblioteca estándar: corre antes de que exista el .venv.
 """
 from __future__ import annotations
 
@@ -44,7 +43,6 @@ BASES = ("geartrace", "geartrace_pruebas")
 SERVICIOS = [  # (nombre, carpeta, módulo:app, puerto, host, variables extra)
     ("api", "geartrace_api", "main:app", 8000, "127.0.0.1", {}),
     ("web", "geartrace_web", "app:app", 3000, "127.0.0.1", {"API_URL": "http://localhost:8000"}),
-    ("movil", ".", "geartrace_movil.app:app", 3001, "127.0.0.1", {"API_URL": "http://localhost:8000"}),
     ("led", "geartrace_led", "geartrace_led:app", 8100, "127.0.0.1", {"LED_SIMULADO": "1"}),
 ]
 PAQUETES_MINIMOS = "fastapi, uvicorn, sqlalchemy, alembic, psycopg, jwt, bcrypt, httpx, jinja2, multipart"
@@ -57,15 +55,12 @@ def decir(texto: str) -> None:
 
 def fallar(texto: str) -> None:
     decir(f"ERROR: {texto}")
-    if ES_WINDOWS and getattr(sys, "frozen", False):
-        input("Pulse Enter para cerrar...")
     sys.exit(1)
 
 
 def buscar_raiz() -> Path:
-    """Carpeta del repositorio: sube desde el ejecutable/script y desde la carpeta actual."""
-    inicios = [Path(sys.executable).resolve().parent] if getattr(sys, "frozen", False) else []
-    inicios += [Path(__file__).resolve().parent, Path.cwd()]
+    """Carpeta del repositorio: sube desde este script y desde la carpeta actual."""
+    inicios = [Path(__file__).resolve().parent, Path.cwd()]
     for inicio in inicios:
         for carpeta in (inicio, *inicio.parents):
             if (carpeta / "geartrace_api" / "main.py").is_file() and (carpeta / "requirements-dev.txt").is_file():
@@ -294,29 +289,6 @@ def comprobar_led_real(env: dict[str, str]) -> None:
               "con el aviso «El indicador LED no respondió» hasta que la Raspberry esté encendida y en la red.")
 
 
-def iniciar_ngrok(env: dict[str, str]) -> subprocess.Popen | None:
-    """Túnel HTTPS de dominio fijo hacia la API, para que Alexa llegue a POST /alexa (ver PRUEBA-LOCAL.md)."""
-    dominio = (env.get("NGROK_DOMINIO") or "").strip().removeprefix("https://").rstrip("/")
-    if not dominio:
-        return None
-    ejecutable = shutil.which("ngrok")
-    if ejecutable is None:
-        decir("AVISO: NGROK_DOMINIO tiene valor pero ngrok no está instalado: Alexa no podrá llegar a la API.")
-        return None
-    opciones = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if ES_WINDOWS
-                else {"start_new_session": True})
-    proceso = subprocess.Popen([ejecutable, "http", "8000", f"--url=https://{dominio}", "--log=stdout",
-                                "--log-level=warn"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                               encoding="utf-8", errors="replace", **opciones)
-
-    def reenviar() -> None:
-        for linea in proceso.stdout:
-            print(f"[ngrok] {linea.rstrip()}", flush=True)
-
-    threading.Thread(target=reenviar, daemon=True).start()
-    return proceso
-
-
 def detener(procesos: list[subprocess.Popen]) -> None:
     for proceso in procesos:
         if proceso.poll() is not None:
@@ -388,10 +360,6 @@ def main() -> None:
 
     procesos = [iniciar_servicio(raiz, python, *servicio) for servicio in servicios]
     nombres = [s[0] for s in servicios]
-    ngrok = iniciar_ngrok(env)
-    if ngrok:
-        procesos.append(ngrok)
-        nombres.append("ngrok")
     try:
         listos = {nombre: esperar_salud(puerto) for nombre, _, _, puerto, _, _ in servicios}
         if not all(listos.values()):
@@ -400,18 +368,13 @@ def main() -> None:
         print(flush=True)
         decir("Todo listo:")
         decir("  Front web     http://localhost:3000")
-        decir("  PWA cliente   http://localhost:3001")
         decir("  API (docs)    http://localhost:8000/docs")
         if led_local:
             decir("  LED simulado  http://127.0.0.1:8100/salud")
         else:
             decir(f"  LED real      {env.get('LED_URL')} (Raspberry Pi)")
-        if ngrok:
-            decir(f"  Alexa         https://{env['NGROK_DOMINIO'].removeprefix('https://').rstrip('/')}/alexa "
-                  "(endpoint de la skill)")
         decir("  Usuarios demo: gerente / Gerente#2026, mecanico / Mecanico#2026, bodeguero / Bodeguero#2026,")
         decir("                 contador / Contador#2026, cliente / Cliente#2026 (uno por rol; ver README)")
-        decir("  App del contador: python geartrace_escritorio/escritorio.py (abre FIN en una ventana)")
         decir("Ctrl+C para detener todo.")
         if not args.sin_navegador:
             webbrowser.open("http://localhost:3000")

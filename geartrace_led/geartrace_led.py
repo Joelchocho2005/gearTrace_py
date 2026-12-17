@@ -7,8 +7,9 @@ Infraestructura del componente «Controlador de Tira LED» (ofrece ITiraLed, req
 - Tira real con rpi_ws281x (5 LED, GPIO 18, brillo moderado); con LED_SIMULADO=1 solo registra.
 - led_local.db (SQLite, biblioteca estándar): estado_led, comando_led (bitácora) y configuracion.
 
-Montaje local (PRUEBA-LOCAL.md): la API corre en el PC del taller y llama a http://<IP de la Raspberry>:8100/led
-por la red local; en la Raspberry se arranca con LED_HOST=0.0.0.0 (raspberry/geartrace-led.service).
+Despliegue (DESPLIEGUE.md): escucha solo en 127.0.0.1:8100; la API de Railway llega por el túnel de ngrok
+(https://<dominio>/led), que abre geartrace-ngrok.service. La Raspberry no abre puertos.
+Desarrollo en el PC: el lanzador lo arranca con LED_SIMULADO=1 (PRUEBA-LOCAL.md).
 Arranque: python geartrace_led.py   (LED_HOST, por defecto 127.0.0.1, y LED_PUERTO, por defecto 8100)
 """
 from __future__ import annotations

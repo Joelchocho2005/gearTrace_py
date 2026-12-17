@@ -7,9 +7,16 @@ Lo normal es ejecutarlo con herramientas/iniciar_bd.sh. Cada registro se busca p
 clave (o nombre único) y solo se crea si no existe, así que correrlo varias veces no
 duplica nada ni cambia lo que el usuario modificó. Infraestructura, no es una clase
 del diagrama.
+
+Contraseñas: en desarrollo se usan las de demostración de ROLES (públicas, están en el repositorio).
+Con GEARTRACE_ENTORNO=produccion (Supabase) NUNCA se usan: cada usuario que se crea recibe la de
+la variable CLAVE_INICIAL_<USUARIO> (p. ej. CLAVE_INICIAL_GERENTE) o, si no existe, una aleatoria,
+y se muestran una sola vez al terminar. Los usuarios que ya existen no cambian.
 """
 from __future__ import annotations
 
+import os
+import secrets
 from datetime import datetime
 from decimal import Decimal
 
@@ -131,7 +138,14 @@ def _asegurar(sesion: Session, clase, clave, **campos):
 
 
 # ---------------------------------------------------------------- carga
-def cargar(sesion: Session, mostrar_contrasenas: bool = False) -> None:
+def _contrasena_produccion(nombre_usuario: str) -> str:
+    """CLAVE_INICIAL_<USUARIO> del entorno o una aleatoria (nunca la de demostración)."""
+    return os.environ.get(f"CLAVE_INICIAL_{nombre_usuario.upper()}") or secrets.token_urlsafe(12)
+
+
+def cargar(sesion: Session, mostrar_contrasenas: bool = False, produccion: bool = False) -> None:
+    """produccion=True: los usuarios nuevos no reciben la contraseña de demostración (ver arriba)."""
+    creados: list[tuple[str, str, str]] = []
     # SEG: roles y un usuario por rol (el de Gerente es un Gerente: herencia)
     for nombre_rol, descripcion, nombre_usuario, contrasena in ROLES:
         rol = sesion.scalars(select(Rol).where(Rol.nombre == nombre_rol)).first()
@@ -142,6 +156,9 @@ def cargar(sesion: Session, mostrar_contrasenas: bool = False) -> None:
         if sesion.scalars(select(Usuario).where(Usuario.nombreUsuario == nombre_usuario)).first() is None:
             clase = Gerente if nombre_rol == "Gerente" else Usuario
             extra = {"areaResponsable": "Taller"} if clase is Gerente else {}
+            if produccion:
+                contrasena = _contrasena_produccion(nombre_usuario)
+            creados.append((nombre_rol, nombre_usuario, contrasena))
             sesion.add(clase(nombreUsuario=nombre_usuario, correo=f"{nombre_usuario}@geartrace.local",
                              contrasenaCifrada=_cifrar(contrasena), activo=True, idRol=rol.idRol, **extra))
             sesion.flush()
@@ -201,7 +218,11 @@ def cargar(sesion: Session, mostrar_contrasenas: bool = False) -> None:
     sesion.commit()
     _sincronizar_secuencias(sesion)
 
-    if mostrar_contrasenas:
+    if produccion and creados:
+        print("Usuarios creados (anote estas contraseñas: no se vuelven a mostrar):")
+        for nombre_rol, nombre_usuario, contrasena in creados:
+            print(f"  {nombre_rol:<10} usuario: {nombre_usuario:<10} contraseña: {contrasena}")
+    elif mostrar_contrasenas:
         print("Usuarios de demostración (solo desarrollo):")
         for nombre_rol, _, nombre_usuario, contrasena in ROLES:
             print(f"  {nombre_rol:<10} usuario: {nombre_usuario:<10} contraseña: {contrasena}")
@@ -234,7 +255,8 @@ def main() -> None:
 
     obtenerMotor()
     with FabricaSesion() as sesion:
-        cargar(sesion, mostrar_contrasenas=configuracion.es_desarrollo())
+        cargar(sesion, mostrar_contrasenas=configuracion.es_desarrollo(),
+               produccion=not configuracion.es_desarrollo())
     destino = make_url(configuracion.url_bd()).render_as_string(hide_password=True)
     print(f"Datos de demostración listos en {destino}")
 

@@ -54,7 +54,7 @@ def exigir_opcion(request: Request, ruta: str) -> dict:
     datos = exigir(request)
     encontrada = menu.buscar(ruta)
     if encontrada is None or encontrada[0] not in request.app.state.modulos \
-            or not encontrada[1].visible_para(datos, request.app.state.pwa):
+            or not encontrada[1].visible_para(datos):
         raise SinPermiso()
     return datos
 

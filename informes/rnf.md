@@ -1,20 +1,20 @@
 # Requisitos no funcionales medidos en local
 
-Generado por `herramientas/informe_rnf.py` el 10/12/2026 22:51 a partir de `informes/datos/*.json` (no editar a mano).
+Generado por `herramientas/informe_rnf.py` el 16/12/2026 20:03 a partir de `informes/datos/*.json` (no editar a mano).
 Equipo: Linux 7.3.8-1-cachyos, Python 3.13.17. API y servicio LED simulado en el mismo PC; con la Raspberry real se suma la latencia de la red local (PC → Raspberry), que no se incluye aquí.
 
 ## Resumen
 
 | RNF | Criterio | Resultado medido | Estado |
 |---|---|---|---|
-| RNF-PER-01 | Luz encendida en ≤ 2 s en 95 de cada 100 solicitudes | p95 27 ms (mediana 19 ms, máximo 27 ms); 50 de 50 en ≤ 2 s; 50 encendidos confirmados en led_local.db | ✅ cumple |
+| RNF-PER-01 | Luz encendida en ≤ 2 s en 95 de cada 100 solicitudes | p95 21 ms (mediana 15 ms, máximo 25 ms); 50 de 50 en ≤ 2 s; 50 encendidos confirmados en led_local.db | ✅ cumple |
 | RNF-DIS-01 | 100 % de búsquedas completadas aunque las luces fallen, con aviso en ≤ 2 s | 60 de 60 completas (100%), 60 con aviso, 60 de 60 en ≤ 2 s | ✅ cumple |
 | RNF-PER-04 | 20 usuarios: catálogo < 0,5 s, emisiones < 1 s (1 min) | consulta catalogo p95 229 ms; localizar articulo p95 321 ms; emitir pedido p95 319 ms | ✅ cumple |
-| RNF-PER-04 (humo en pytest) | 20 usuarios sin errores (15 s, carga y API en el mismo proceso: los tiempos no valen como medición) | consulta catalogo p95 648 ms; localizar articulo p95 790 ms; emitir pedido p95 772 ms | ℹ️ 0 errores |
-| RNF-COM-01 | PDF del pedido en ≤ 3 s, legible sin instalar nada | máximo 79 ms (mediana 71 ms) | ✅ cumple |
+| RNF-PER-04 (humo en pytest) | 20 usuarios sin errores (15 s, carga y API en el mismo proceso: los tiempos no valen como medición) | consulta catalogo p95 567 ms; localizar articulo p95 583 ms; emitir pedido p95 510 ms | ℹ️ 0 errores |
+| RNF-COM-01 | PDF del pedido en ≤ 3 s, legible sin instalar nada | máximo 69 ms (mediana 56 ms) | ✅ cumple |
 | RNF-SEC-02 | Facturación: solo Contador y Gerente; el Cliente solo ve lo suyo; demás roles rechazados | 18 de 48 verificadas, 30 pendientes (5 operaciones sin implementar), 0 fallas | 🟡 cumple en lo implementado |
 | RNF-SEC-03 | 100 % de emisiones, pagos y anulaciones en auditoría inalterable | 20 de 20 emisiones en auditoría (20 con usuario); UPDATE rechazado, DELETE rechazado en PostgreSQL | 🟡 cumple en lo implementado |
-| RNF-USA-01 | Uso desde celular sin scroll lateral (mecánico) | 7 de 7 pantallas sin scroll horizontal a 320 px | ✅ cumple |
+| RNF-USA-01 | Uso desde celular sin scroll lateral (mecánico) | 6 de 6 pantallas sin scroll horizontal a 320 px | ✅ cumple |
 | RNF-PER-02 | Respuesta de voz en ≤ 3 s | no medible con las pruebas | ↗ ver abajo |
 | RNF-PER-03 | Cambio de estado de OT visible en < 1,5 s (SSE) | no medible con las pruebas | ↗ ver abajo |
 | RNF-DIS-02 | Registrar/consultar OT disponible 99,5 % del horario laboral | no medible con las pruebas | ↗ ver abajo |
@@ -27,7 +27,7 @@ Equipo: Linux 7.3.8-1-cachyos, Python 3.13.17. API y servicio LED simulado en el
 
 - **Criterio:** Luz encendida en ≤ 2 s en 95 de cada 100 solicitudes
 - **Cómo se midió:** 50 localizaciones seguidas como Mecánico (5 términos distintos) contra la API con el servicio LED simulado por HTTP; se cuenta desde que se envía la búsqueda hasta que llega la respuesta con el LED confirmado, y se revisa la bitácora `comando_led` de `led_local.db`.
-- **Resultado:** p95 27 ms (mediana 19 ms, máximo 27 ms); 50 de 50 en ≤ 2 s; 50 encendidos confirmados en led_local.db → ✅ cumple
+- **Resultado:** p95 21 ms (mediana 15 ms, máximo 25 ms); 50 de 50 en ≤ 2 s; 50 encendidos confirmados en led_local.db → ✅ cumple
 - **Prueba:** `tests/rnf/test_rnf_rendimiento.py::test_rnf_per_01_50_localizaciones`
 
 ### RNF-DIS-01 · Búsquedas completas aunque las luces fallen
@@ -39,8 +39,8 @@ Equipo: Linux 7.3.8-1-cachyos, Python 3.13.17. API y servicio LED simulado en el
 
 | Escenario | Búsquedas | Completas con ubicación | Con aviso EX 4.1 | Mediana | Máximo | ≤ 2 s |
 |---|---|---|---|---|---|---|
-| Servicio LED apagado (conexión rechazada) | 30 | 30 | 30 | 17 ms | 22 ms | 30 |
-| Servicio LED colgado (sin respuesta) | 30 | 30 | 30 | 1810 ms | 1813 ms | 30 |
+| Servicio LED apagado (conexión rechazada) | 30 | 30 | 30 | 13 ms | 16 ms | 30 |
+| Servicio LED colgado (sin respuesta) | 30 | 30 | 30 | 1808 ms | 1810 ms | 30 |
 
 ### RNF-PER-04 · carga con 20 usuarios (herramientas/carga_rnf_per_04.py)
 
@@ -54,13 +54,13 @@ Equipo: Linux 7.3.8-1-cachyos, Python 3.13.17. API y servicio LED simulado en el
 
 ### RNF-PER-04 · prueba de humo dentro de pytest (SQLite)
 
-20 usuarios simultáneos durante 0.25 min (2026-12-10T22:51:22). Criterio: percentil 95 por debajo del umbral y sin errores.
+20 usuarios simultáneos durante 0.25 min (2026-12-16T20:03:37). Criterio: percentil 95 por debajo del umbral y sin errores.
 
 | Operación | Peticiones | Errores | Mediana | p95 | Máximo | Umbral | Resultado |
 |---|---|---|---|---|---|---|---|
-| Consulta de catálogo de proveedor | 450 | 0 | 125 ms | 648 ms | 1,73 s | < 500 ms | ❌ no cumple |
-| Localizar artículo | 450 | 0 | 181 ms | 790 ms | 2,02 s | < 500 ms | ❌ no cumple |
-| Emitir pedido de reposición | 98 | 0 | 133 ms | 772 ms | 1,33 s | < 1,00 s | ✅ cumple |
+| Consulta de catálogo de proveedor | 611 | 0 | 88 ms | 567 ms | 1,78 s | < 500 ms | ❌ no cumple |
+| Localizar artículo | 611 | 0 | 129 ms | 583 ms | 2,10 s | < 500 ms | ❌ no cumple |
+| Emitir pedido de reposición | 132 | 0 | 104 ms | 510 ms | 773 ms | < 1,00 s | ✅ cumple |
 > Solo comprueba que 20 usuarios simultáneos no producen errores. El generador de carga y la API comparten el proceso (y el GIL de Python) y la base es SQLite, así que sus tiempos no cuentan para el criterio; el valor válido es el de la tabla anterior (procesos aparte y PostgreSQL).
 
 
@@ -68,13 +68,13 @@ Equipo: Linux 7.3.8-1-cachyos, Python 3.13.17. API y servicio LED simulado en el
 
 - **Criterio:** PDF del pedido en ≤ 3 s, legible sin instalar nada
 - **Cómo se midió:** 5 descargas del PDF de un pedido emitido con 3 líneas y 5 del PDF de una factura interna, generados con WeasyPrint dentro de la API; se verifica la cabecera `application/pdf` y la firma `%PDF`.
-- **Resultado:** máximo 79 ms (mediana 71 ms) → ✅ cumple
+- **Resultado:** máximo 69 ms (mediana 56 ms) → ✅ cumple
 - **Prueba:** `tests/rnf/test_rnf_rendimiento.py::test_rnf_com_01_pdf_en_3_s`
 
 | Documento | Descargas | Mediana | Máximo | Tamaño |
 |---|---|---|---|---|
-| Pedido de reposición (CU-ABA-05) | 5 | 73 ms | 79 ms | 10 KB |
-| Factura interna (CU-FIN-01) | 5 | 68 ms | 70 ms | 10 KB |
+| Pedido de reposición (CU-ABA-05) | 5 | 59 ms | 69 ms | 10 KB |
+| Factura interna (CU-FIN-01) | 5 | 53 ms | 54 ms | 10 KB |
 
 ### RNF-SEC-02 · Facturación solo para Contador y Gerente
 
@@ -104,8 +104,8 @@ Equipo: Linux 7.3.8-1-cachyos, Python 3.13.17. API y servicio LED simulado en el
 ### RNF-USA-01 · Uso desde el celular sin scroll lateral
 
 - **Criterio:** Uso desde celular sin scroll lateral (mecánico)
-- **Cómo se midió:** Playwright con Chromium a 320 × 700 px: se compara el ancho del documento con el de la ventana en cada pantalla de los 4 CU, la PWA y el inicio de sesión, con el menú cerrado y abierto, y en ABA con una tabla con datos.
-- **Resultado:** 7 de 7 pantallas sin scroll horizontal a 320 px → ✅ cumple
+- **Cómo se midió:** Playwright con Chromium a 320 × 700 px: se compara el ancho del documento con el de la ventana en cada pantalla de los 4 CU y el inicio de sesión, con el menú cerrado y abierto, y en ABA con una tabla con datos.
+- **Resultado:** 6 de 6 pantallas sin scroll horizontal a 320 px → ✅ cumple
 - **Prueba:** `tests/gui/test_gui_general.py::test_320_px_*`
 
 | App | Pantalla | Sin scroll a 320 px |
@@ -113,8 +113,7 @@ Equipo: Linux 7.3.8-1-cachyos, Python 3.13.17. API y servicio LED simulado en el
 | web | /inv/localizar-articulo | ✅ |
 | web | /ser/registrar-orden-trabajo | ✅ |
 | web | /aba/crear-pedido-reposicion | ✅ |
-| escritorio | /fin/emitir-factura-interna | ✅ |
-| movil | / | ✅ |
+| web | /fin/emitir-factura-interna | ✅ |
 | web | /seg/iniciar-sesion | ✅ |
 | web | /aba/crear-pedido-reposicion con líneas | ✅ |
 
@@ -122,8 +121,8 @@ Equipo: Linux 7.3.8-1-cachyos, Python 3.13.17. API y servicio LED simulado en el
 
 | RNF | Criterio | Por qué / cómo se verifica |
 |---|---|---|
-| RNF-PER-02 | Respuesta de voz en ≤ 3 s | Necesita el Echo real y la skill en Alexa Cloud (llega por ngrok al PC). En local se prueba la lógica de `/alexa` con JSON de ejemplo (`tests/api/test_cu_ext_01_alexa.py`); el tiempo hablado se mide con el Echo. |
+| RNF-PER-02 | Respuesta de voz en ≤ 3 s | Necesita el Echo real y la skill en Alexa Cloud (llega a `/alexa` en Railway). En local se prueba la lógica de `/alexa` con JSON de ejemplo (`tests/api/test_cu_ext_01_alexa.py`); el tiempo hablado se mide con el Echo. |
 | RNF-PER-03 | Cambio de estado de OT visible en < 1,5 s (SSE) | Las pantallas de avance de OT (CU-SER y CU-CLI de seguimiento) no están entre los 4 CU implementados. |
-| RNF-DIS-02 | Registrar/consultar OT disponible 99,5 % del horario laboral | Montaje sin nube (PRUEBA-LOCAL.md): depende de que el PC del taller esté encendido; no se mide. |
-| RNF-STO-01 | Copia diaria guardada 7 días; recuperación ≤ 1 h | El respaldo diseñado era de Supabase con GitHub Actions; en el montaje local queda pendiente (`pg_dump` programado en el PC). |
-| RNF-SEC-01 | Datos financieros cifrados en tránsito (HTTPS) | En el montaje local los datos financieros no salen del PC (app del contador → API en 127.0.0.1); por la red solo viajan órdenes del LED (con clave) y la voz de Alexa, que va por HTTPS (ngrok). |
+| RNF-DIS-02 | Registrar/consultar OT disponible 99,5 % del horario laboral | API en Railway y base en Supabase (DESPLIEGUE.md): se verifica con el chequeo `/salud` del despliegue; no se mide en local. |
+| RNF-STO-01 | Copia diaria guardada 7 días; recuperación ≤ 1 h | `.github/workflows/respaldo.yml`: `pg_dump` diario de Supabase en GitHub Actions, artefacto de 7 días; la restauración con `pg_restore` se prueba en el despliegue (DESPLIEGUE.md). |
+| RNF-SEC-01 | Datos financieros cifrados en tránsito (HTTPS) | Todo el tráfico va por HTTPS: navegador → Vercel → Railway, Railway → Supabase (sslmode=require), Railway → Raspberry (túnel de ngrok con X-Clave-Led) y Alexa → Railway. Se verifica en el despliegue. |

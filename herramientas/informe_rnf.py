@@ -23,18 +23,19 @@ ORDEN = ["RNF-PER-01", "RNF-DIS-01", "RNF-PER-04", "RNF-PER-04-humo", "RNF-COM-0
 # RNF que no se pueden medir en el PC: dónde y cómo se verifican
 FUERA_DE_LOCAL = [
     ("RNF-PER-02", "Respuesta de voz en ≤ 3 s",
-     "Necesita el Echo real y la skill en Alexa Cloud (llega por ngrok al PC). En local se prueba la lógica de "
+     "Necesita el Echo real y la skill en Alexa Cloud (llega a `/alexa` en Railway). En local se prueba la lógica de "
      "`/alexa` con JSON de ejemplo (`tests/api/test_cu_ext_01_alexa.py`); el tiempo hablado se mide con el Echo."),
     ("RNF-PER-03", "Cambio de estado de OT visible en < 1,5 s (SSE)",
      "Las pantallas de avance de OT (CU-SER y CU-CLI de seguimiento) no están entre los 4 CU implementados."),
     ("RNF-DIS-02", "Registrar/consultar OT disponible 99,5 % del horario laboral",
-     "Montaje sin nube (PRUEBA-LOCAL.md): depende de que el PC del taller esté encendido; no se mide."),
+     "API en Railway y base en Supabase (DESPLIEGUE.md): se verifica con el chequeo `/salud` del despliegue; "
+     "no se mide en local."),
     ("RNF-STO-01", "Copia diaria guardada 7 días; recuperación ≤ 1 h",
-     "El respaldo diseñado era de Supabase con GitHub Actions; en el montaje local queda pendiente "
-     "(`pg_dump` programado en el PC)."),
+     "`.github/workflows/respaldo.yml`: `pg_dump` diario de Supabase en GitHub Actions, artefacto de 7 días; "
+     "la restauración con `pg_restore` se prueba en el despliegue (DESPLIEGUE.md)."),
     ("RNF-SEC-01", "Datos financieros cifrados en tránsito (HTTPS)",
-     "En el montaje local los datos financieros no salen del PC (app del contador → API en 127.0.0.1); "
-     "por la red solo viajan órdenes del LED (con clave) y la voz de Alexa, que va por HTTPS (ngrok)."),
+     "Todo el tráfico va por HTTPS: navegador → Vercel → Railway, Railway → Supabase (sslmode=require), "
+     "Railway → Raspberry (túnel de ngrok con X-Clave-Led) y Alexa → Railway. Se verifica en el despliegue."),
 ]
 
 
