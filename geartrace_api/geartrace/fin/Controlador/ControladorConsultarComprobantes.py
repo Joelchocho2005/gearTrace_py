@@ -2,7 +2,7 @@
 
 RNF-SEC-02: Contador y Gerente ven todos los comprobantes (con filtro por cédula/RUC o estado); el
 Cliente solo ve los suyos. El Cliente se identifica por el correo de su Usuario, que debe ser el mismo
-Cliente.correo (el diagrama no liga Usuario con Cliente: cambio D6 del diagrama, PENDIENTES.md).
+Cliente.correo (el diagrama no liga Usuario con Cliente).
 """
 from __future__ import annotations
 

@@ -20,7 +20,7 @@ class ControladorApagarIndicadorLed:
                  validarRol: ControladorValidarRol | None = None) -> None:
         self.indicadorLED: IndicadorLED | None = None
         self.tiraLed = tiraLed
-        self.validarRol = validarRol  # dependencia hacia ControladorValidarRol (cambio D1 del diagrama, PENDIENTES.md)
+        self.validarRol = validarRol  # dependencia hacia ControladorValidarRol
 
     def confirmarRetiro(self, datos, sesion):
         """VistaApagarIndicadorLed.onConfirmarRetiroClick(): el usuario ya retiró el artículo.

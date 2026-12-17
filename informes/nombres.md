@@ -6,8 +6,8 @@ prueba encontró con el nombre exacto. En las operaciones se muestran los parám
 únicos extras permitidos, siempre al final, son `datos` (regla 4) y `sesion` (fase 2).
 
 - Clases: **142 de 142** coinciden con el diagrama.
-- Atributos encontrados: **476 de 476**.
-- Operaciones encontradas con sus parámetros: **242 de 242**.
+- Atributos encontrados: **478 de 478**.
+- Operaciones encontradas con sus parámetros: **243 de 243**.
 - Clases de paquetes externos sin duplicar: **20** comprobadas.
 
 ## INV
@@ -40,12 +40,12 @@ prueba encontró con el nombre exacto. En las operaciones se muestran los parám
 | `ControladorLocalizarArticulo` | Controlador | `geartrace_api/geartrace/inv/Controlador/ControladorLocalizarArticulo.py` | `articulo`, `caja`, `interpreteVoz`, `buscarArticulo`, `activarIndicadorLed`, `validarRol`, `auditoria` | `localizarArticulo(datos, sesion)`, `procesarComandoVoz(termino, sesion)` | ✅ |
 | `ControladorBuscarArticulo` | Controlador | `geartrace_api/geartrace/inv/Controlador/ControladorBuscarArticulo.py` | `inventario`, `articulo` | `buscarArticulo()`, `buscarPorCriterio(criterio)` | ✅ |
 | `ControladorActivarIndicadorLed` | Controlador | `geartrace_api/geartrace/inv/Controlador/ControladorActivarIndicadorLed.py` | `caja`, `indicadorLED`, `tiraLed` | `activarIndicador(codigoCaja)` | ✅ |
-| `ControladorApagarIndicadorLed` | Controlador | `geartrace_api/geartrace/inv/Controlador/ControladorApagarIndicadorLed.py` | `indicadorLED`, `tiraLed` | `confirmarRetiro(datos, sesion)`, `procesarTiempoCumplido(indiceLed, sesion)`, `apagarIndicador(indiceLed, sesion)` | ✅ |
+| `ControladorApagarIndicadorLed` | Controlador | `geartrace_api/geartrace/inv/Controlador/ControladorApagarIndicadorLed.py` | `indicadorLED`, `tiraLed`, `validarRol` | `confirmarRetiro(datos, sesion)`, `procesarTiempoCumplido(indiceLed, sesion)`, `apagarIndicador(indiceLed, sesion)` | ✅ |
 | `Inventario` | Modelo | `geartrace_api/geartrace/inv/Modelo/Inventario.py` | `idInventario`, `fechaActualizacion`, `totalArticulos` | — | ✅ |
 | `Categoria` | Modelo | `geartrace_api/geartrace/inv/Modelo/Categoria.py` | `idCategoria`, `nombre`, `descripcion` | — | ✅ |
 | `Articulo` | Modelo | `geartrace_api/geartrace/inv/Modelo/Articulo.py` | `codigo`, `nombre`, `descripcion`, `stockActual`, `stockMinimo`, `precioUnitario`, `activo` | `consultarCoincidencias(criterio, sesion)`, `esStockBajo()` | ✅ |
 | `Caja` | Modelo | `geartrace_api/geartrace/inv/Modelo/Caja.py` | `codigoCaja`, `estante`, `descripcion` | `consultarPorArticulo(codigoArticulo, sesion)` | ✅ |
-| `IndicadorLED` | Modelo | `geartrace_api/geartrace/inv/Modelo/IndicadorLED.py` | `indiceLed`, `colorHex`, `encendido`, `tiempoLimite` | `consultarPorCaja(codigoCaja, sesion)` | ✅ |
+| `IndicadorLED` | Modelo | `geartrace_api/geartrace/inv/Modelo/IndicadorLED.py` | `indiceLed`, `colorHex`, `encendido`, `tiempoLimite`, `fechaEncendido` | `consultarPorCaja(codigoCaja, sesion)` | ✅ |
 | `AjusteStock` | Modelo | `geartrace_api/geartrace/inv/Modelo/AjusteStock.py` | `idAjuste`, `codigoArticulo`, `cantidadAnterior`, `cantidadContada`, `motivo`, `fechaHora`, `usuarioResponsable` | — | ✅ |
 
 ## SER
@@ -101,7 +101,7 @@ prueba encontró con el nombre exacto. En las operaciones se muestran los parám
 | `ControladorConsultarCatalogoProveedor` | Controlador | `geartrace_api/geartrace/aba/Controlador/ControladorConsultarCatalogoProveedor.py` | `proveedor`, `consultarInventario`, `validarRol` | `seleccionarProveedor(datos, sesion)`, `obtenerCatalogo(proveedor)` | ✅ |
 | `ControladorSolicitarReposicion` | Controlador | `geartrace_api/geartrace/aba/Controlador/ControladorSolicitarReposicion.py` | `solicitudReposicion`, `validarRol` | `enviarSolicitud()` | ✅ |
 | `ControladorEvaluarSolicitudReposicion` | Controlador | `geartrace_api/geartrace/aba/Controlador/ControladorEvaluarSolicitudReposicion.py` | `solicitudReposicion`, `validarRol` | `aprobarSolicitud()`, `rechazarSolicitud()` | ✅ |
-| `ControladorCrearPedidoReposicion` | Controlador | `geartrace_api/geartrace/aba/Controlador/ControladorCrearPedidoReposicion.py` | `proveedor`, `pedidoReposicion`, `lineaPedido`, `consultarCatalogoProveedor`, `consultarInventario`, `validarRol` | `agregarArticulo(datos, sesion)`, `confirmarEmitirPedido(datos, sesion)`, `seleccionarProveedor(datos, sesion)`, `validarCantidad(cantidad)` | ✅ |
+| `ControladorCrearPedidoReposicion` | Controlador | `geartrace_api/geartrace/aba/Controlador/ControladorCrearPedidoReposicion.py` | `proveedor`, `pedidoReposicion`, `lineaPedido`, `consultarCatalogoProveedor`, `consultarInventario`, `validarRol` | `agregarArticulo(datos, sesion)`, `confirmarEmitirPedido(datos, sesion)`, `seleccionarProveedor(datos, sesion)`, `validarCantidad(cantidad)`, `generarPdf(pedido, datos, sesion)` | ✅ |
 | `ControladorRegistrarRecepcionPedido` | Controlador | `geartrace_api/geartrace/aba/Controlador/ControladorRegistrarRecepcionPedido.py` | `pedidoReposicion`, `lineaPedido`, `ajustarStockFisico`, `validarRol` | `confirmarRecepcion()` | ✅ |
 | `ControladorResponderOrdenCompra` | Controlador | `geartrace_api/geartrace/aba/Controlador/ControladorResponderOrdenCompra.py` | `pedidoReposicion`, `validarRol` | `responderOrden()` | ✅ |
 | `ControladorInformarFechaEntrega` | Controlador | `geartrace_api/geartrace/aba/Controlador/ControladorInformarFechaEntrega.py` | `pedidoReposicion`, `responderOrdenCompra`, `validarRol` | `informarFechaEntrega()` | ✅ |

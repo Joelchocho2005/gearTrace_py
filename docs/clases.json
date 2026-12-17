@@ -372,7 +372,8 @@
     "estereotipo": null,
     "atributos": [
      "indicadorLED: IndicadorLED",
-     "tiraLed: OutBoundTiraLed"
+     "tiraLed: OutBoundTiraLed",
+     "validarRol: ControladorValidarRol"
     ],
     "operaciones": [
      "confirmarRetiro()",
@@ -441,7 +442,8 @@
      "indiceLed: int",
      "colorHex: String",
      "encendido: boolean",
-     "tiempoLimite: int"
+     "tiempoLimite: int",
+     "fechaEncendido: Date"
     ],
     "operaciones": [
      "consultarPorCaja(codigoCaja)"
@@ -706,6 +708,10 @@
    [
     "ControladorAjustarStockFisico",
     "AjusteStock"
+   ],
+   [
+    "ControladorApagarIndicadorLed",
+    "ControladorValidarRol"
    ]
   ]
  },
@@ -1644,7 +1650,8 @@
      "agregarArticulo()",
      "confirmarEmitirPedido()",
      "seleccionarProveedor()",
-     "validarCantidad(cantidad)"
+     "validarCantidad(cantidad)",
+     "generarPdf(pedido)"
     ]
    },
    {

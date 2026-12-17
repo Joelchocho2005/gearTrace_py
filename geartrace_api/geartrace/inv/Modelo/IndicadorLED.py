@@ -20,7 +20,7 @@ class IndicadorLED(Base):
     Estereotipo: sin estereotipo
     Relaciones: parte de Caja (composición). tiempoLimite en segundos.
     fechaEncendido: hora local del taller en que la Raspberry confirmó el encendido (None si está
-    apagado); el Planificador cuenta tiempoLimite desde ahí (cambio D2 del diagrama, PENDIENTES.md).
+    apagado); el Planificador cuenta tiempoLimite desde ahí.
     """
 
     __tablename__ = "indicador_led"

@@ -118,7 +118,7 @@ class ControladorCrearPedidoReposicion:
     def generarPdf(self, pedido, datos, sesion):
         """PDF imprimible del pedido emitido (RNF-COM-01: ≤ 3 s, legible sin instalar nada). `pedido` es
         el código o el PedidoReposicion. Devuelve los bytes, o None si no existe o sigue en borrador.
-        Operación nueva (cambio D3 del diagrama, PENDIENTES.md)."""
+       """
         self.validarRol.validarRol(datos.usuario, permisos.CREAR_PEDIDO_REPOSICION)
         if not isinstance(pedido, PedidoReposicion):
             pedido = sesion.get(PedidoReposicion, (pedido or "").strip())
