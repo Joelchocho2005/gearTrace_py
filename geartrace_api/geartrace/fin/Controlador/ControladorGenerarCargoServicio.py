@@ -1,4 +1,4 @@
-"""ControladorGenerarCargoServicio: clase del diagrama «FIN - Facturación y Contabilidad». Generado por herramientas/generar_esqueleto.py."""
+"""ControladorGenerarCargoServicio: clase del diagrama «FIN - Facturación y Contabilidad»."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -32,7 +32,7 @@ class ControladorGenerarCargoServicio:
 
     def calcularCargoServicio(self, sesion):
         """Mano de obra de la OT de self.cargo: horas invertidas × TARIFA_HORA_MANO_OBRA
-        (DECISIONES.md, decisión 10). Sin IVA (comprobante interno)."""
+       . Sin IVA (comprobante interno)."""
         orden = sesion.get(OrdenDeTrabajo, self.cargo.codigoOrden)
         horas = sum((a.tiempoInvertido or Decimal("0")) for a in orden.actividadesServicio) if orden else Decimal("0")
         tarifa = configuracion.tarifa_hora_mano_obra()

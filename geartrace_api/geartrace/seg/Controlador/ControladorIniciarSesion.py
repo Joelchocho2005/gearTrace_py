@@ -1,4 +1,4 @@
-"""ControladorIniciarSesion: clase del diagrama «SEG - Usuarios y Seguridad». Generado por herramientas/generar_esqueleto.py."""
+"""ControladorIniciarSesion: clase del diagrama «SEG - Usuarios y Seguridad»."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING

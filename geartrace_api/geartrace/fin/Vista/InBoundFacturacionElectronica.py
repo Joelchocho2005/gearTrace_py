@@ -1,4 +1,4 @@
-"""InBoundFacturacionElectronica: clase del diagrama «FIN - Facturación y Contabilidad». Generado por herramientas/generar_esqueleto.py."""
+"""InBoundFacturacionElectronica: clase del diagrama «FIN - Facturación y Contabilidad»."""
 from __future__ import annotations
 
 
@@ -14,8 +14,8 @@ class InBoundFacturacionElectronica:
         self.estadoAutorizacion = None
         self.fechaAutorizacion = None
 
-    # Frontera local sin red (DECISIONES.md, decisión 2): no hay servicio externo que notifique.
-    # Solo guarda lo recibido; procesarAutorizacion del controlador es de la fase 8.
+    # Frontera local sin red: no hay servicio externo que notifique.
+    # Solo guarda lo recibido; procesarAutorizacion no se implementa (fuera de los 4 casos de uso).
 
     def recibirNotificacionAutorizacion(self, numeroComprobante, estado):
         self.estadoAutorizacion = estado

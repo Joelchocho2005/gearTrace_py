@@ -1,4 +1,4 @@
-"""VistaSolicitarCita: clase del diagrama «SER - Vehículos y Servicio Técnico». Generado por herramientas/generar_esqueleto.py."""
+"""VistaSolicitarCita: clase del diagrama «SER - Vehículos y Servicio Técnico»."""
 from __future__ import annotations
 
 
@@ -15,7 +15,7 @@ class VistaSolicitarCita:
         self.txtMotivoCita = None
 
     def onSolicitarCitaClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def mostrarConfirmacionCita(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

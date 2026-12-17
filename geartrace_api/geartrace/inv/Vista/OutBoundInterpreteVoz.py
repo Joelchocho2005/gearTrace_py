@@ -1,4 +1,4 @@
-"""OutBoundInterpreteVoz: clase del diagrama «INV - Inventario y Almacén». Generado por herramientas/generar_esqueleto.py."""
+"""OutBoundInterpreteVoz: clase del diagrama «INV - Inventario y Almacén»."""
 from __future__ import annotations
 
 

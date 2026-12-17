@@ -1,4 +1,4 @@
-"""ControladorApagarIndicadorLed: clase del diagrama «INV - Inventario y Almacén». Generado por herramientas/generar_esqueleto.py."""
+"""ControladorApagarIndicadorLed: clase del diagrama «INV - Inventario y Almacén»."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING

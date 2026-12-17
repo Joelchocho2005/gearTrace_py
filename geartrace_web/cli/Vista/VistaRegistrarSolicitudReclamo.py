@@ -1,4 +1,4 @@
-"""VistaRegistrarSolicitudReclamo: clase del diagrama «CLI - Clientes». Generado por herramientas/generar_esqueleto.py."""
+"""VistaRegistrarSolicitudReclamo: clase del diagrama «CLI - Clientes»."""
 from __future__ import annotations
 
 
@@ -15,7 +15,7 @@ class VistaRegistrarSolicitudReclamo:
         self.txtDescripcionDetalle = None
 
     def onEnviarSolicitudReclamoClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def mostrarConfirmacionRegistro(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

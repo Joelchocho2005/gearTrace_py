@@ -1,4 +1,4 @@
-"""VistaConsultarAuditoria: clase del diagrama «SEG - Usuarios y Seguridad». Generado por herramientas/generar_esqueleto.py."""
+"""VistaConsultarAuditoria: clase del diagrama «SEG - Usuarios y Seguridad»."""
 from __future__ import annotations
 
 
@@ -15,7 +15,7 @@ class VistaConsultarAuditoria:
         self.tablaRegistroAuditoria = None
 
     def onFiltrarAuditoriaClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def mostrarRegistrosAuditoria(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

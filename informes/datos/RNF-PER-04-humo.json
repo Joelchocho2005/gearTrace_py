@@ -1,33 +1,33 @@
 {
   "usuarios": 20,
   "segundos": 15,
-  "fecha": "2026-12-16T22:06:38",
+  "fecha": "2026-12-16T22:10:41",
   "tipos": {
     "consulta_catalogo": {
-      "peticiones": 512,
+      "peticiones": 658,
       "errores": 0,
       "umbral_s": 0.5,
-      "mediana_s": 0.1124,
-      "p95_s": 0.6259,
-      "max_s": 1.8873,
-      "cumple": false
+      "mediana_s": 0.0858,
+      "p95_s": 0.4085,
+      "max_s": 1.0242,
+      "cumple": true
     },
     "localizar_articulo": {
-      "peticiones": 512,
+      "peticiones": 658,
       "errores": 0,
       "umbral_s": 0.5,
-      "mediana_s": 0.1558,
-      "p95_s": 0.7166,
-      "max_s": 2.7314,
+      "mediana_s": 0.1246,
+      "p95_s": 0.5852,
+      "max_s": 2.1547,
       "cumple": false
     },
     "emitir_pedido": {
-      "peticiones": 113,
+      "peticiones": 143,
       "errores": 0,
       "umbral_s": 1.0,
-      "mediana_s": 0.1286,
-      "p95_s": 0.7284,
-      "max_s": 1.1253,
+      "mediana_s": 0.1226,
+      "p95_s": 0.5939,
+      "max_s": 1.2045,
       "cumple": true
     }
   },

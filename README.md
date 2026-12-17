@@ -3,7 +3,7 @@
 Sistema web de gestión logística para talleres mecánicos, con una maqueta Pick-to-Light
 (Raspberry Pi 4 + tira WS2812B). Proyecto de Ingeniería de Software, Universidad de Cuenca.
 
-Contexto y reglas del proyecto: [`CLAUDE.md`](CLAUDE.md). Lo que falta corregir: [`PENDIENTES.md`](PENDIENTES.md); historial de decisiones: [`DECISIONES.md`](DECISIONES.md).
+Contexto y reglas del proyecto: [`CLAUDE.md`](CLAUDE.md). Lo que falta: [`PENDIENTES.md`](PENDIENTES.md).
 
 **Despliegue paso a paso (Supabase, Railway, Raspberry Pi, Vercel y Alexa): [`DESPLIEGUE.md`](DESPLIEGUE.md).**
 
@@ -199,18 +199,9 @@ Las pruebas del Modelo usan SQLite en memoria (rápidas). Las marcadas `postgres
 recrean** la base de `DATABASE_URL_PRUEBAS`: nunca la apuntes a la base de trabajo.
 
 `tests/test_nombres_diagrama.py` verifica que cada clase de `docs/clases.json` exista con el
-nombre, los atributos y las operaciones exactos del diagrama. Debe pasar al final de cada fase.
+nombre, los atributos y las operaciones exactos del diagrama. Debe pasar siempre.
 
-## Esqueleto de clases
+## Si cambia el diagrama
 
-`herramientas/generar_esqueleto.py` crea un archivo por clase del diagrama a partir de
-`docs/clases.json`. **Nunca sobrescribe** archivos existentes: si el diagrama cambia,
-regenera `docs/clases.json` y ejecuta
-
-```bash
-python herramientas/generar_esqueleto.py --simular   # ver qué crearía
-python herramientas/generar_esqueleto.py
-```
-
-Los cambios en clases ya existentes (atributos u operaciones nuevos) se hacen a mano:
-`test_nombres_diagrama.py` dice qué falta.
+Actualiza `docs/clases.json` y corre `pytest tests/test_nombres_diagrama.py`: dice qué clase, atributo u
+operación falta en el código.

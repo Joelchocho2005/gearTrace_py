@@ -1,4 +1,4 @@
-"""ControladorGestionarSolicitudesReclamos: clase del diagrama «CLI - Clientes». Generado por herramientas/generar_esqueleto.py."""
+"""ControladorGestionarSolicitudesReclamos: clase del diagrama «CLI - Clientes»."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -22,4 +22,4 @@ class ControladorGestionarSolicitudesReclamos:
         self.validarRol = validarRol
 
     def atenderSolicitud(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

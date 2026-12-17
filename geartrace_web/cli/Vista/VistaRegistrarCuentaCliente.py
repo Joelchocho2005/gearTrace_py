@@ -1,4 +1,4 @@
-"""VistaRegistrarCuentaCliente: clase del diagrama «CLI - Clientes». Generado por herramientas/generar_esqueleto.py."""
+"""VistaRegistrarCuentaCliente: clase del diagrama «CLI - Clientes»."""
 from __future__ import annotations
 
 
@@ -16,7 +16,7 @@ class VistaRegistrarCuentaCliente:
         self.txtContrasenaCuenta = None
 
     def onRegistrarCuentaClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def mostrarConfirmacionCuenta(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

@@ -1,4 +1,4 @@
-"""VistaRegistrarActividadServicio: clase del diagrama «SER - Vehículos y Servicio Técnico». Generado por herramientas/generar_esqueleto.py."""
+"""VistaRegistrarActividadServicio: clase del diagrama «SER - Vehículos y Servicio Técnico»."""
 from __future__ import annotations
 
 
@@ -16,7 +16,7 @@ class VistaRegistrarActividadServicio:
         self.txtCantidadRepuesto = None
 
     def onRegistrarActividadClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def mostrarActividadRegistrada(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

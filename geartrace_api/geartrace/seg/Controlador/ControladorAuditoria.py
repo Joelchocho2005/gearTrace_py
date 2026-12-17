@@ -1,4 +1,4 @@
-"""ControladorAuditoria: clase del diagrama «SEG - Usuarios y Seguridad». Generado por herramientas/generar_esqueleto.py."""
+"""ControladorAuditoria: clase del diagrama «SEG - Usuarios y Seguridad»."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -24,7 +24,7 @@ class ControladorAuditoria:
     def filtrarAuditoria(self, datos, sesion):
         """Registros de auditoría filtrados por usuario, texto de la acción y rango de fechas.
 
-        Sin ruta todavía: la pantalla de auditoría es de la fase 8 (DECISIONES.md, fase 3).
+        Sin ruta: la pantalla de auditoría no está entre los 4 casos de uso.
         """
         from geartrace.seg.Modelo.RegistroAuditoria import RegistroAuditoria
 

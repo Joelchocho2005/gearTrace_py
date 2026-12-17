@@ -1,4 +1,4 @@
-"""VistaNotificacionesServicio: clase del diagrama «CLI - Clientes». Generado por herramientas/generar_esqueleto.py."""
+"""VistaNotificacionesServicio: clase del diagrama «CLI - Clientes»."""
 from __future__ import annotations
 
 
@@ -14,7 +14,7 @@ class VistaNotificacionesServicio:
         self.lblEstadoNotificacion = None
 
     def onConsultarNotificacionesClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def mostrarNotificacionesServicio(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

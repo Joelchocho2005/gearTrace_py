@@ -1,4 +1,4 @@
-"""ControladorConsultarInventario: clase del diagrama «INV - Inventario y Almacén». Generado por herramientas/generar_esqueleto.py."""
+"""ControladorConsultarInventario: clase del diagrama «INV - Inventario y Almacén»."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -26,7 +26,7 @@ class ControladorConsultarInventario:
         self.validarRol = validarRol
 
     def filtrarInventario(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def consultarDisponibilidad(self, codigoArticulo):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

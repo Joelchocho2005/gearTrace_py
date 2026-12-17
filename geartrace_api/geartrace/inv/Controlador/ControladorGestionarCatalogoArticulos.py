@@ -1,4 +1,4 @@
-"""ControladorGestionarCatalogoArticulos: clase del diagrama «INV - Inventario y Almacén». Generado por herramientas/generar_esqueleto.py."""
+"""ControladorGestionarCatalogoArticulos: clase del diagrama «INV - Inventario y Almacén»."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -24,7 +24,7 @@ class ControladorGestionarCatalogoArticulos:
         self.validarRol = validarRol
 
     def guardarArticulo(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def eliminarArticulo(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

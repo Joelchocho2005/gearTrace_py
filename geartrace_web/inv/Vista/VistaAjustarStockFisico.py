@@ -1,4 +1,4 @@
-"""VistaAjustarStockFisico: clase del diagrama «INV - Inventario y Almacén». Generado por herramientas/generar_esqueleto.py."""
+"""VistaAjustarStockFisico: clase del diagrama «INV - Inventario y Almacén»."""
 from __future__ import annotations
 
 
@@ -15,7 +15,7 @@ class VistaAjustarStockFisico:
         self.txtMotivoAjuste = None
 
     def onConfirmarAjusteClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def mostrarStockActualizado(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

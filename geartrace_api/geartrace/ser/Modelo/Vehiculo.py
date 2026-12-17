@@ -17,7 +17,7 @@ class Vehiculo(Base):
     Subpaquete: Modelo
     Estereotipo: sin estereotipo
     Relaciones: asociación navegable Vehiculo → OrdenDeTrabajo (un vehículo, varias OT).
-    cedulaPropietario es texto: no hay relación dibujada con Cliente (DECISIONES.md).
+    cedulaPropietario es texto: no hay relación dibujada con Cliente.
     """
 
     __tablename__ = "vehiculo"

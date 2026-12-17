@@ -1,4 +1,4 @@
-"""ControladorAnularComprobante: clase del diagrama «FIN - Facturación y Contabilidad». Generado por herramientas/generar_esqueleto.py."""
+"""ControladorAnularComprobante: clase del diagrama «FIN - Facturación y Contabilidad»."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -32,7 +32,7 @@ class ControladorAnularComprobante:
         self.auditoria = auditoria
 
     def anularComprobante(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def procesarResultadoAnulacion(self, numero):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

@@ -1,4 +1,4 @@
-"""ControladorNotificarRetrasoEntrega: clase del diagrama «ABA - Proveedores y Abastecimiento». Generado por herramientas/generar_esqueleto.py."""
+"""ControladorNotificarRetrasoEntrega: clase del diagrama «ABA - Proveedores y Abastecimiento»."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING

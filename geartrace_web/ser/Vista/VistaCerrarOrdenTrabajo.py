@@ -1,4 +1,4 @@
-"""VistaCerrarOrdenTrabajo: clase del diagrama «SER - Vehículos y Servicio Técnico». Generado por herramientas/generar_esqueleto.py."""
+"""VistaCerrarOrdenTrabajo: clase del diagrama «SER - Vehículos y Servicio Técnico»."""
 from __future__ import annotations
 
 
@@ -14,7 +14,7 @@ class VistaCerrarOrdenTrabajo:
         self.txtResumenFinalTrabajo = None
 
     def onCerrarOrdenClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def mostrarConfirmacionCierre(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

@@ -1,4 +1,4 @@
-"""VistaGestionarDatosClientes: clase del diagrama «CLI - Clientes». Generado por herramientas/generar_esqueleto.py."""
+"""VistaGestionarDatosClientes: clase del diagrama «CLI - Clientes»."""
 from __future__ import annotations
 
 
@@ -16,7 +16,7 @@ class VistaGestionarDatosClientes:
         self.txtCorreoElectronico = None
 
     def onGuardarDatosClienteClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def mostrarFichaCliente(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

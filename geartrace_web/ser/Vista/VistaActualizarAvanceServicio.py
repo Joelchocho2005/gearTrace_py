@@ -1,4 +1,4 @@
-"""VistaActualizarAvanceServicio: clase del diagrama «SER - Vehículos y Servicio Técnico». Generado por herramientas/generar_esqueleto.py."""
+"""VistaActualizarAvanceServicio: clase del diagrama «SER - Vehículos y Servicio Técnico»."""
 from __future__ import annotations
 
 
@@ -15,7 +15,7 @@ class VistaActualizarAvanceServicio:
         self.txtNotaAvance = None
 
     def onActualizarAvanceClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def mostrarEstadoActualizado(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

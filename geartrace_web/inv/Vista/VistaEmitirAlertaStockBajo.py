@@ -1,4 +1,4 @@
-"""VistaEmitirAlertaStockBajo: clase del diagrama «INV - Inventario y Almacén». Generado por herramientas/generar_esqueleto.py."""
+"""VistaEmitirAlertaStockBajo: clase del diagrama «INV - Inventario y Almacén»."""
 from __future__ import annotations
 
 
@@ -14,7 +14,7 @@ class VistaEmitirAlertaStockBajo:
         self.lblMensajeAlertaStock = None
 
     def onVerificarStockMinimoClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def mostrarAlertaStockBajo(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

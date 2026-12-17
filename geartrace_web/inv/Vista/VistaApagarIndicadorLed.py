@@ -1,4 +1,4 @@
-"""VistaApagarIndicadorLed: clase del diagrama «INV - Inventario y Almacén». Generado por herramientas/generar_esqueleto.py."""
+"""VistaApagarIndicadorLed: clase del diagrama «INV - Inventario y Almacén»."""
 from __future__ import annotations
 
 
@@ -14,7 +14,7 @@ class VistaApagarIndicadorLed:
         self.lblTiempoRestante = None
 
     def onConfirmarRetiroClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def mostrarIndicadorApagado(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

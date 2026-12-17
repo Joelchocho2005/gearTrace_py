@@ -1,4 +1,4 @@
-"""InBoundTemporizadorEntrega: clase del diagrama «ABA - Proveedores y Abastecimiento». Generado por herramientas/generar_esqueleto.py."""
+"""InBoundTemporizadorEntrega: clase del diagrama «ABA - Proveedores y Abastecimiento»."""
 from __future__ import annotations
 
 

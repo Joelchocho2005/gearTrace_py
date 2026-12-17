@@ -1,4 +1,4 @@
-"""ControladorRegistrarCuentaCliente: clase del diagrama «CLI - Clientes». Generado por herramientas/generar_esqueleto.py."""
+"""ControladorRegistrarCuentaCliente: clase del diagrama «CLI - Clientes»."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -28,4 +28,4 @@ class ControladorRegistrarCuentaCliente:
         self.validarRol = validarRol
 
     def registrarCuenta(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

@@ -112,8 +112,7 @@ Cada módulo escribe solo en su esquema. En el ORM: `__tablename__ = "articulo"`
 ```
 geartrace/                         (raíz del repositorio)
 ├── CLAUDE.md
-├── PENDIENTES.md                  (lo que falta: cambios de diagramas, documentos y tareas; lo mantienes tú)
-├── DECISIONES.md                  (historial de decisiones y desviaciones, citado por el código)
+├── PENDIENTES.md                  (lo que falta; lo mantienes tú)
 ├── DESPLIEGUE.md                  (pasos completos: Supabase, GitHub Actions, Railway, Raspberry, Vercel, Alexa)
 ├── docs/                          (contexto: NO editar salvo que se pida)
 │   └── pantallas/                 (PNG exportados de Penpot, uno por estado)
@@ -171,12 +170,11 @@ Así cada flecha "Controlador → Vista" de los diagramas de secuencia existe en
 - Orden de trabajo: código `OT-YYYY-NNN` correlativo por año; estado inicial «En Diagnóstico»; estados activos: «En Diagnóstico», «En Proceso», «En Espera de Repuestos»; final «Concluido».
 - Pedido de reposición: cantidad entero > 0; artículo repetido suma cantidad; sin líneas no se emite ("Debe ingresar al menos un artículo para poder generar el pedido"); estado inicial «Generado»; error de BD → "Error al guardar el pedido. Intente nuevamente" sin perder datos en pantalla; PDF imprimible en ≤ 3 s.
 - Factura interna: solo OT «Concluido» ("La OT debe estar en estado Concluido"); cargo por servicio siempre; cargo por repuesto solo si hubo repuestos; comprobante en «Pendiente de Cobro»; solo Contador y Gerente facturan; el Cliente solo ve sus comprobantes; emisión, pago y anulación quedan en auditoría.
-- Facturas: las emite el propio taller. `InBoundFacturacionElectronica` y `OutBoundFacturacionElectronica` existen como clases de diseño, pero **no se conectan a ningún servicio externo** (ver `DECISIONES.md`, decisión 2).
+- Facturas: las emite el propio taller. `InBoundFacturacionElectronica` y `OutBoundFacturacionElectronica` existen como clases de diseño, pero **no se conectan a ningún servicio externo**.
 
 ## 9. Forma de trabajar
 
-- Se trabaja **por fases** (`fases/fase-N-*.md`). Haz solo lo que pide la fase actual. Al terminarla, verifica su criterio de "listo", ejecuta las pruebas, actualiza `PENDIENTES.md` y haz un commit `fase N: ...`.
-- Antes de programar una fase, presenta un plan corto y espera aprobación.
+- Los 4 casos de uso están terminados. Antes de un cambio grande, presenta un plan corto y espera aprobación. Al terminarlo, ejecuta las pruebas, actualiza `PENDIENTES.md` y haz un commit en español.
 - Si los diagramas y la ERS se contradicen, gana el diagrama para los nombres y la ERS para el comportamiento. Si no puedes resolverlo, pregunta.
 - No borres ni edites `docs/`. No subas secretos: `.env` va en `.gitignore`; solo se versiona `.env.ejemplo`.
 - Comandos habituales: `python -m venv .venv`, `pip install -r geartrace_api/requirements.txt`, `uvicorn main:app --reload --port 8000` (desde `geartrace_api`), `uvicorn app:app --reload --port 3000` (desde `geartrace_web`), `pytest -q`.
@@ -193,4 +191,3 @@ Así cada flecha "Controlador → Vista" de los diagramas de secuencia existe en
 | `interfaces-y-despliegue.md` | Interfaz con la tira LED (DataTypes), Alexa, componentes, nodos (Railway, Supabase, Vercel, Raspberry), systemd, ngrok |
 | `pantallas.md` | Elementos de cada pantalla ↔ atributo u operación de la Vista |
 | `estilo-visual.md`, `estandar-diseno-visual-v1.2.md` | Reglas visuales |
-| `pendientes-iniciales.md` | Inconsistencias y datos faltantes detectados al armar este paquete, con la decisión por defecto |

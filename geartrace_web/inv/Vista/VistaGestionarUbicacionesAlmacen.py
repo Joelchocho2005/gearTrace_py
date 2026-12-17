@@ -1,4 +1,4 @@
-"""VistaGestionarUbicacionesAlmacen: clase del diagrama «INV - Inventario y Almacén». Generado por herramientas/generar_esqueleto.py."""
+"""VistaGestionarUbicacionesAlmacen: clase del diagrama «INV - Inventario y Almacén»."""
 from __future__ import annotations
 
 
@@ -15,7 +15,7 @@ class VistaGestionarUbicacionesAlmacen:
         self.cmbArticuloAsignado = None
 
     def onAsignarUbicacionClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def mostrarMapaUbicaciones(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

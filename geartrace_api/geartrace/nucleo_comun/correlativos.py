@@ -1,4 +1,4 @@
-"""Códigos correlativos por año: OT-YYYY-NNN, PED-YYYY-NNN, FAC-YYYY-NNN (DECISIONES.md, decisión 12).
+"""Códigos correlativos por año: OT-YYYY-NNN, PED-YYYY-NNN, FAC-YYYY-NNN.
 
 Infraestructura compartida (no es una operación del diagrama): busca el mayor código del
 año con ese prefijo y devuelve el siguiente.

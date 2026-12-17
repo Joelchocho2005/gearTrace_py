@@ -1,4 +1,4 @@
-"""ControladorAsignarMecanico: clase del diagrama «SER - Vehículos y Servicio Técnico». Generado por herramientas/generar_esqueleto.py."""
+"""ControladorAsignarMecanico: clase del diagrama «SER - Vehículos y Servicio Técnico»."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -22,11 +22,11 @@ class ControladorAsignarMecanico:
         self.validarRol = validarRol
 
     def asignarMecanico(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def asignarMecanicoDisponible(self, codigoOrden, sesion):
         """Asigna a la OT el mecánico de self.mecanico (el que eligió el gerente) o, si no hay,
-        el primero disponible. No cambia Mecanico.disponible (DECISIONES.md, decisión 15).
+        el primero disponible. No cambia Mecanico.disponible.
         No confirma la transacción: lo hace quien orquesta (confirmarOrden)."""
         from geartrace.ser.Modelo.Mecanico import Mecanico
         from geartrace.ser.Modelo.OrdenDeTrabajo import OrdenDeTrabajo

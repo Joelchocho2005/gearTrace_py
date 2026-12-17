@@ -1,4 +1,4 @@
-"""VistaGestionarCatalogoArticulos: clase del diagrama «INV - Inventario y Almacén». Generado por herramientas/generar_esqueleto.py."""
+"""VistaGestionarCatalogoArticulos: clase del diagrama «INV - Inventario y Almacén»."""
 from __future__ import annotations
 
 
@@ -16,10 +16,10 @@ class VistaGestionarCatalogoArticulos:
         self.txtStockMinimo = None
 
     def onGuardarArticuloClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def onEliminarArticuloClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def mostrarCatalogo(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

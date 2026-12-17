@@ -21,7 +21,7 @@ class LineaPedido(Base):
     Estereotipo: sin estereotipo
     Relaciones: parte de PedidoReposicion (composición); asociación navegable
     LineaPedido → Articulo (por codigoArticulo).
-    El diagrama no da identificador: se usa `id` autoincremental (DECISIONES.md).
+    El diagrama no da identificador: se usa `id` autoincremental.
     """
 
     __tablename__ = "linea_pedido"

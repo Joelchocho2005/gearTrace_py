@@ -1,4 +1,4 @@
-"""ControladorRegistrarUsoRepuesto: clase del diagrama «INV - Inventario y Almacén». Generado por herramientas/generar_esqueleto.py."""
+"""ControladorRegistrarUsoRepuesto: clase del diagrama «INV - Inventario y Almacén»."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -28,7 +28,7 @@ class ControladorRegistrarUsoRepuesto:
         self.validarRol = validarRol
 
     def registrarConsumo(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def descontarStock(self, codigoArticulo, cantidad):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

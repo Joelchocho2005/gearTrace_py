@@ -1,4 +1,4 @@
-"""ControladorGenerarCargoRepuesto: clase del diagrama «FIN - Facturación y Contabilidad». Generado por herramientas/generar_esqueleto.py."""
+"""ControladorGenerarCargoRepuesto: clase del diagrama «FIN - Facturación y Contabilidad»."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -31,7 +31,7 @@ class ControladorGenerarCargoRepuesto:
 
     def calcularCargoRepuesto(self, sesion):
         """Repuestos de la OT de self.cargo: Σ cantidadRepuesto × Articulo.precioUnitario
-        (DECISIONES.md, decisión 11)."""
+       ."""
         orden = sesion.get(OrdenDeTrabajo, self.cargo.codigoOrden)
         usados = [a for a in (orden.actividadesServicio if orden else [])
                   if a.codigoRepuesto and (a.cantidadRepuesto or 0) > 0]

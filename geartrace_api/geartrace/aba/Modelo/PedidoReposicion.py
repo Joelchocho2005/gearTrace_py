@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from geartrace.aba.Modelo.Proveedor import Proveedor
 
 ESTADO_GENERADO = "Generado"
-# Estado interno del pedido en construcción, antes de emitir() (DECISIONES.md, fase 3).
+# Estado interno del pedido en construcción, antes de emitir().
 # Su código es provisional (BOR-XXXXXXXX); emitir() le asigna el correlativo PED-YYYY-NNN.
 ESTADO_BORRADOR = "Borrador"
 

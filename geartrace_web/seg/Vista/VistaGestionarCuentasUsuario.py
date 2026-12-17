@@ -1,4 +1,4 @@
-"""VistaGestionarCuentasUsuario: clase del diagrama «SEG - Usuarios y Seguridad». Generado por herramientas/generar_esqueleto.py."""
+"""VistaGestionarCuentasUsuario: clase del diagrama «SEG - Usuarios y Seguridad»."""
 from __future__ import annotations
 
 
@@ -15,7 +15,7 @@ class VistaGestionarCuentasUsuario:
         self.chkCuentaActiva = None
 
     def onGuardarUsuarioClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def mostrarListadoUsuarios(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

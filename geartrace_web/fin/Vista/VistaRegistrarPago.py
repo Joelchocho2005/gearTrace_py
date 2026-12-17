@@ -1,4 +1,4 @@
-"""VistaRegistrarPago: clase del diagrama «FIN - Facturación y Contabilidad». Generado por herramientas/generar_esqueleto.py."""
+"""VistaRegistrarPago: clase del diagrama «FIN - Facturación y Contabilidad»."""
 from __future__ import annotations
 
 
@@ -15,7 +15,7 @@ class VistaRegistrarPago:
         self.cmbMetodoPago = None
 
     def onRegistrarPagoClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def mostrarConfirmacionPago(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

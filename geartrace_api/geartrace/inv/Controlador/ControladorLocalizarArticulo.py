@@ -1,4 +1,4 @@
-"""ControladorLocalizarArticulo: clase del diagrama «INV - Inventario y Almacén». Generado por herramientas/generar_esqueleto.py."""
+"""ControladorLocalizarArticulo: clase del diagrama «INV - Inventario y Almacén»."""
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
@@ -101,7 +101,7 @@ _hilos_led = ThreadPoolExecutor(max_workers=4, thread_name_prefix="led")
 
 
 def _encender_led(controlador, indice, color) -> bool:
-    """8. enviarEncendidoLed(indice, color) por activarIndicadorLed.tiraLed (DECISIONES.md, fase 3).
+    """8. enviarEncendidoLed(indice, color) por activarIndicadorLed.tiraLed.
 
     EX 4.1 / RNF-DIS-01: OutBoundTiraLed ya espera como máximo LED_TIEMPO_ESPERA_SEG (2 s) y devuelve
     RespuestaLed(confirmado=False) si falla; esta espera en un hilo es un respaldo por si la tira se

@@ -7,7 +7,7 @@ Para cada clase de docs/clases.json (sin las de paquetes externos) comprueba:
      columna de clase, o asignado como self.<atributo> en el código de la clase);
   4. que tiene cada operación con los mismos nombres de parámetros, en el mismo orden.
      Solo se aceptan, después de los del diagrama, los parámetros extra
-     `datos` (regla 4 de CLAUDE.md) y `sesion` (fase 2), anotados en DECISIONES.md.
+     `datos` (regla 4 de CLAUDE.md) y `sesion`.
 Además verifica que las clases de paquetes externos no estén duplicadas en el
 módulo que las usa.
 """

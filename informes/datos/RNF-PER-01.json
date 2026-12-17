@@ -4,6 +4,6 @@
   "titulo": "Luz encendida en ≤ 2 s",
   "criterio": "Luz encendida en ≤ 2 s en 95 de cada 100 solicitudes",
   "metodo": "50 localizaciones seguidas como Mecánico (5 términos distintos) contra la API con el servicio LED simulado por HTTP; se cuenta desde que se envía la búsqueda hasta que llega la respuesta con el LED confirmado, y se revisa la bitácora `comando_led` de `led_local.db`.",
-  "resultado": "p95 22 ms (mediana 16 ms, máximo 30 ms); 50 de 50 en ≤ 2 s; 50 encendidos confirmados en led_local.db",
+  "resultado": "p95 20 ms (mediana 14 ms, máximo 22 ms); 50 de 50 en ≤ 2 s; 50 encendidos confirmados en led_local.db",
   "cumple": true
 }

@@ -1,4 +1,4 @@
-"""ControladorAsignarRolesPermisos: clase del diagrama «SEG - Usuarios y Seguridad». Generado por herramientas/generar_esqueleto.py."""
+"""ControladorAsignarRolesPermisos: clase del diagrama «SEG - Usuarios y Seguridad»."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -22,7 +22,7 @@ class ControladorAsignarRolesPermisos:
         self.permiso: Permiso | None = None
 
     def asignarRolPermisos(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def asignarRolInicial(self, usuario):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

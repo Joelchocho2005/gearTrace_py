@@ -1,4 +1,4 @@
-"""VistaGestionarProveedores: clase del diagrama «ABA - Proveedores y Abastecimiento». Generado por herramientas/generar_esqueleto.py."""
+"""VistaGestionarProveedores: clase del diagrama «ABA - Proveedores y Abastecimiento»."""
 from __future__ import annotations
 
 
@@ -15,10 +15,10 @@ class VistaGestionarProveedores:
         self.txtContactoCorreo = None
 
     def onGuardarProveedorClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def onEliminarProveedorClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def mostrarListadoProveedores(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

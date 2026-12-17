@@ -1,4 +1,4 @@
-"""ControladorSolicitarCita: clase del diagrama «SER - Vehículos y Servicio Técnico». Generado por herramientas/generar_esqueleto.py."""
+"""ControladorSolicitarCita: clase del diagrama «SER - Vehículos y Servicio Técnico»."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -28,4 +28,4 @@ class ControladorSolicitarCita:
         self.validarRol = validarRol
 
     def solicitarCita(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

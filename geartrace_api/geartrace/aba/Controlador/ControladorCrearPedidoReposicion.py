@@ -1,4 +1,4 @@
-"""ControladorCrearPedidoReposicion: clase del diagrama «ABA - Proveedores y Abastecimiento». Generado por herramientas/generar_esqueleto.py."""
+"""ControladorCrearPedidoReposicion: clase del diagrama «ABA - Proveedores y Abastecimiento»."""
 from __future__ import annotations
 
 import secrets

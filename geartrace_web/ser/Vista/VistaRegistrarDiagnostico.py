@@ -1,4 +1,4 @@
-"""VistaRegistrarDiagnostico: clase del diagrama «SER - Vehículos y Servicio Técnico». Generado por herramientas/generar_esqueleto.py."""
+"""VistaRegistrarDiagnostico: clase del diagrama «SER - Vehículos y Servicio Técnico»."""
 from __future__ import annotations
 
 
@@ -15,7 +15,7 @@ class VistaRegistrarDiagnostico:
         self.txtObservaciones = None
 
     def onGuardarDiagnosticoClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def mostrarDiagnosticoRegistrado(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

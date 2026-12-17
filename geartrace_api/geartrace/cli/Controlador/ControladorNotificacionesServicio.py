@@ -1,4 +1,4 @@
-"""ControladorNotificacionesServicio: clase del diagrama «CLI - Clientes». Generado por herramientas/generar_esqueleto.py."""
+"""ControladorNotificacionesServicio: clase del diagrama «CLI - Clientes»."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -22,7 +22,7 @@ class ControladorNotificacionesServicio:
         self.validarRol = validarRol
 
     def consultarNotificaciones(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def registrarNotificacion(self, cedulaCliente, mensaje):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

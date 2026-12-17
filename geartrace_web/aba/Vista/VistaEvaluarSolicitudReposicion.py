@@ -1,4 +1,4 @@
-"""VistaEvaluarSolicitudReposicion: clase del diagrama «ABA - Proveedores y Abastecimiento». Generado por herramientas/generar_esqueleto.py."""
+"""VistaEvaluarSolicitudReposicion: clase del diagrama «ABA - Proveedores y Abastecimiento»."""
 from __future__ import annotations
 
 
@@ -14,10 +14,10 @@ class VistaEvaluarSolicitudReposicion:
         self.txtMotivoEvaluacion = None
 
     def onAprobarSolicitudClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def onRechazarSolicitudClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def mostrarEstadoSolicitud(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

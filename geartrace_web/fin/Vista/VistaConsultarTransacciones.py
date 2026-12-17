@@ -1,4 +1,4 @@
-"""VistaConsultarTransacciones: clase del diagrama «FIN - Facturación y Contabilidad». Generado por herramientas/generar_esqueleto.py."""
+"""VistaConsultarTransacciones: clase del diagrama «FIN - Facturación y Contabilidad»."""
 from __future__ import annotations
 
 
@@ -15,7 +15,7 @@ class VistaConsultarTransacciones:
         self.tablaTransacciones = None
 
     def onFiltrarTransaccionesClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def mostrarTransacciones(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

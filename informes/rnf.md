@@ -1,17 +1,17 @@
 # Requisitos no funcionales medidos en local
 
-Generado por `herramientas/informe_rnf.py` el 16/12/2026 22:06 a partir de `informes/datos/*.json` (no editar a mano).
+Generado por `herramientas/informe_rnf.py` el 16/12/2026 22:10 a partir de `informes/datos/*.json` (no editar a mano).
 Equipo: Linux 7.3.8-1-cachyos, Python 3.13.17. API y servicio LED simulado en el mismo PC. La latencia real (Railway → ngrok → Raspberry) la mide `herramientas/medir_produccion.py` y aparece como «RNF-PER-01 (producción)» cuando ya se corrió.
 
 ## Resumen
 
 | RNF | Criterio | Resultado medido | Estado |
 |---|---|---|---|
-| RNF-PER-01 | Luz encendida en ≤ 2 s en 95 de cada 100 solicitudes | p95 22 ms (mediana 16 ms, máximo 30 ms); 50 de 50 en ≤ 2 s; 50 encendidos confirmados en led_local.db | ✅ cumple |
+| RNF-PER-01 | Luz encendida en ≤ 2 s en 95 de cada 100 solicitudes | p95 20 ms (mediana 14 ms, máximo 22 ms); 50 de 50 en ≤ 2 s; 50 encendidos confirmados en led_local.db | ✅ cumple |
 | RNF-DIS-01 | 100 % de búsquedas completadas aunque las luces fallen, con aviso en ≤ 2 s | 60 de 60 completas (100%), 60 con aviso, 60 de 60 en ≤ 2 s | ✅ cumple |
 | RNF-PER-04 | 20 usuarios: catálogo < 0,5 s, emisiones < 1 s (1 min) | consulta catalogo p95 229 ms; localizar articulo p95 321 ms; emitir pedido p95 319 ms | ✅ cumple |
-| RNF-PER-04 (humo en pytest) | 20 usuarios sin errores (15 s, carga y API en el mismo proceso: los tiempos no valen como medición) | consulta catalogo p95 626 ms; localizar articulo p95 717 ms; emitir pedido p95 728 ms | ℹ️ 0 errores |
-| RNF-COM-01 | PDF del pedido en ≤ 3 s, legible sin instalar nada | máximo 306 ms (mediana 77 ms) | ✅ cumple |
+| RNF-PER-04 (humo en pytest) | 20 usuarios sin errores (15 s, carga y API en el mismo proceso: los tiempos no valen como medición) | consulta catalogo p95 408 ms; localizar articulo p95 585 ms; emitir pedido p95 594 ms | ℹ️ 0 errores |
+| RNF-COM-01 | PDF del pedido en ≤ 3 s, legible sin instalar nada | máximo 67 ms (mediana 57 ms) | ✅ cumple |
 | RNF-SEC-02 | Facturación: solo Contador y Gerente; el Cliente solo ve lo suyo; demás roles rechazados | 24 de 48 verificadas, 24 pendientes (5 operaciones sin implementar), 0 fallas | 🟡 cumple en lo implementado |
 | RNF-SEC-03 | 100 % de emisiones, pagos y anulaciones en auditoría inalterable | 20 de 20 emisiones en auditoría (20 con usuario); trigger no probado (sin DATABASE_URL_PRUEBAS) | ❌ no cumple |
 | RNF-USA-01 | Uso desde celular sin scroll lateral (mecánico) | 6 de 6 pantallas sin scroll horizontal a 320 px | ✅ cumple |
@@ -27,7 +27,7 @@ Equipo: Linux 7.3.8-1-cachyos, Python 3.13.17. API y servicio LED simulado en el
 
 - **Criterio:** Luz encendida en ≤ 2 s en 95 de cada 100 solicitudes
 - **Cómo se midió:** 50 localizaciones seguidas como Mecánico (5 términos distintos) contra la API con el servicio LED simulado por HTTP; se cuenta desde que se envía la búsqueda hasta que llega la respuesta con el LED confirmado, y se revisa la bitácora `comando_led` de `led_local.db`.
-- **Resultado:** p95 22 ms (mediana 16 ms, máximo 30 ms); 50 de 50 en ≤ 2 s; 50 encendidos confirmados en led_local.db → ✅ cumple
+- **Resultado:** p95 20 ms (mediana 14 ms, máximo 22 ms); 50 de 50 en ≤ 2 s; 50 encendidos confirmados en led_local.db → ✅ cumple
 - **Prueba:** `tests/rnf/test_rnf_rendimiento.py::test_rnf_per_01_50_localizaciones`
 
 ### RNF-DIS-01 · Búsquedas completas aunque las luces fallen
@@ -39,8 +39,8 @@ Equipo: Linux 7.3.8-1-cachyos, Python 3.13.17. API y servicio LED simulado en el
 
 | Escenario | Búsquedas | Completas con ubicación | Con aviso EX 4.1 | Mediana | Máximo | ≤ 2 s |
 |---|---|---|---|---|---|---|
-| Servicio LED apagado (conexión rechazada) | 30 | 30 | 30 | 14 ms | 17 ms | 30 |
-| Servicio LED colgado (sin respuesta) | 30 | 30 | 30 | 1808 ms | 1813 ms | 30 |
+| Servicio LED apagado (conexión rechazada) | 30 | 30 | 30 | 13 ms | 17 ms | 30 |
+| Servicio LED colgado (sin respuesta) | 30 | 30 | 30 | 1808 ms | 1810 ms | 30 |
 
 ### RNF-PER-04 · carga con 20 usuarios (herramientas/carga_rnf_per_04.py)
 
@@ -54,13 +54,13 @@ Equipo: Linux 7.3.8-1-cachyos, Python 3.13.17. API y servicio LED simulado en el
 
 ### RNF-PER-04 · prueba de humo dentro de pytest (SQLite)
 
-20 usuarios simultáneos durante 0.25 min (2026-12-16T22:06:38). Criterio: percentil 95 por debajo del umbral y sin errores.
+20 usuarios simultáneos durante 0.25 min (2026-12-16T22:10:41). Criterio: percentil 95 por debajo del umbral y sin errores.
 
 | Operación | Peticiones | Errores | Mediana | p95 | Máximo | Umbral | Resultado |
 |---|---|---|---|---|---|---|---|
-| Consulta de catálogo de proveedor | 512 | 0 | 112 ms | 626 ms | 1,89 s | < 500 ms | ❌ no cumple |
-| Localizar artículo | 512 | 0 | 156 ms | 717 ms | 2,73 s | < 500 ms | ❌ no cumple |
-| Emitir pedido de reposición | 113 | 0 | 129 ms | 728 ms | 1,13 s | < 1,00 s | ✅ cumple |
+| Consulta de catálogo de proveedor | 658 | 0 | 86 ms | 408 ms | 1,02 s | < 500 ms | ✅ cumple |
+| Localizar artículo | 658 | 0 | 125 ms | 585 ms | 2,15 s | < 500 ms | ❌ no cumple |
+| Emitir pedido de reposición | 143 | 0 | 123 ms | 594 ms | 1,20 s | < 1,00 s | ✅ cumple |
 > Solo comprueba que 20 usuarios simultáneos no producen errores. El generador de carga y la API comparten el proceso (y el GIL de Python) y la base es SQLite, así que sus tiempos no cuentan para el criterio; el valor válido es el de la tabla anterior (procesos aparte y PostgreSQL).
 
 
@@ -68,13 +68,13 @@ Equipo: Linux 7.3.8-1-cachyos, Python 3.13.17. API y servicio LED simulado en el
 
 - **Criterio:** PDF del pedido en ≤ 3 s, legible sin instalar nada
 - **Cómo se midió:** 5 descargas del PDF de un pedido emitido con 3 líneas y 5 del PDF de una factura interna, generados con WeasyPrint dentro de la API; se verifica la cabecera `application/pdf` y la firma `%PDF`.
-- **Resultado:** máximo 306 ms (mediana 77 ms) → ✅ cumple
+- **Resultado:** máximo 67 ms (mediana 57 ms) → ✅ cumple
 - **Prueba:** `tests/rnf/test_rnf_rendimiento.py::test_rnf_com_01_pdf_en_3_s`
 
 | Documento | Descargas | Mediana | Máximo | Tamaño |
 |---|---|---|---|---|
-| Pedido de reposición (CU-ABA-05) | 5 | 78 ms | 306 ms | 10 KB |
-| Factura interna (CU-FIN-01) | 5 | 64 ms | 80 ms | 10 KB |
+| Pedido de reposición (CU-ABA-05) | 5 | 57 ms | 66 ms | 10 KB |
+| Factura interna (CU-FIN-01) | 5 | 55 ms | 67 ms | 10 KB |
 
 ### RNF-SEC-02 · Facturación solo para Contador y Gerente
 

@@ -1,4 +1,4 @@
-"""VistaPerfilContrasena: clase del diagrama «SEG - Usuarios y Seguridad». Generado por herramientas/generar_esqueleto.py."""
+"""VistaPerfilContrasena: clase del diagrama «SEG - Usuarios y Seguridad»."""
 from __future__ import annotations
 
 
@@ -15,10 +15,10 @@ class VistaPerfilContrasena:
         self.txtContrasenaNueva = None
 
     def onActualizarPerfilClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def onCambiarContrasenaClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def mostrarConfirmacionPerfil(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

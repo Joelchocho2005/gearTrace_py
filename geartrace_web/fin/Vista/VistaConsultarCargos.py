@@ -1,4 +1,4 @@
-"""VistaConsultarCargos: clase del diagrama «FIN - Facturación y Contabilidad». Generado por herramientas/generar_esqueleto.py."""
+"""VistaConsultarCargos: clase del diagrama «FIN - Facturación y Contabilidad»."""
 from __future__ import annotations
 
 
@@ -14,7 +14,7 @@ class VistaConsultarCargos:
         self.tablaCargosOrden = None
 
     def onConsultarCargosClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def mostrarListadoCargos(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

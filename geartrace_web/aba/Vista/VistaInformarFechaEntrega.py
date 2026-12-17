@@ -1,4 +1,4 @@
-"""VistaInformarFechaEntrega: clase del diagrama «ABA - Proveedores y Abastecimiento». Generado por herramientas/generar_esqueleto.py."""
+"""VistaInformarFechaEntrega: clase del diagrama «ABA - Proveedores y Abastecimiento»."""
 from __future__ import annotations
 
 
@@ -14,7 +14,7 @@ class VistaInformarFechaEntrega:
         self.txtFechaEntregaEstimada = None
 
     def onInformarFechaEntregaClick(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def mostrarFechaRegistrada(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

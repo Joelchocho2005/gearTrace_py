@@ -1,4 +1,4 @@
-"""ControladorEmitirFacturaInterna: clase del diagrama «FIN - Facturación y Contabilidad». Generado por herramientas/generar_esqueleto.py."""
+"""ControladorEmitirFacturaInterna: clase del diagrama «FIN - Facturación y Contabilidad»."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -67,7 +67,7 @@ class ControladorEmitirFacturaInterna:
         """CU-FIN-01 pasos 3-4 (docs/secuencias.md 5-8), con ALT 4.1.
 
         Si la OT se puede facturar, responde mostrarOrdenesPendientes con «ordenSeleccionada»
-        (la Vista no tiene otra operación para mostrarla; DECISIONES.md, fase 3).
+        (la Vista no tiene otra operación para mostrarla).
         """
         self.validarRol.validarRol(datos.usuario, permisos.EMITIR_FACTURA)
         codigo = (datos.txtCodigoOrdenSeleccionada or "").strip().upper()
@@ -111,7 +111,7 @@ class ControladorEmitirFacturaInterna:
         return {"vista": "mostrarComprobanteEmitido", **_comprobante(self.comprobante)}
 
     def procesarAutorizacion(self, numeroAutorizacion):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def generarPdf(self, comprobante, datos, sesion):
         """PDF interno del comprobante (RF-FIN-01, botón «Descargar PDF»). `comprobante` es el

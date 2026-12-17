@@ -1,4 +1,4 @@
-"""ControladorEvaluarSolicitudReposicion: clase del diagrama «ABA - Proveedores y Abastecimiento». Generado por herramientas/generar_esqueleto.py."""
+"""ControladorEvaluarSolicitudReposicion: clase del diagrama «ABA - Proveedores y Abastecimiento»."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -20,7 +20,7 @@ class ControladorEvaluarSolicitudReposicion:
         self.validarRol = validarRol
 
     def aprobarSolicitud(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def rechazarSolicitud(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

@@ -1,6 +1,6 @@
 # Pendientes
 
-Solo falta poner el sistema en la nube. El historial de decisiones está en [`DECISIONES.md`](DECISIONES.md).
+Solo falta poner el sistema en la nube.
 
 - [ ] Desplegar siguiendo `DESPLIEGUE.md`: Supabase, GitHub Actions, Railway, Raspberry, Vercel y Alexa.
 - [ ] Medir el LED en producción, que debe tardar 2 s o menos:

@@ -1,4 +1,4 @@
-"""ControladorConsultarOrdenesAsignadas: clase del diagrama «SER - Vehículos y Servicio Técnico». Generado por herramientas/generar_esqueleto.py."""
+"""ControladorConsultarOrdenesAsignadas: clase del diagrama «SER - Vehículos y Servicio Técnico»."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -22,4 +22,4 @@ class ControladorConsultarOrdenesAsignadas:
         self.validarRol = validarRol
 
     def seleccionarOrden(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

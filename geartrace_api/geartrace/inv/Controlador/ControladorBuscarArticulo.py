@@ -1,4 +1,4 @@
-"""ControladorBuscarArticulo: clase del diagrama «INV - Inventario y Almacén». Generado por herramientas/generar_esqueleto.py."""
+"""ControladorBuscarArticulo: clase del diagrama «INV - Inventario y Almacén»."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -20,7 +20,7 @@ class ControladorBuscarArticulo:
         self.articulo: Articulo | None = None
 
     def buscarArticulo(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def buscarPorCriterio(self, criterio):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

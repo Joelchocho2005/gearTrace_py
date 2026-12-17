@@ -1,4 +1,4 @@
-"""ControladorGestionarProveedores: clase del diagrama «ABA - Proveedores y Abastecimiento». Generado por herramientas/generar_esqueleto.py."""
+"""ControladorGestionarProveedores: clase del diagrama «ABA - Proveedores y Abastecimiento»."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -20,7 +20,7 @@ class ControladorGestionarProveedores:
         self.validarRol = validarRol
 
     def guardarProveedor(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def eliminarProveedor(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")

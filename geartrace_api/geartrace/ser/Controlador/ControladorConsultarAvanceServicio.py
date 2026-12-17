@@ -1,4 +1,4 @@
-"""ControladorConsultarAvanceServicio: clase del diagrama «SER - Vehículos y Servicio Técnico». Generado por herramientas/generar_esqueleto.py."""
+"""ControladorConsultarAvanceServicio: clase del diagrama «SER - Vehículos y Servicio Técnico»."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -24,7 +24,7 @@ class ControladorConsultarAvanceServicio:
         self.validarRol = validarRol
 
     def consultarAvance(self):
-        raise NotImplementedError("Fase 8")
+        raise NotImplementedError("Fuera de los 4 casos de uso del grupo")
 
     def obtenerAvance(self, codigoOrden, sesion):
         """La OT con su estado y porcentaje de avance, o None si no existe. Lo usa FIN (CU-FIN-01)."""
