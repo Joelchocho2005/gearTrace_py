@@ -12,13 +12,13 @@ Contexto y reglas del proyecto: [`CLAUDE.md`](CLAUDE.md). Lo que falta: [`PENDIE
 | Carpeta | Qué es | Producción | Puerto local |
 |---|---|---|---|
 | `geartrace_api/` | API REST (Controladores, Modelo, InBound/OutBound, Intérprete de Voz, Planificador) | Railway (`railway.toml`) | 8000 |
-| `geartrace_web/` | Web del taller, **único cliente**: clases VistaX de los 6 módulos (FastAPI + Jinja2 + HTMX) | Vercel (Root Directory `geartrace_web`) | 3000 |
+| `geartrace_web/` | Web del taller, el cliente que se implementa: clases VistaX de los 6 módulos (FastAPI + Jinja2 + HTMX) | Vercel (Root Directory `geartrace_web`) | 3000 |
 | `geartrace_led/` | Controlador de Tira LED | Raspberry Pi (root, `raspberry/instalar.sh`, túnel de ngrok) | 8100 |
 | `raspberry/` | systemd (LED, ngrok, vigía) e instalador de la Raspberry | Raspberry Pi | — |
 | `.github/workflows/respaldo.yml` | `pg_dump` diario de Supabase (7 días) | GitHub Actions | — |
 
-No hay app móvil, PWA ni app de escritorio: el grupo decidió (2026-12-16) que todo se usa desde la web,
-que es responsive desde 320 px.
+El diseño incluye también apps móvil, tablet y de escritorio; por implementación, todo se hace en la web,
+que es responsive desde 320 px y sirve en PC, tablet y celular.
 
 Las pantallas son las de los 4 casos de uso (Localizar artículo, Registrar orden de trabajo, Crear pedido
 de reposición y Emitir factura interna); el resto de Vistas del diagrama existen como clases, sin pantalla.

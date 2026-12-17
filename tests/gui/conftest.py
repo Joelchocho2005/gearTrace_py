@@ -3,7 +3,7 @@
 Levanta en hilos, una sola vez por sesión de pytest:
 - la API (geartrace_api/main.py) sobre SQLite en un archivo temporal con los datos de demostración,
   con un doble de la tira LED (DobleTiraLed) y del estado de la Raspberry;
-- la web del taller (los 6 módulos), único cliente de la API.
+- la web del taller (los 6 módulos), el cliente que se implementa.
 
 Cada prueba abre su propio contexto del navegador con la sesión del rol ya iniciada.
 Las capturas se guardan en tests/gui/capturas/ con el mismo nombre que el PNG de Penpot.

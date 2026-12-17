@@ -365,7 +365,7 @@ ni rewrites. `geartrace_web/.python-version` fija Python 3.13, `requirements.txt
 `vercel.json` solo excluye `__pycache__`.
 
 ### 5.1 Borrar el proyecto anterior
-<https://vercel.com/dashboard> → el proyecto viejo (y el de la PWA, si existe) → **Settings → General** →
+<https://vercel.com/dashboard> → el proyecto viejo de GearTrace, si existe, → **Settings → General** →
 al final, **Delete Project** → escribe el nombre para confirmar.
 
 ### 5.2 Crear el proyecto nuevo

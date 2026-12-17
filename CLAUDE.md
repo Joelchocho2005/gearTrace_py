@@ -4,7 +4,7 @@ Lee este archivo completo antes de tocar código. Responde y escribe comentarios
 
 ## 1. Qué es el proyecto
 
-GearTrace es un sistema de gestión logística (una web del taller sobre una API REST; decisión del 16-dic-2026: no hay app móvil, PWA ni app de escritorio) para talleres mecánicos, proyecto de Ingeniería de Software (Universidad de Cuenca). Incluye una maqueta Pick-to-Light: una Raspberry Pi 4 con una tira LED WS2812B de 5 posiciones (una por caja) que se enciende al localizar un repuesto, y de forma opcional un comando de voz por Alexa.
+GearTrace es un sistema de gestión logística (una API REST con su web del taller; el diseño incluye también apps móvil, tablet y de escritorio, pero por implementación todo se hace en la web) para talleres mecánicos, proyecto de Ingeniería de Software (Universidad de Cuenca). Incluye una maqueta Pick-to-Light: una Raspberry Pi 4 con una tira LED WS2812B de 5 posiciones (una por caja) que se enciende al localizar un repuesto, y de forma opcional un comando de voz por Alexa.
 
 Equipo y módulos con responsable:
 
@@ -50,7 +50,7 @@ Despliegue vigente desde el 10-dic-2026 (decisión del grupo, por indicación de
 | API (backend REST) | FastAPI 0.165 + Uvicorn 0.55 en **Railway** (plan Free, URL HTTPS pública `*.up.railway.app`, escucha en `$PORT`) |
 | DataTypes y validación | Pydantic 2.14 |
 | Base de datos | **PostgreSQL en Supabase** (plan Free, 500 MB). Un esquema real por módulo (`seg`, `cli`, `inv`, `ser`, `aba`, `fin`). SQLAlchemy 2.1 + Alembic 1.20 + **psycopg 3** (`postgresql+psycopg://`). Conexión por el *Session pooler* de Supabase (IPv4) con `sslmode=require` |
-| Cliente (único) | **geartrace_web**: web del taller en Vercel con las Vistas de los 6 módulos, responsive desde 320 px. Las apps móvil y tablet del diagrama «Despliegue hecho en clases» son solo de diseño y no se implementan (decisión del 16-dic-2026) |
+| Cliente | **geartrace_web**: web del taller en Vercel con las Vistas de los 6 módulos, responsive desde 320 px. Las apps móvil, tablet y de escritorio siguen en el diseño («Despliegue hecho en clases»); por implementación todo se hace en la web |
 | Front | FastAPI + Jinja2 3.1 + HTMX 2.0 + CSS propio responsive (desde 320 px). Sin base de datos; llama a la API por httpx usando `API_URL` |
 | Tiempo real (avance de OT, RNF-PER-03) | Server-Sent Events con HTMX |
 | Autenticación | PyJWT 2.15 + bcrypt 5.1; un rol por cuenta; token en cookie httpOnly del front, enviado a la API como `Authorization: Bearer` |
@@ -74,7 +74,7 @@ Prohibido: Docker o contenedores, React u otro framework JS, proxy inverso propi
 
 ## 4. Arquitectura (vista de componentes y despliegue)
 
-Pestaña «Despliegue hecho en clases» del draw.io (v3). Las conexiones solo llevan etiquetas simples. El diagrama no dibuja ngrok, la tira LED ni el equipo del taller, y el Amazon Echo va directo a la API (conexión «Skill Amazon Alexa Console Developer "GearTrace"»); en el código el túnel de ngrok y la tira siguen existiendo. El diagrama de componentes nuevo («Componentes y Despliegue») pone las Vistas de los 6 módulos dentro de `geartrace_web`, que es el único cliente.
+Pestaña «Despliegue hecho en clases» del draw.io (v3). Las conexiones solo llevan etiquetas simples. El diagrama no dibuja ngrok, la tira LED ni el equipo del taller, y el Amazon Echo va directo a la API (conexión «Skill Amazon Alexa Console Developer "GearTrace"»); en el código el túnel de ngrok y la tira siguen existiendo. El diagrama de componentes nuevo («Componentes y Despliegue») pone las Vistas de los 6 módulos dentro de `geartrace_web`, que es el cliente que se implementa.
 
 ```
 Navegador (PC o celular) ──Internet (HTTPS)──> Vercel: geartrace_web (Vistas de los 6 módulos)

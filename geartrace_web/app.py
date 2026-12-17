@@ -5,8 +5,8 @@ API (API_URL) por httpx (CLAUDE.md sección 6).
 
 - crear_app(modulos): monta solo las rutas, plantillas y opciones de menú de esos módulos.
 - app: la web del taller con los 6 módulos, así los 4 casos de uso (INV, SER, ABA y FIN) están en
-  geartrace_web, como en el diagrama de componentes y despliegue. Es el único cliente de la API
-  (decisión del grupo, 2026-12-16: sin PWA, sin escritorio y sin apps de celular o tablet).
+  geartrace_web, como en el diagrama de componentes y despliegue. Es el cliente que se implementa:
+  las apps móvil, tablet y de escritorio están en el diseño, pero por implementación todo va en la web.
   En Vercel es el punto de entrada (app.py con la variable `app`, FastAPI sin configuración).
 """
 from __future__ import annotations
