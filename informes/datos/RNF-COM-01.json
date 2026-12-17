@@ -4,21 +4,21 @@
   "titulo": "PDF en ≤ 3 s, legible sin instalar nada",
   "criterio": "PDF del pedido en ≤ 3 s, legible sin instalar nada",
   "metodo": "5 descargas del PDF de un pedido emitido con 3 líneas y 5 del PDF de una factura interna, generados con WeasyPrint dentro de la API; se verifica la cabecera `application/pdf` y la firma `%PDF`.",
-  "resultado": "máximo 67 ms (mediana 57 ms)",
+  "resultado": "máximo 68 ms (mediana 62 ms)",
   "cumple": true,
   "tabla": [
     {
       "Documento": "Pedido de reposición (CU-ABA-05)",
       "Descargas": 5,
-      "Mediana": "57 ms",
-      "Máximo": "66 ms",
+      "Mediana": "64 ms",
+      "Máximo": "68 ms",
       "Tamaño": "10 KB"
     },
     {
       "Documento": "Factura interna (CU-FIN-01)",
       "Descargas": 5,
-      "Mediana": "55 ms",
-      "Máximo": "67 ms",
+      "Mediana": "56 ms",
+      "Máximo": "65 ms",
       "Tamaño": "10 KB"
     }
   ]

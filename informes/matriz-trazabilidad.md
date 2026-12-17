@@ -36,7 +36,7 @@ Otras pruebas del CU (roles, robustez, apagado del LED): `test_cu_inv_07.py::tes
 
 | RNF | Resultado medido | Estado |
 |---|---|---|
-| RNF-PER-01 | p95 20 ms (mediana 14 ms, máximo 22 ms); 50 de 50 en ≤ 2 s; 50 encendidos confirmados en led_local.db | ✅ |
+| RNF-PER-01 | p95 20 ms (mediana 15 ms, máximo 27 ms); 50 de 50 en ≤ 2 s; 50 encendidos confirmados en led_local.db | ✅ |
 | RNF-DIS-01 | 60 de 60 completas (100%), 60 con aviso, 60 de 60 en ≤ 2 s | ✅ |
 | RNF-USA-01 | 6 de 6 pantallas sin scroll horizontal a 320 px | ✅ |
 
@@ -121,7 +121,7 @@ Otras pruebas del CU (roles, robustez, apagado del LED): `test_cu_aba_05.py::tes
 
 | RNF | Resultado medido | Estado |
 |---|---|---|
-| RNF-COM-01 | máximo 67 ms (mediana 57 ms) | ✅ |
+| RNF-COM-01 | máximo 68 ms (mediana 62 ms) | ✅ |
 | RNF-PER-04 | consulta catalogo p95 229 ms; localizar articulo p95 321 ms; emitir pedido p95 319 ms | ✅ |
 | RNF-USA-01 | 6 de 6 pantallas sin scroll horizontal a 320 px | ✅ |
 
@@ -153,5 +153,5 @@ Otras pruebas del CU (roles, robustez, apagado del LED): `test_cu_fin_01.py::tes
 |---|---|---|
 | RNF-SEC-02 | 24 de 48 verificadas, 24 pendientes (5 operaciones sin implementar), 0 fallas | 🟡 |
 | RNF-SEC-03 | 20 de 20 emisiones en auditoría (20 con usuario); trigger no probado (sin DATABASE_URL_PRUEBAS) | ❌ |
-| RNF-COM-01 | máximo 67 ms (mediana 57 ms) | ✅ |
+| RNF-COM-01 | máximo 68 ms (mediana 62 ms) | ✅ |
 | RNF-USA-01 | 6 de 6 pantallas sin scroll horizontal a 320 px | ✅ |

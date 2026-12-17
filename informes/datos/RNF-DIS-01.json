@@ -13,7 +13,7 @@
       "Completas con ubicación": 30,
       "Con aviso EX 4.1": 30,
       "Mediana": "13 ms",
-      "Máximo": "17 ms",
+      "Máximo": "18 ms",
       "≤ 2 s": 30
     },
     {
@@ -22,7 +22,7 @@
       "Completas con ubicación": 30,
       "Con aviso EX 4.1": 30,
       "Mediana": "1808 ms",
-      "Máximo": "1810 ms",
+      "Máximo": "1809 ms",
       "≤ 2 s": 30
     }
   ]
